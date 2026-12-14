@@ -92,11 +92,11 @@ export const kanbanColumns: KanbanColumn[] = [
 ];
 
 export const leaderboard = [
-  { rank: 1, name: 'Aarav Mehta', project: 'NeuralDoc AI', score: 91, xp: 12480, avatar: 'https://images.pexels.com/photos/220453/pexels-photo-220453.jpeg?auto=compress&cs=tinysrgb&w=100' },
-  { rank: 2, name: 'Isha Verma', project: 'EdgeVision', score: 87, xp: 11200, avatar: 'https://images.pexels.com/photos/415829/pexels-photo-415829.jpeg?auto=compress&cs=tinysrgb&w=100' },
-  { rank: 3, name: 'Rohan Singh', project: 'QuantTrade', score: 84, xp: 10560, avatar: 'https://images.pexels.com/photos/1222271/pexels-photo-1222271.jpeg?auto=compress&cs=tinysrgb&w=100' },
-  { rank: 4, name: 'Kavya Nair', project: 'MediScan', score: 81, xp: 9870, avatar: 'https://images.pexels.com/photos/1239291/pexels-photo-1239291.jpeg?auto=compress&cs=tinysrgb&w=100' },
-  { rank: 5, name: 'Aditya Rao', project: 'GreenGrid', score: 78, xp: 9240, avatar: 'https://images.pexels.com/photos/91227/pexels-photo-91227.jpeg?auto=compress&cs=tinysrgb&w=100' },
+  { rank: 1, name: 'Tanvi Deore', project: 'ProjectSphere AI (D-17)', score: 94, xp: 13240, avatar: 'https://images.pexels.com/photos/774909/pexels-photo-774909.jpeg?auto=compress&cs=tinysrgb&w=100' },
+  { rank: 2, name: 'Sahil Sawant', project: 'ProjectSphere AI (D-17)', score: 92, xp: 12890, avatar: 'https://images.pexels.com/photos/220453/pexels-photo-220453.jpeg?auto=compress&cs=tinysrgb&w=100' },
+  { rank: 3, name: 'Niraj Aher', project: 'ProjectSphere AI (D-17)', score: 89, xp: 11760, avatar: 'https://images.pexels.com/photos/1681010/pexels-photo-1681010.jpeg?auto=compress&cs=tinysrgb&w=100' },
+  { rank: 4, name: 'Pratap Jadhav', project: 'ProjectSphere AI (D-17)', score: 88, xp: 11240, avatar: 'https://images.pexels.com/photos/697509/pexels-photo-697509.jpeg?auto=compress&cs=tinysrgb&w=100' },
+  { rank: 5, name: 'Sneha Patil', project: 'MediScan AI (D-12)', score: 85, xp: 10180, avatar: 'https://images.pexels.com/photos/415829/pexels-photo-415829.jpeg?auto=compress&cs=tinysrgb&w=100' },
 ];
 
 export const achievements = [

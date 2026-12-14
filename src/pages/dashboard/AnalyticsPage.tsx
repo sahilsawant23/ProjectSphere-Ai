@@ -1,6 +1,7 @@
+import { useState } from 'react';
 import { motion } from 'framer-motion';
 import {
-  TrendingUp, Zap, Target, AlertTriangle, Activity, Gauge,
+  TrendingUp, Zap, Target, AlertTriangle, Activity, Gauge, Download, CheckCircle2,
 } from 'lucide-react';
 import { Card, StatCard, Badge } from '@/components/ui';
 import {
@@ -18,18 +19,76 @@ const tooltipStyle = {
 };
 
 export function AnalyticsPage() {
+  const [range, setRange] = useState<'week' | 'semester' | 'cohort'>('semester');
+  const [exported, setExported] = useState(false);
+
+  const metrics = {
+    week: { completion: '91%', innovation: '93', quality: 'A+', scoreSub: '94/100', risk: 'Very Low', deadline: 96 },
+    semester: { completion: '88%', innovation: '91', quality: 'A+', scoreSub: '92/100', risk: 'Low', deadline: 94 },
+    cohort: { completion: '79%', innovation: '84', quality: 'A', scoreSub: '86/100', risk: 'Moderate', deadline: 85 },
+  }[range];
+
+  const downloadCsv = () => {
+    const csv = [
+      'Month,ActualProgress,PlannedProgress',
+      ...projectProgress.map((p) => `${p.label},${p.value},${p.value2 ?? ''}`),
+    ].join('\n');
+    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `ProjectSphere_Analytics_${range}.csv`;
+    a.click();
+    URL.revokeObjectURL(url);
+    setExported(true);
+    setTimeout(() => setExported(false), 3000);
+  };
+
   return (
     <div className="space-y-6">
-      <div>
-        <h2 className="text-2xl font-bold font-display tracking-tight">Analytics</h2>
-        <p className="text-app-muted text-sm">AI-powered insights across your project and department.</p>
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div>
+          <h2 className="text-2xl font-bold font-display tracking-tight">Analytics</h2>
+          <p className="text-app-muted text-sm">AI-powered insights across your project and department.</p>
+        </div>
+        <div className="flex flex-wrap items-center gap-2">
+          {(
+            [
+              ['week', 'This Week'],
+              ['semester', 'Semester'],
+              ['cohort', 'All Cohorts'],
+            ] as const
+          ).map(([k, lbl]) => (
+            <button
+              key={k}
+              onClick={() => setRange(k)}
+              className={`px-3 py-1.5 rounded-lg text-xs font-medium border ${
+                range === k ? 'border-brand-primary bg-brand-primary/10 text-brand-primary' : 'border-app-border bg-app-surface text-app-muted'
+              }`}
+            >
+              {lbl}
+            </button>
+          ))}
+          <button
+            onClick={downloadCsv}
+            className="flex items-center gap-1.5 text-xs font-medium px-3.5 py-1.5 rounded-lg gradient-primary text-white shadow-glow"
+          >
+            <Download size={13} /> Export CSV
+          </button>
+        </div>
       </div>
 
+      {exported && (
+        <div className="rounded-xl border border-emerald-500/30 bg-emerald-500/10 px-4 py-2 text-xs text-emerald-400 flex items-center gap-2">
+          <CheckCircle2 size={14} /> Downloaded ProjectSphere_Analytics_{range}.csv cleanly!
+        </div>
+      )}
+
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-        <StatCard label="Project Completion" value="88%" trend={11} icon={Target} accent="emerald" delay={0} />
-        <StatCard label="Innovation Score" value="91" trend={8} icon={Zap} accent="sky" delay={0.06} />
-        <StatCard label="Code Quality" value="A+" sub="92/100" trend={5} icon={Activity} accent="violet" delay={0.12} />
-        <StatCard label="Risk Level" value="Low" sub="2 active alerts" icon={AlertTriangle} accent="amber" delay={0.18} />
+        <StatCard label="Project Completion" value={metrics.completion} trend={11} icon={Target} accent="emerald" delay={0} />
+        <StatCard label="Innovation Score" value={metrics.innovation} trend={8} icon={Zap} accent="sky" delay={0.06} />
+        <StatCard label="Code Quality" value={metrics.quality} sub={metrics.scoreSub} trend={5} icon={Activity} accent="violet" delay={0.12} />
+        <StatCard label="Risk Level" value={metrics.risk} sub="2 active alerts" icon={AlertTriangle} accent="amber" delay={0.18} />
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
@@ -114,9 +173,9 @@ export function AnalyticsPage() {
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
         <Card className="p-5" delay={0.4}>
           <div className="flex items-center gap-2 mb-3"><Gauge size={16} className="text-emerald-500" /><h3 className="font-semibold font-display text-app-text">Deadline Prediction</h3></div>
-          <div className="text-3xl font-bold font-display text-emerald-500">94%</div>
+          <div className="text-3xl font-bold font-display text-emerald-500">{metrics.deadline}%</div>
           <p className="text-[12px] text-app-muted mt-1">Likelihood of on-time delivery</p>
-          <div className="h-2 bg-app-surface-2 rounded-full mt-3 overflow-hidden"><div className="h-full bg-emerald-500 rounded-full" style={{ width: '94%' }} /></div>
+          <div className="h-2 bg-app-surface-2 rounded-full mt-3 overflow-hidden"><div className="h-full bg-emerald-500 rounded-full" style={{ width: `${metrics.deadline}%` }} /></div>
         </Card>
         <Card className="p-5" delay={0.44}>
           <div className="flex items-center gap-2 mb-3"><AlertTriangle size={16} className="text-amber-500" /><h3 className="font-semibold font-display text-app-text">Team Conflict Risk</h3></div>
