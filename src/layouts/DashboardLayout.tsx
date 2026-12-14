@@ -1,4 +1,4 @@
-import { Routes, Route, useNavigate, Navigate, useLocation } from 'react-router-dom';
+import { Routes, Route, useNavigate, Navigate, useLocation, Link } from 'react-router-dom';
 import { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Sparkles, Search, Bell, Menu, X, LogOut, ChevronDown, Command, Plus, ShieldCheck, Presentation, Compass } from 'lucide-react';
@@ -79,7 +79,9 @@ export function DashboardLayout() {
 
       <aside className={`fixed top-0 left-0 z-40 h-screen w-64 bg-app-surface border-r border-app-border flex flex-col transition-transform lg:translate-x-0 ${sidebarOpen ? 'translate-x-0' : '-translate-x-full'}`}>
         <div className="h-16 flex items-center gap-2.5 px-4 border-b border-app-border shrink-0">
-          <ProjectSphereLogo variant="dashboard" animated />
+          <Link to="/" title="Back to Home Page" className="flex items-center hover:opacity-90 transition-opacity min-w-0">
+            <ProjectSphereLogo variant="dashboard" animated />
+          </Link>
           <button className="ml-auto lg:hidden text-app-muted" onClick={() => setSidebarOpen(false)}><X size={18} /></button>
         </div>
 
@@ -146,9 +148,12 @@ export function DashboardLayout() {
         {/* Topbar */}
         <header className="sticky top-0 z-20 h-16 glass border-b border-app-border flex items-center gap-3 px-4 sm:px-6">
           <button className="lg:hidden text-app-muted" onClick={() => setSidebarOpen(true)}><Menu size={20} /></button>
-          <div className="hidden sm:block">
+          <Link to="/" className="lg:hidden flex items-center shrink-0" title="Go to Home Page">
+            <ProjectSphereLogo variant="navbar" animated />
+          </Link>
+          <div className="hidden lg:block">
             <div className="text-[10px] uppercase tracking-wider text-app-subtle font-semibold">
-              Workspace / <span className="capitalize">{role}</span>
+              <Link to="/" className="hover:text-brand-primary transition-colors">ProjectSphere</Link> / <span className="capitalize">{role}</span>
             </div>
             <h1 className="text-base font-semibold font-display text-app-text leading-tight">{titles[currentPath] ?? activeNav.label}</h1>
           </div>

@@ -803,9 +803,9 @@ export default function ExaminerPresentationPage() {
           >
             <ArrowLeft size={14} /> App
           </Link>
-          <div className="hidden sm:block">
+          <Link to="/" className="shrink-0 hover:opacity-90 transition-opacity" title="Go to Home Page">
             <ProjectSphereLogo variant="navbar" theme="dark" />
-          </div>
+          </Link>
           <span className="px-2.5 py-0.5 rounded-full bg-indigo-500/20 border border-indigo-400/30 text-[11px] font-bold text-cyan-300 truncate">
             Examiner Presentation Mode
           </span>

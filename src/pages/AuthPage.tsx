@@ -220,9 +220,14 @@ export function AuthPage() {
       {/* Right form panel */}
       <div className="flex-1 flex flex-col">
         <div className="flex items-center justify-between p-5">
-          <Link to="/" className="flex items-center gap-1.5 text-sm text-app-muted hover:text-app-text transition-colors">
-            <ArrowLeft size={16} /> Back
-          </Link>
+          <div className="flex items-center gap-3">
+            <Link to="/" className="lg:hidden inline-flex items-center">
+              <ProjectSphereLogo variant="navbar" />
+            </Link>
+            <Link to="/" className="flex items-center gap-1.5 text-sm text-app-muted hover:text-app-text transition-colors">
+              <ArrowLeft size={16} /> Home
+            </Link>
+          </div>
           <ThemeToggle />
         </div>
 

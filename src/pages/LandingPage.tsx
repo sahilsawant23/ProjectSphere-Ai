@@ -221,7 +221,12 @@ function Navbar({ onStartTour }: { onStartTour: () => void }) {
               : 'bg-[#080D1C]/65 backdrop-blur-md border border-white/10 text-white'
           }`}
         >
-          <Link to="/" className="shrink-0">
+          <Link
+            to="/"
+            onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
+            className="shrink-0 hover:opacity-90 transition-opacity"
+            title="ProjectSphere Home"
+          >
             <ProjectSphereLogo variant="navbar" theme={scrolled ? 'auto' : 'dark'} />
           </Link>
 
@@ -325,7 +330,7 @@ function Navbar({ onStartTour }: { onStartTour: () => void }) {
 
 function HeroSection({ onStartTour }: { onStartTour: () => void }) {
   return (
-    <section className="relative hero-dark-surface text-white pt-32 pb-20 lg:pt-36 lg:pb-24 overflow-hidden">
+    <section id="home" className="relative hero-dark-surface text-white pt-32 pb-20 lg:pt-36 lg:pb-24 overflow-hidden">
       <div className="absolute inset-0 grid-bg-dark opacity-70" />
       <div className="relative mx-auto max-w-7xl px-4 sm:px-6 grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
         {/* Left copy */}

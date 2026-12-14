@@ -25,7 +25,7 @@ export function ProjectSphereLogo({
   const gradId = `ps-grad-${uid}`;
   const glowId = `ps-glow-${uid}`;
 
-  const iconOnly = variant === 'compact' || variant === 'dashboard';
+  const iconOnly = variant === 'compact';
   const isMono = variant === 'mono';
   const dim =
     size ??
@@ -143,7 +143,8 @@ export function ProjectSphereLogo({
       {!iconOnly && (
         <span className="flex flex-col leading-none">
           <span className={`font-display font-extrabold tracking-tight ${variant === 'primary' || variant === 'footer' ? 'text-lg' : 'text-[15px]'} ${wordColor}`}>
-            Project<span className={isMono ? '' : 'gradient-text'}>Sphere</span>
+            <span>Project</span>
+            <span className={isMono ? '' : 'inline-block gradient-text'}>Sphere</span>
           </span>
           {(showTagline || variant === 'footer') && (
             <span className={`text-[10px] font-medium mt-1 ${taglineColor}`}>

@@ -120,6 +120,7 @@
     background: linear-gradient(135deg, #635BFF 0%, #3478F6 60%, #42DDF5 100%);
   }
   .gradient-text {
+    display: inline-block;
     background: linear-gradient(120deg, #635BFF 0%, #3478F6 55%, #42DDF5 100%);
     -webkit-background-clip: text;
     background-clip: text;
