@@ -19,7 +19,6 @@ import {
   Play,
   Presentation,
   Layers,
-  GraduationCap,
   ChevronRight,
   Lock,
   Eye,
@@ -194,7 +193,7 @@ export function LandingPage() {
       <ManagementShowcaseSection />
       <TechAndSecuritySection />
       <ProductDemoSection onStartTour={() => setTourOpen(true)} />
-      <InstitutionalFooterSection />
+      <FooterSection />
       <ProductTourModal open={tourOpen} onClose={() => setTourOpen(false)} />
       <AnimatePresence>
         {selectedAgent && (
@@ -416,7 +415,7 @@ function HeroSection({ onStartTour }: { onStartTour: () => void }) {
                   <span className="text-[#A78BFA] font-semibold flex items-center gap-1"><Users size={12} /> Student Profile</span>
                   <span className="text-emerald-400 font-medium">Ready</span>
                 </div>
-                <div className="text-xs font-semibold text-white">Team D-17 • CSE Final Year</div>
+                <div className="text-xs font-semibold text-white">Capstone Squad • Computer Science</div>
                 <div className="flex flex-wrap gap-1">
                   {['React 18', 'TypeScript', 'MySQL', 'Python'].map((s) => (
                     <span key={s} className="text-[10px] px-2 py-0.5 rounded-md bg-white/10 text-slate-200">{s}</span>
@@ -1029,33 +1028,18 @@ function ProductDemoSection({ onStartTour }: { onStartTour: () => void }) {
   );
 }
 
-function InstitutionalFooterSection() {
+function FooterSection() {
   return (
     <footer className="bg-[#080D1C] text-slate-300 border-t border-white/10">
-      <div className="mx-auto max-w-7xl px-4 sm:px-6 py-12">
-        <div className="rounded-2xl border border-white/10 bg-white/[0.03] p-6 sm:p-8 text-center space-y-2 mb-8">
-          <div className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-[#42DDF5]">
-            <GraduationCap size={15} /> Sandip University, Nashik
-          </div>
-          <p className="text-sm font-semibold text-white">School of Computer Sciences &amp; Engineering</p>
-          <p className="text-xs text-slate-300">Developed by B.Tech. CSE Scholars (2026–2027)</p>
-          <div className="h-px max-w-md mx-auto bg-white/10 my-3" />
-          <p className="text-xs text-slate-200">
-            <strong>Team:</strong> Tanvi Deore, Sahil Sawant, Niraj Aher, Pratap Jadhav
-          </p>
-          <p className="text-xs text-slate-300">
-            <strong>Guided by:</strong> Dr. P. R. Patil (Professor, SOCSE).
-          </p>
-        </div>
-
-        <div className="flex flex-col sm:flex-row items-center justify-between gap-4 pt-4 border-t border-white/10">
+      <div className="mx-auto max-w-7xl px-4 sm:px-6 py-10">
+        <div className="flex flex-col sm:flex-row items-center justify-between gap-4">
           <ProjectSphereLogo variant="footer" theme="dark" />
           <div className="flex flex-wrap items-center gap-5 text-xs text-slate-400">
             <a href="#features" className="hover:text-white">Features</a>
             <a href="#ai-command-center" className="hover:text-white">AI Agents</a>
             <a href="#technology" className="hover:text-white">Architecture</a>
             <Link to="/auth" className="hover:text-white">Sign In</Link>
-            <span>© 2026–2027 ProjectSphere</span>
+            <span>© 2026 ProjectSphere</span>
           </div>
         </div>
       </div>

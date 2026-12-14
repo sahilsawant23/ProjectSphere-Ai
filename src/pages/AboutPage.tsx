@@ -15,13 +15,6 @@ import {
 import { ProjectSphereLogo } from '@/components/ProjectSphereLogo';
 import { ThemeToggle } from '@/components/ThemeToggle';
 
-const TEAM_MEMBERS = [
-  { name: 'Tanvi Deore', role: 'Research Coordination, SRS & Documentation', focus: 'IEEE Survey & Lifecycle Workflows' },
-  { name: 'Sahil Sawant', role: 'System Architecture & Full-Stack Integration', focus: '4-Layer Architecture, React UI & Deployment' },
-  { name: 'Niraj Aher', role: 'Database Design & Backend APIs', focus: '12-Table MySQL Schema & Express Services' },
-  { name: 'Pratap Jadhav', role: 'Interface Development & Testing', focus: 'Dashboards, Validation & Test Cases' },
-];
-
 const TIMELINE = [
   { stage: 'Stage I (Sem VII)', title: 'Problem Definition, IEEE Survey, SRS & UI Prototype', status: 'Completed', desc: 'Literature survey (2020–2026), 12-table MySQL ERD, UML/DFD architecture diagrams, and interactive React + TypeScript prototype.' },
   { stage: 'Milestone M2', title: 'Node.js / Express REST APIs & MySQL Persistence', status: 'Planned (Stage II)', desc: 'Production backend API endpoints, parameterized SQL queries, password hashing, and document storage.' },
@@ -57,9 +50,7 @@ export function AboutPage() {
           </Link>
           <h1 className="text-3xl sm:text-5xl font-extrabold font-display tracking-tight">About ProjectSphere</h1>
           <p className="text-slate-300 max-w-3xl text-base sm:text-lg leading-relaxed">
-            <strong>ProjectSphere: AI-Powered Final Year Project Collaboration Platform</strong> is a B.Tech. Computer Science and Engineering project at{' '}
-            <strong>Sandip University, Nashik</strong> (School of Computer Sciences and Engineering, Academic Year 2026–2027), designed to unify academic
-            project management, AI-assisted team formation, milestone tracking, document review, and industry collaboration.
+            <strong>ProjectSphere</strong> is an AI-powered academic project collaboration platform built for universities, departments, faculty mentors, and industry partners to unify project management, team formation, milestone tracking, document review, and structured viva evaluation.
           </p>
           <p className="text-xs font-semibold uppercase tracking-widest text-cyan-300">
             Where Ideas Connect. Projects Evolve. Innovation Happens.
@@ -90,10 +81,10 @@ export function AboutPage() {
           </div>
         </section>
 
-        {/* Team & Guide */}
+        {/* Role Architecture & Governance */}
         <section className="space-y-5">
           <h2 className="text-2xl font-bold font-display flex items-center gap-2">
-            <Users className="text-brand-primary" size={22} /> Project Team & Guidance
+            <Users className="text-brand-primary" size={22} /> Multi-Stakeholder Platform Governance
           </h2>
 
           <div className="rounded-2xl border border-brand-primary/25 bg-brand-primary/5 p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
@@ -102,25 +93,26 @@ export function AboutPage() {
                 <GraduationCap size={26} />
               </div>
               <div>
-                <div className="text-xs font-semibold uppercase tracking-wider text-brand-primary">Project Guide</div>
-                <div className="text-xl font-bold font-display text-app-text">Dr. P. R. Patil</div>
-                <div className="text-sm text-app-muted">Professor, School of Computer Sciences and Engineering • Sandip University, Nashik</div>
+                <div className="text-xs font-semibold uppercase tracking-wider text-brand-primary">Core Design Principle</div>
+                <div className="text-xl font-bold font-display text-app-text">Role-Verified Academic Collaboration</div>
+                <div className="text-sm text-app-muted">Every action across students, faculty guides, HODs, admins, partners, recruiters, and examiners is strictly governed by backend RBAC middleware.</div>
               </div>
             </div>
-            <span className="text-xs font-medium px-3 py-1.5 rounded-full bg-app-surface border border-app-border text-app-muted shrink-0">
-              Academic Year 2026–2027
-            </span>
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-            {TEAM_MEMBERS.map((m) => (
-              <div key={m.name} className="rounded-2xl border border-app-border bg-app-surface p-5 shadow-soft space-y-2">
-                <div className="h-10 w-10 rounded-xl bg-brand-primary/10 text-brand-primary font-bold flex items-center justify-center">
-                  {m.name.split(' ').map((n) => n[0]).join('')}
+            {[
+              { tag: 'RBAC', title: '7 Isolated Workspaces', desc: 'Dedicated routes & server middleware boundaries per authenticated role.' },
+              { tag: 'AI', title: '8 Specialized Agents', desc: 'Structured decision support with transparent Demo Mode & permission gating.' },
+              { tag: 'DATA', title: '12-Table MySQL Design', desc: 'Normalized relational schema with foreign keys & audit trails.' },
+              { tag: 'ML', title: 'Human-Approved Clustering', desc: 'Scikit-learn K-Means suggestions require explicit faculty approval.' },
+            ].map((m) => (
+              <div key={m.title} className="rounded-2xl border border-app-border bg-app-surface p-5 shadow-soft space-y-2">
+                <div className="h-10 w-10 rounded-xl bg-brand-primary/10 text-brand-primary font-bold text-xs flex items-center justify-center">
+                  {m.tag}
                 </div>
-                <div className="font-bold text-base text-app-text">{m.name}</div>
-                <div className="text-xs font-medium text-brand-primary">{m.role}</div>
-                <div className="text-xs text-app-muted">{m.focus}</div>
+                <div className="font-bold text-base text-app-text">{m.title}</div>
+                <div className="text-xs text-app-muted">{m.desc}</div>
               </div>
             ))}
           </div>

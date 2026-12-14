@@ -145,7 +145,7 @@ export function AuthPage() {
         </div>
 
         <div className="relative text-xs text-app-subtle">
-          Sandip University CSE • Group D-17 • Zero-Trust RBAC Gateway
+          ProjectSphere Platform • Zero-Trust RBAC Gateway
         </div>
       </div>
 
@@ -214,7 +214,7 @@ export function AuthPage() {
             <form onSubmit={handleSubmit} className="space-y-3.5">
               {mode === 'signup' && (
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                  <Field icon={UserIcon} label="Full Name" type="text" placeholder="Tanvi Deore" value={fullName} onChange={setFullName} />
+                  <Field icon={UserIcon} label="Full Name" type="text" placeholder="Alex Rivera" value={fullName} onChange={setFullName} />
                   <Field icon={Hash} label="University PRN" type="text" placeholder="230105131399" value={prn} onChange={setPrn} />
                 </div>
               )}

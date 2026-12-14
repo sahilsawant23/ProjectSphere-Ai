@@ -27,7 +27,7 @@ export function CommandPalette() {
     const base = getDashboardBasePath(role);
     const items: CommandItem[] = [
       { id: 'home', label: 'Back to Home Page', group: 'Public', path: '/' },
-      { id: 'about', label: 'About ProjectSphere & Team D-17', group: 'Public', path: '/about' },
+      { id: 'about', label: 'About ProjectSphere', group: 'Public', path: '/about' },
       { id: 'presentation', label: 'Examiner Presentation Mode (18 Sections)', group: 'Presentation', path: '/presentation' },
     ];
 
