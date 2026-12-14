@@ -51,39 +51,62 @@ export const FACULTY_NAV: NavDef[] = [
 export const ADMIN_NAV: NavDef[] = [
   { id: 'overview', label: 'Overview', icon: 'LayoutDashboard' },
   { id: 'departments', label: 'Departments', icon: 'Building2' },
-  { id: 'users', label: 'Users', icon: 'Users' },
-  { id: 'projects', label: 'Projects', icon: 'FolderKanban' },
+  { id: 'users', label: 'Users & RBAC', icon: 'Users' },
+  { id: 'faculty', label: 'Faculty Guides', icon: 'GraduationCap' },
+  { id: 'projects', label: 'All Projects', icon: 'FolderKanban' },
+  { id: 'approvals', label: 'Approvals', icon: 'ClipboardList', badge: 4 },
   { id: 'analytics', label: 'Analytics', icon: 'BarChart3' },
-  { id: 'logs', label: 'System Logs', icon: 'ShieldCheck' },
+  { id: 'logs', label: 'Security & Auth Logs', icon: 'ShieldCheck' },
+  { id: 'settings', label: 'Settings', icon: 'Settings' },
 ];
 
 export const RECRUITER_NAV: NavDef[] = [
   { id: 'overview', label: 'Overview', icon: 'LayoutDashboard' },
-  { id: 'talent', label: 'Talent Pool', icon: 'GraduationCap' },
-  { id: 'analytics', label: 'Analytics', icon: 'BarChart3' },
+  { id: 'talent', label: 'Talent Pool', icon: 'GraduationCap', badge: 6 },
+  { id: 'projects', label: 'Project Showcase', icon: 'FolderKanban' },
+  { id: 'leaderboard', label: 'Top Innovators', icon: 'Trophy' },
+  { id: 'github', label: 'GitHub Portfolios', icon: 'GitBranch' },
   { id: 'calendar', label: 'Interviews', icon: 'Calendar' },
+  { id: 'analytics', label: 'Hiring Analytics', icon: 'BarChart3' },
+  { id: 'messages', label: 'Messages', icon: 'MessageSquare', badge: 2 },
+  { id: 'settings', label: 'Settings', icon: 'Settings' },
 ];
 
 export const INDUSTRY_NAV: NavDef[] = [
   { id: 'overview', label: 'Overview', icon: 'LayoutDashboard' },
-  { id: 'projects', label: 'Projects', icon: 'FolderKanban' },
-  { id: 'interns', label: 'Interns', icon: 'GraduationCap' },
-  { id: 'analytics', label: 'Analytics', icon: 'BarChart3' },
+  { id: 'interns', label: 'Problem & Interns', icon: 'GraduationCap', badge: 4 },
+  { id: 'projects', label: 'Sponsored Projects', icon: 'FolderKanban' },
+  { id: 'talent', label: 'Candidate Pool', icon: 'Users' },
+  { id: 'reviews', label: 'Mentor Reviews', icon: 'ClipboardList' },
+  { id: 'github', label: 'Repo Activity', icon: 'GitBranch' },
+  { id: 'calendar', label: 'Sync Schedule', icon: 'Calendar' },
+  { id: 'messages', label: 'Messages', icon: 'MessageSquare', badge: 3 },
+  { id: 'settings', label: 'Settings', icon: 'Settings' },
 ];
 
 export const EXAMINER_NAV: NavDef[] = [
   { id: 'overview', label: 'Overview', icon: 'LayoutDashboard' },
-  { id: 'reviews', label: 'Reviews', icon: 'ClipboardList', badge: 4 },
-  { id: 'viva', label: 'AI Viva', icon: 'Mic' },
-  { id: 'analytics', label: 'Analytics', icon: 'BarChart3' },
+  { id: 'reviews', label: 'Rubric Evaluation', icon: 'ClipboardList', badge: 4 },
+  { id: 'viva', label: 'AI Viva Examiner', icon: 'Mic' },
+  { id: 'students', label: 'Cohort Monitor', icon: 'GraduationCap' },
+  { id: 'projects', label: 'Submissions', icon: 'FolderKanban' },
+  { id: 'research-gap', label: 'Novelty & Gap Check', icon: 'ScanSearch' },
+  { id: 'analytics', label: 'Score Analytics', icon: 'BarChart3' },
+  { id: 'logs', label: 'Audit Trail', icon: 'ShieldCheck' },
+  { id: 'settings', label: 'Settings', icon: 'Settings' },
 ];
 
 export const HOD_NAV: NavDef[] = [
   { id: 'overview', label: 'Overview', icon: 'LayoutDashboard' },
-  { id: 'faculty', label: 'Faculty', icon: 'Users' },
-  { id: 'projects', label: 'Projects', icon: 'FolderKanban' },
-  { id: 'analytics', label: 'Analytics', icon: 'BarChart3' },
-  { id: 'approvals', label: 'Approvals', icon: 'ClipboardList', badge: 2 },
+  { id: 'departments', label: 'Dept & K-Means Teams', icon: 'Building2' },
+  { id: 'faculty', label: 'Faculty Workload', icon: 'Users' },
+  { id: 'students', label: 'Students & Risk Alerts', icon: 'GraduationCap' },
+  { id: 'projects', label: 'Dept Projects', icon: 'FolderKanban' },
+  { id: 'approvals', label: 'Approvals', icon: 'ClipboardList', badge: 5 },
+  { id: 'analytics', label: 'Dept Analytics', icon: 'BarChart3' },
+  { id: 'calendar', label: 'Review Calendar', icon: 'Calendar' },
+  { id: 'messages', label: 'Messages', icon: 'MessageSquare', badge: 4 },
+  { id: 'settings', label: 'Settings', icon: 'Settings' },
 ];
 
 import type { Role } from '@/types';
