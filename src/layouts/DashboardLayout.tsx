@@ -17,9 +17,22 @@ import { AnalyticsPage } from '@/pages/dashboard/AnalyticsPage';
 import { CalendarPage } from '@/pages/dashboard/CalendarPage';
 import { LeaderboardPage } from '@/pages/dashboard/LeaderboardPage';
 import { MessagesPage } from '@/pages/dashboard/MessagesPage';
-import { PlaceholderPage } from '@/pages/dashboard/PlaceholderPage';
 import { ResearchGapPage } from '@/pages/dashboard/ResearchGapPage';
 import { SecurityAuthPage } from '@/pages/dashboard/SecurityAuthPage';
+import { StudentsMonitorPage } from '@/pages/dashboard/StudentsMonitorPage';
+import {
+  ProjectsPage,
+  ApprovalsPage,
+  GitHubIntegrationPage,
+  ExaminerReviewsPage,
+  AIVivaPage,
+  UsersAdminPage,
+  DepartmentsPage,
+  FacultyWorkloadPage,
+  TalentPoolPage,
+  InternsPage,
+  SettingsPage,
+} from '@/pages/dashboard/RoleModulesPages';
 import { OnboardingPage } from '@/features/onboarding/OnboardingPage';
 import { notifications } from '@/data/dashboard';
 
@@ -172,7 +185,11 @@ export function DashboardLayout() {
               )}
             </AnimatePresence>
           </div>
-          <button className="h-9 w-9 rounded-xl gradient-primary text-white flex items-center justify-center shadow-glow hover:opacity-90 transition-opacity">
+          <button
+            onClick={() => navigate('/app/onboarding')}
+            title="Register New Project"
+            className="h-9 w-9 rounded-xl gradient-primary text-white flex items-center justify-center shadow-glow hover:opacity-90 transition-opacity"
+          >
             <Plus size={16} />
           </button>
         </header>
@@ -188,19 +205,19 @@ export function DashboardLayout() {
             <Route path="messages" element={<MessagesPage />} />
             <Route path="research-gap" element={<ResearchGapPage />} />
             <Route path="onboarding" element={<OnboardingPage />} />
-            <Route path="github" element={<PlaceholderPage title="GitHub Integration" subtitle="Repository linking, commit analytics, PRs, branches, contribution graphs, and AI code review." icon="GitBranch" />} />
-            <Route path="projects" element={<PlaceholderPage title="Projects" subtitle="All your projects with progress, milestones, and AI insights." icon="FolderKanban" />} />
-            <Route path="students" element={<PlaceholderPage title="Students" subtitle="Monitor all assigned students with real-time progress and risk alerts." icon="GraduationCap" />} />
-            <Route path="approvals" element={<PlaceholderPage title="Approvals" subtitle="Review and approve project proposals, synopses, and documents." icon="ClipboardList" />} />
-            <Route path="departments" element={<PlaceholderPage title="Departments" subtitle="Manage departments, faculty allocation, and analytics." icon="Building2" />} />
-            <Route path="users" element={<PlaceholderPage title="Users" subtitle="Manage all platform users, roles, and permissions." icon="Users" />} />
+            <Route path="github" element={<GitHubIntegrationPage />} />
+            <Route path="projects" element={<ProjectsPage />} />
+            <Route path="students" element={<StudentsMonitorPage />} />
+            <Route path="approvals" element={<ApprovalsPage />} />
+            <Route path="departments" element={<DepartmentsPage />} />
+            <Route path="users" element={<UsersAdminPage />} />
             <Route path="logs" element={<SecurityAuthPage />} />
-            <Route path="talent" element={<PlaceholderPage title="Talent Pool" subtitle="Browse verified student profiles with innovation and skill scores." icon="GraduationCap" />} />
-            <Route path="interns" element={<PlaceholderPage title="Interns" subtitle="Monitor interns, assign mentors, and track progress." icon="GraduationCap" />} />
-            <Route path="faculty" element={<PlaceholderPage title="Faculty" subtitle="Faculty workload, performance, and project assignments." icon="Users" />} />
-            <Route path="reviews" element={<PlaceholderPage title="Reviews" subtitle="Document reviews, evaluation panel, and feedback." icon="ClipboardList" />} />
-            <Route path="viva" element={<PlaceholderPage title="AI Viva Examiner" subtitle="Voice-based adaptive viva with confidence and knowledge scoring." icon="Mic" />} />
-            <Route path="settings" element={<PlaceholderPage title="Settings" subtitle="Profile, theme, notifications, privacy, language, and integrations." icon="Settings" />} />
+            <Route path="talent" element={<TalentPoolPage />} />
+            <Route path="interns" element={<InternsPage />} />
+            <Route path="faculty" element={<FacultyWorkloadPage />} />
+            <Route path="reviews" element={<ExaminerReviewsPage />} />
+            <Route path="viva" element={<AIVivaPage />} />
+            <Route path="settings" element={<SettingsPage />} />
             <Route path="*" element={<Navigate to="/app" replace />} />
           </Routes>
         </main>
