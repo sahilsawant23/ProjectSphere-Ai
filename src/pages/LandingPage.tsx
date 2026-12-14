@@ -1,399 +1,725 @@
+import { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
-import { motion } from 'framer-motion';
+import { motion, AnimatePresence } from 'framer-motion';
 import {
-  Sparkles, ArrowRight, Compass, BookOpen, KanbanSquare, GitPullRequest, FileText,
-  Presentation, Mic, Users, BarChart3, ShieldCheck, Zap, Brain, CheckCircle2,
-  Star, Quote, Menu, X, Command,
+  ArrowRight,
+  CheckCircle2,
+  Menu,
+  X,
+  Users,
+  GitBranch,
+  KanbanSquare,
+  ScanSearch,
+  MessageSquare,
+  Briefcase,
+  Cpu,
+  Database,
+  ShieldCheck,
+  Sparkles,
+  Play,
+  Presentation,
+  Layers,
+  GraduationCap,
+  ChevronRight,
+  Lock,
+  Eye,
 } from 'lucide-react';
+import { ProjectSphereLogo } from '@/components/ProjectSphereLogo';
 import { ThemeToggle } from '@/components/ThemeToggle';
-import { Card, SectionHeading, Badge } from '@/components/ui';
-import { AGENTS } from '@/data/roles';
-import { companies, universities } from '@/data/dashboard';
-import { agentIcon } from '@/lib/agentIcons';
-import { useState } from 'react';
+import { ProductTourModal } from '@/components/ProductTourModal';
+
+const LIFECYCLE_STAGES = [
+  {
+    id: 1,
+    title: 'Student Registration',
+    role: 'Student & Admin',
+    submitted: 'Institutional email, full name, and department credentials',
+    output: 'Verified user record in USERS table with role-based session',
+    next: 'Profile & Skill Configuration',
+    desc: 'Students authenticate securely into their institutional workspace using role-verified credentials and optional 2FA OTP.',
+  },
+  {
+    id: 2,
+    title: 'Profile & Skill Configuration',
+    role: 'Student',
+    submitted: 'CGPA indicator, technical skills, domain interests, availability',
+    output: 'Structured STUDENT_PROFILE feature vector for team matching',
+    next: 'Project Proposal Submission',
+    desc: 'Students maintain skills and academic profiles used exclusively for transparent, faculty-reviewed project grouping.',
+  },
+  {
+    id: 3,
+    title: 'Project Proposal Submission',
+    role: 'Student / Team Lead',
+    submitted: 'Title, domain, problem statement, objectives, abstract',
+    output: 'Draft/Submitted record in PROJECTS table + Research Gap summary',
+    next: 'AI-Assisted Team Formation',
+    desc: 'Teams propose ideas inside the 10-step onboarding wizard and inspect research gaps before formal review.',
+  },
+  {
+    id: 4,
+    title: 'AI-Assisted Team Formation',
+    role: 'Python K-Means + Faculty',
+    submitted: 'Normalized GPA, encoded technical skills & interest profiles',
+    output: 'Balanced candidate team clusters in RECOMMENDATIONS',
+    next: 'Supervisor Allocation',
+    desc: 'Scikit-learn K-Means proposes candidate teams to balance complementary competencies; faculty always review and approve.',
+  },
+  {
+    id: 5,
+    title: 'Supervisor Allocation',
+    role: 'HOD / Faculty Guide',
+    submitted: 'Guide domain specialization & supervision workload limits',
+    output: 'Confirmed supervisor_id assignment & approved TEAMS mapping',
+    next: 'Project Planning',
+    desc: 'Guides accept teams directly or via shareable invitation links, balancing mentoring capacity across cohorts.',
+  },
+  {
+    id: 6,
+    title: 'Project Planning',
+    role: 'Student Team & Guide',
+    submitted: 'Sprint breakdown, deliverables & checkpoint target dates',
+    output: 'Initialized MILESTONES roadmap aligned with Stage I & II calendar',
+    next: 'Task & Milestone Tracking',
+    desc: 'Teams convert objectives into structured sprints, Work Breakdown deliverables, and review schedules.',
+  },
+  {
+    id: 7,
+    title: 'Task & Milestone Tracking',
+    role: 'Student Team & Guide',
+    submitted: 'Kanban status moves, task completions & authorized GitHub commits',
+    output: 'Updated TASKS, COMMITS & progress indicators for supervisors',
+    next: 'Document Submission',
+    desc: 'Boards track To Do, In Progress, In Review, and Completed tasks alongside optional repository commit metadata.',
+  },
+  {
+    id: 8,
+    title: 'Document Submission',
+    role: 'Student',
+    submitted: 'Synopsis, SRS, SDD, Stage I Poster, Reports & Presentations',
+    output: 'Versioned file metadata & status tracking in DOCUMENTS table',
+    next: 'Supervisor Review & Feedback',
+    desc: 'Students upload categorized artifacts with preserved version history rather than scattered email attachments.',
+  },
+  {
+    id: 9,
+    title: 'Supervisor Review & Feedback',
+    role: 'Faculty Guide & HOD',
+    submitted: 'Structured review comments, revision requests, or stage approvals',
+    output: 'Timestamped FEEDBACK entries linked to specific submissions',
+    next: 'Final Evaluation & Completion',
+    desc: 'Supervisors inspect deliverables, flag early risk indicators, and log constructive revision cycles.',
+  },
+  {
+    id: 10,
+    title: 'Final Evaluation & Completion',
+    role: 'External Examiner & HOD',
+    submitted: 'Rubric evaluation scores, viva feedback & project archive approval',
+    output: 'Completed project record & showcase summary',
+    next: 'Academic Archive / Industry Showcase',
+    desc: 'External examiners review the complete SRS, architecture, code demo, and viva through a clean evaluation workspace.',
+  },
+];
+
+const ROLE_PERSPECTIVES = [
+  {
+    id: 'student',
+    title: 'Student',
+    category: 'Principal Category: Student (Implemented Prototype)',
+    summary: 'Centralized workspace for profile skills, AI team matching, WhatsApp/link invites, Kanban sprints, document submissions, and GitHub linking.',
+    items: ['Profile completeness & verified skill tags', '10-step onboarding & WhatsApp friend/guide invites', 'Kanban task board & milestone progress', 'Versioned document upload & supervisor feedback'],
+  },
+  {
+    id: 'faculty',
+    title: 'Faculty Guide',
+    category: 'Principal Category: Supervisor (Implemented Prototype)',
+    summary: 'Consolidated mentoring command center to monitor assigned student cohorts, catch early risk alerts, review proposals, and record feedback.',
+    items: ['Assigned students monitor with real-time progress bars', 'Early risk alerts feed & instant nudge actions', 'Pending synopsis/SRS approval queue', 'Timestamped supervisor remarks & feedback'],
+  },
+  {
+    id: 'hod',
+    title: 'HOD',
+    category: 'Extended Stage-I Perspective -> Supervisor/Admin Permissions (Prototype)',
+    summary: 'Department-wide project status visibility, faculty workload balancing, and approval of AI-generated candidate student groups.',
+    items: ['Department cohort progress & compliance readiness', 'K-Means candidate team review & approval workflow', 'Faculty guide capacity balancing controls', 'Institutional department summaries'],
+  },
+  {
+    id: 'admin',
+    title: 'Administrator',
+    category: 'Principal Category: Administrator (Implemented Prototype)',
+    summary: 'Platform governance across users, 7 RBAC roles, department configurations, institutional approvals, and live authentication audit logs.',
+    items: ['User provisioning & role access management', 'Live HS256 JWT & RBAC route enforcement monitor', 'Department configuration & CSV summary export', 'Authentication & security audit trail'],
+  },
+  {
+    id: 'industry',
+    title: 'Industry Partner',
+    category: 'Principal Category: Industry Partner (Prototype Workspace)',
+    summary: 'Structured company portal to publish real-world problem statements, define required tech stacks, and mentor matched student teams.',
+    items: ['Submit industry problem statements & domains', 'Specify required skills, timeline & mentoring mode', 'Match eligible student teams without exposing private records', 'Review sprint progress & issue internship offers'],
+  },
+  {
+    id: 'recruiter',
+    title: 'Recruiter',
+    category: 'Extended Stage-I Perspective -> Public Showcase Prototype',
+    summary: 'Showcase-oriented talent discovery workspace displaying approved project summaries, tech stacks, and publicly shareable student skills.',
+    items: ['Filter approved capstone builders by technical skills', 'Inspect public project summaries & innovation scores', 'Shortlist candidates & schedule campus interviews', 'Private academic grades remain strictly protected'],
+  },
+  {
+    id: 'examiner',
+    title: 'External Examiner',
+    category: 'Extended Stage-I Perspective -> Read-Only Review & Presentation Prototype',
+    summary: 'Dedicated evaluation workspace and 18-section Examiner Presentation Mode covering problem statement, 4-layer architecture, 12-table ERD, and rubric scoring.',
+    items: ['Full-screen 18-section Examiner Presentation Mode', 'Interactive 4-layer system architecture & 12 MySQL tables', 'K-Means equation walkthrough & milestone honesty check', 'Interactive rubric evaluation & AI Viva simulator (prototype)'],
+  },
+];
 
 export function LandingPage() {
+  const [tourOpen, setTourOpen] = useState(false);
+
   return (
-    <div className="min-h-screen bg-app text-app-text overflow-x-hidden">
-      <Nav />
-      <Hero />
-      <Logos />
-      <Features />
-      <AgentsShowcase />
-      <Stats />
-      <Testimonials />
-      <Pricing />
-      <FAQ />
-      <CTA />
+    <div id="home" className="min-h-screen bg-app text-app-text overflow-x-hidden">
+      <Navbar onStartTour={() => setTourOpen(true)} />
+      <HeroSection onStartTour={() => setTourOpen(true)} />
+      <CredibilityStrip />
+      <ProblemSolutionSection />
+      <LifecycleSection />
+      <RolesEcosystemSection />
+      <IntelligenceLabPreview />
+      <TechAndSecuritySection />
+      <TeamPreviewSection />
       <Footer />
+      <ProductTourModal open={tourOpen} onClose={() => setTourOpen(false)} />
     </div>
   );
 }
 
-function Nav() {
+function Navbar({ onStartTour }: { onStartTour: () => void }) {
+  const [scrolled, setScrolled] = useState(false);
   const [open, setOpen] = useState(false);
-  const links = ['Features', 'AI Agents', 'Analytics', 'Pricing', 'FAQ'];
+
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 24);
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
+  }, []);
+
+  const links = [
+    { label: 'Home', href: '#home' },
+    { label: 'Features', href: '#features' },
+    { label: 'AI Intelligence', href: '#ai-intelligence' },
+    { label: 'How It Works', href: '#how-it-works' },
+    { label: 'Technology', href: '#technology' },
+  ];
+
   return (
-    <motion.header
-      initial={{ y: -80, opacity: 0 }} animate={{ y: 0, opacity: 1 }}
-      transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
-      className="fixed top-0 inset-x-0 z-50"
-    >
-      <div className="mx-auto max-w-7xl px-4 sm:px-6 mt-3">
-        <div className="glass-strong border border-app-border rounded-2xl px-4 sm:px-5 h-14 flex items-center justify-between shadow-soft">
-          <Link to="/" className="flex items-center gap-2.5">
-            <Logo />
-            <span className="font-display font-bold text-[15px] tracking-tight">ProjectSphere <span className="gradient-text">AI</span></span>
+    <header className="fixed top-0 inset-x-0 z-50 transition-all duration-300">
+      <div className="mx-auto max-w-7xl px-4 sm:px-6 pt-3">
+        <div
+          className={`rounded-2xl px-4 sm:px-5 h-16 flex items-center justify-between transition-all duration-300 ${
+            scrolled
+              ? 'glass-strong border border-app-border shadow-float text-app-text'
+              : 'bg-[#080D1C]/65 backdrop-blur-md border border-white/10 text-white'
+          }`}
+        >
+          <Link to="/" className="shrink-0">
+            <ProjectSphereLogo variant="navbar" theme={scrolled ? 'auto' : 'dark'} />
           </Link>
-          <nav className="hidden md:flex items-center gap-1">
+
+          <nav className="hidden lg:flex items-center gap-1" aria-label="Main navigation">
             {links.map((l) => (
-              <a key={l} href={`#${l.toLowerCase().replace(' ', '-')}`} className="px-3 py-1.5 text-sm text-app-muted hover:text-app-text transition-colors rounded-lg hover:bg-app-surface-2">{l}</a>
+              <a
+                key={l.label}
+                href={l.href}
+                className={`px-3 py-1.5 text-xs font-medium rounded-lg transition-colors ${
+                  scrolled ? 'text-app-muted hover:text-app-text hover:bg-app-surface-2' : 'text-slate-300 hover:text-white hover:bg-white/10'
+                }`}
+              >
+                {l.label}
+              </a>
             ))}
+            <Link
+              to="/about"
+              className={`px-3 py-1.5 text-xs font-medium rounded-lg transition-colors ${
+                scrolled ? 'text-app-muted hover:text-app-text hover:bg-app-surface-2' : 'text-slate-300 hover:text-white hover:bg-white/10'
+              }`}
+            >
+              About
+            </Link>
           </nav>
+
           <div className="flex items-center gap-2">
             <ThemeToggle />
-            <Link to="/auth" className="hidden sm:inline-flex items-center gap-1.5 text-sm text-app-muted hover:text-app-text px-3 py-1.5 transition-colors">Sign in</Link>
-            <Link to="/auth" className="inline-flex items-center gap-1.5 text-sm font-medium text-white gradient-primary px-3.5 py-2 rounded-xl shadow-glow hover:opacity-90 transition-opacity">
-              Get started <ArrowRight size={14} />
+            <button
+              onClick={onStartTour}
+              className={`hidden xl:inline-flex items-center gap-1.5 text-xs font-medium px-3 py-1.5 rounded-lg border transition-colors ${
+                scrolled ? 'border-app-border text-app-text hover:bg-app-surface-2' : 'border-white/20 text-white hover:bg-white/10'
+              }`}
+            >
+              <Play size={12} /> Take Tour
+            </button>
+            <Link
+              to="/presentation"
+              className={`hidden md:inline-flex items-center gap-1.5 text-xs font-medium px-3 py-1.5 rounded-lg transition-colors ${
+                scrolled ? 'text-app-muted hover:text-app-text' : 'text-slate-200 hover:text-white'
+              }`}
+            >
+              <Presentation size={13} /> Explore Demo
             </Link>
-            <button className="md:hidden text-app-muted" onClick={() => setOpen(!open)}>
+            <Link
+              to="/auth"
+              className={`hidden sm:inline-flex text-xs font-medium px-3 py-1.5 rounded-lg transition-colors ${
+                scrolled ? 'text-app-text hover:bg-app-surface-2' : 'text-white hover:bg-white/10'
+              }`}
+            >
+              Sign In
+            </Link>
+            <Link
+              to="/auth"
+              className="inline-flex items-center gap-1.5 text-xs font-semibold text-white gradient-primary px-3.5 py-2 rounded-xl shadow-glow hover:opacity-95 transition-opacity"
+            >
+              Get Started <ArrowRight size={13} />
+            </Link>
+            <button
+              onClick={() => setOpen(!open)}
+              className="lg:hidden p-1.5 rounded-lg hover:bg-white/10"
+              aria-label="Toggle Menu"
+            >
               {open ? <X size={20} /> : <Menu size={20} />}
             </button>
           </div>
         </div>
+
         {open && (
-          <motion.div initial={{ opacity: 0, y: -10 }} animate={{ opacity: 1, y: 0 }} className="md:hidden glass-strong border border-app-border rounded-2xl mt-2 p-3 flex flex-col gap-1">
+          <div className="lg:hidden mt-2 rounded-2xl border border-app-border bg-app-surface text-app-text p-3 shadow-float space-y-1">
             {links.map((l) => (
-              <a key={l} href={`#${l.toLowerCase().replace(' ', '-')}`} onClick={() => setOpen(false)} className="px-3 py-2 text-sm text-app-muted hover:text-app-text rounded-lg hover:bg-app-surface-2">{l}</a>
+              <a
+                key={l.label}
+                href={l.href}
+                onClick={() => setOpen(false)}
+                className="block px-3 py-2 text-sm rounded-lg hover:bg-app-surface-2"
+              >
+                {l.label}
+              </a>
             ))}
-          </motion.div>
+            <Link to="/about" onClick={() => setOpen(false)} className="block px-3 py-2 text-sm rounded-lg hover:bg-app-surface-2">
+              About
+            </Link>
+            <Link to="/presentation" onClick={() => setOpen(false)} className="block px-3 py-2 text-sm rounded-lg hover:bg-app-surface-2">
+              Examiner Presentation Mode
+            </Link>
+            <button
+              onClick={() => {
+                setOpen(false);
+                onStartTour();
+              }}
+              className="w-full text-left px-3 py-2 text-sm text-brand-primary font-medium rounded-lg hover:bg-app-surface-2"
+            >
+              Take Interactive Product Tour
+            </button>
+          </div>
         )}
       </div>
-    </motion.header>
+    </header>
   );
 }
 
-function Logo() {
+function HeroSection({ onStartTour }: { onStartTour: () => void }) {
   return (
-    <div className="h-8 w-8 rounded-lg gradient-primary flex items-center justify-center text-white shadow-glow">
-      <Sparkles size={16} />
-    </div>
-  );
-}
-
-function Hero() {
-  return (
-    <section className="relative pt-36 pb-20 sm:pt-44 sm:pb-28 overflow-hidden">
-      <div className="absolute inset-0 grid-bg opacity-40" />
-      <div className="absolute top-20 -left-40 h-96 w-96 rounded-full bg-emerald-500/20 blur-[120px] animate-aurora" />
-      <div className="absolute top-40 -right-40 h-96 w-96 rounded-full bg-sky-500/20 blur-[120px] animate-aurora" style={{ animationDelay: '4s' }} />
-      <div className="relative mx-auto max-w-7xl px-4 sm:px-6">
-        <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6 }} className="text-center max-w-3xl mx-auto">
-          <motion.div initial={{ opacity: 0, scale: 0.9 }} animate={{ opacity: 1, scale: 1 }} transition={{ delay: 0.1 }} className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full glass border border-app-border text-xs font-medium text-app-muted mb-6">
-            <span className="h-1.5 w-1.5 rounded-full bg-emerald-400 animate-pulse" />
-            Now with 8 autonomous AI agents + project digital twin
-          </motion.div>
-          <h1 className="text-4xl sm:text-6xl lg:text-7xl font-bold font-display tracking-tight leading-[1.05]">
-            The AI Operating System<br />
-            <span className="gradient-text">for Final Year Projects</span>
-          </h1>
-          <p className="text-base sm:text-xl text-app-muted mt-6 leading-relaxed max-w-2xl mx-auto">
-            ProjectSphere AI orchestrates the entire lifecycle of engineering projects — from idea to IEEE paper — connecting students, faculty, guides, industry, and recruiters in one intelligent ecosystem.
-          </p>
-          <div className="flex flex-col sm:flex-row items-center justify-center gap-3 mt-9">
-            <Link to="/auth" className="group inline-flex items-center gap-2 text-white gradient-primary px-6 py-3.5 rounded-2xl font-medium shadow-glow hover:shadow-float transition-all">
-              Launch your workspace
-              <ArrowRight size={18} className="group-hover:translate-x-1 transition-transform" />
-            </Link>
-            <a href="#features" className="inline-flex items-center gap-2 text-app-text border border-app-border bg-app-surface px-6 py-3.5 rounded-2xl font-medium hover:bg-app-surface-2 transition-colors">
-              <Command size={16} /> Explore features
-            </a>
+    <section className="relative hero-dark-surface text-white pt-32 pb-20 lg:pt-36 lg:pb-24 overflow-hidden">
+      <div className="absolute inset-0 grid-bg-dark opacity-70" />
+      <div className="relative mx-auto max-w-7xl px-4 sm:px-6 grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
+        {/* Left copy */}
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.6 }}
+          className="lg:col-span-6 space-y-6"
+        >
+          <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-white/5 border border-white/15 text-[11px] font-semibold tracking-wider uppercase text-[#42DDF5]">
+            <span className="h-1.5 w-1.5 rounded-full bg-[#42DDF5] animate-pulse" />
+            AI-Powered Academic Project Ecosystem
           </div>
-          <div className="flex items-center justify-center gap-6 mt-8 text-xs text-app-subtle">
-            <span className="flex items-center gap-1.5"><CheckCircle2 size={14} className="text-emerald-500" /> No credit card</span>
-            <span className="flex items-center gap-1.5"><CheckCircle2 size={14} className="text-emerald-500" /> Free for students</span>
-            <span className="flex items-center gap-1.5"><CheckCircle2 size={14} className="text-emerald-500" /> Setup in minutes</span>
+
+          <h1 className="text-4xl sm:text-5xl xl:text-[3.4rem] font-extrabold font-display leading-[1.08] tracking-tight">
+            Transform Final Year Projects Into{' '}
+            <span className="bg-gradient-to-r from-[#A78BFA] via-[#3478F6] to-[#42DDF5] bg-clip-text text-transparent">
+              Intelligent Collaborations.
+            </span>
+          </h1>
+
+          <p className="text-slate-300 text-base sm:text-lg leading-relaxed max-w-xl">
+            ProjectSphere brings students, faculty, administrators, examiners, and industry partners together through one intelligent platform for
+            project management, collaboration, AI-assisted team formation, milestone tracking, and academic evaluation.
+          </p>
+
+          <div className="flex flex-wrap items-center gap-3 pt-1">
+            <Link
+              to="/auth"
+              className="inline-flex items-center gap-2 px-5 py-3.5 rounded-2xl text-sm font-semibold text-white gradient-primary shadow-glow hover:opacity-95 transition-opacity"
+            >
+              Explore Interactive Demo <ArrowRight size={16} />
+            </Link>
+            <a
+              href="#how-it-works"
+              className="inline-flex items-center gap-2 px-5 py-3.5 rounded-2xl text-sm font-semibold text-white bg-white/10 border border-white/15 hover:bg-white/15 transition-colors"
+            >
+              Discover How It Works
+            </a>
+            <button
+              onClick={onStartTour}
+              className="inline-flex items-center gap-2 px-4 py-3.5 rounded-2xl text-sm font-medium text-[#42DDF5] border border-[#42DDF5]/30 bg-[#42DDF5]/10 hover:bg-[#42DDF5]/15 transition-colors"
+            >
+              <Play size={14} /> Take a Product Tour
+            </button>
+          </div>
+
+          <div className="pt-2 flex flex-wrap items-center gap-4 text-xs text-slate-400">
+            <span>Built for the next generation of academic collaboration.</span>
+            <Link to="/presentation" className="text-[#42DDF5] hover:underline inline-flex items-center gap-1 font-medium">
+              <Presentation size={13} /> Open Examiner Presentation Mode
+            </Link>
           </div>
         </motion.div>
 
-        <HeroDashboard />
+        {/* Right: Original Interactive Product Ecosystem Visual */}
+        <motion.div
+          initial={{ opacity: 0, scale: 0.96 }}
+          animate={{ opacity: 1, scale: 1 }}
+          transition={{ duration: 0.7, delay: 0.15 }}
+          className="lg:col-span-6"
+        >
+          <div className="relative rounded-3xl border border-white/15 bg-[#101A33]/90 p-5 sm:p-6 shadow-float overflow-hidden">
+            <div className="flex items-center justify-between pb-4 mb-4 border-b border-white/10 text-xs">
+              <span className="font-semibold text-white flex items-center gap-2">
+                <ProjectSphereLogo variant="compact" size={24} animated /> ProjectSphere Live Ecosystem
+              </span>
+              <span className="px-2 py-0.5 rounded-full bg-[#16A37B]/20 text-[#42DDF5] border border-[#42DDF5]/30 text-[10px] font-medium">
+                Stage I Interactive Prototype
+              </span>
+            </div>
+
+            {/* Central Orbital Hub + Product Cards Grid */}
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5 relative">
+              {/* Card 1: Student Profile & Skills */}
+              <div className="rounded-2xl bg-white/5 border border-white/10 p-3.5 space-y-2">
+                <div className="flex items-center justify-between text-[11px]">
+                  <span className="text-[#A78BFA] font-semibold flex items-center gap-1"><Users size={12} /> Student Profile</span>
+                  <span className="text-emerald-400 font-medium">Ready</span>
+                </div>
+                <div className="text-xs font-semibold text-white">Team D-17 • CSE Final Year</div>
+                <div className="flex flex-wrap gap-1">
+                  {['React 18', 'TypeScript', 'MySQL', 'Python'].map((s) => (
+                    <span key={s} className="text-[10px] px-2 py-0.5 rounded-md bg-white/10 text-slate-200">{s}</span>
+                  ))}
+                </div>
+              </div>
+
+              {/* Card 2: AI K-Means Team Formation */}
+              <div className="rounded-2xl bg-white/5 border border-white/10 p-3.5 space-y-2">
+                <div className="flex items-center justify-between text-[11px]">
+                  <span className="text-[#42DDF5] font-semibold flex items-center gap-1"><Cpu size={12} /> AI Team Formation</span>
+                  <span className="text-amber-300 text-[10px]">Faculty Review</span>
+                </div>
+                <div className="text-xs font-semibold text-white">K-Means Cluster Candidate C1</div>
+                <div className="text-[11px] text-slate-300">Balanced Frontend + DB + AI skills coverage</div>
+              </div>
+
+              {/* Center Orbital Bridge */}
+              <div className="sm:col-span-2 flex items-center justify-center py-2">
+                <div className="flex items-center gap-4 px-5 py-2.5 rounded-2xl bg-gradient-to-r from-[#635BFF]/20 via-[#3478F6]/20 to-[#42DDF5]/20 border border-[#42DDF5]/30">
+                  <ProjectSphereLogo variant="compact" size={38} animated />
+                  <div>
+                    <div className="text-xs font-bold text-white">Central Project Lifecycle Sphere</div>
+                    <div className="text-[11px] text-slate-300">Where Ideas Connect. Projects Evolve. Innovation Happens.</div>
+                  </div>
+                </div>
+              </div>
+
+              {/* Card 3: Milestone & Kanban Progress */}
+              <div className="rounded-2xl bg-white/5 border border-white/10 p-3.5 space-y-2">
+                <div className="flex items-center justify-between text-[11px]">
+                  <span className="text-emerald-400 font-semibold flex items-center gap-1"><KanbanSquare size={12} /> Milestone Progress</span>
+                  <span className="text-white font-semibold">Stage I</span>
+                </div>
+                <div className="text-xs font-semibold text-white">SRS, 12-Table MySQL & UI Prototype</div>
+                <div className="h-1.5 rounded-full bg-white/10 overflow-hidden">
+                  <div className="h-full w-4/5 gradient-primary rounded-full" />
+                </div>
+              </div>
+
+              {/* Card 4: AI Gap + GitHub Activity */}
+              <div className="rounded-2xl bg-white/5 border border-white/10 p-3.5 space-y-2">
+                <div className="flex items-center justify-between text-[11px]">
+                  <span className="text-sky-400 font-semibold flex items-center gap-1"><GitBranch size={12} /> GitHub & Gap Analysis</span>
+                  <span className="text-slate-300 text-[10px]">Connected</span>
+                </div>
+                <div className="text-xs font-semibold text-white">ProjectSphere-Ai Repository</div>
+                <div className="text-[11px] text-slate-300">Commit telemetry + literature gap insights</div>
+              </div>
+            </div>
+          </div>
+        </motion.div>
       </div>
     </section>
   );
 }
 
-function HeroDashboard() {
+function CredibilityStrip() {
+  const caps = [
+    { icon: Users, title: 'AI-Assisted Team Formation', desc: 'K-Means clustering suggests skill-balanced candidate teams for faculty review.' },
+    { icon: Layers, title: 'Project Lifecycle Management', desc: 'Registration through viva evaluation tracked in one unified workspace.' },
+    { icon: ScanSearch, title: 'Intelligent Research Analysis', desc: 'Structured research-gap exploration for project proposals.' },
+    { icon: KanbanSquare, title: 'Kanban-Based Collaboration', desc: 'Clear task boards, priorities, and milestone checkpoints.' },
+    { icon: MessageSquare, title: 'Supervisor Feedback', desc: 'Versioned document workflows with timestamped guide comments.' },
+    { icon: Briefcase, title: 'Industry Collaboration', desc: 'Dedicated portal for real-world problem statements and mentoring.' },
+  ];
+
   return (
-    <motion.div
-      initial={{ opacity: 0, y: 40, scale: 0.97 }}
-      animate={{ opacity: 1, y: 0, scale: 1 }}
-      transition={{ duration: 0.8, delay: 0.3, ease: [0.22, 1, 0.36, 1] }}
-      className="mt-16 relative max-w-5xl mx-auto"
-    >
-      <div className="absolute -inset-4 gradient-primary opacity-20 blur-3xl rounded-full" />
-      <div className="relative glass-strong border border-app-border rounded-2xl shadow-float overflow-hidden">
-        <div className="flex items-center gap-2 px-4 py-3 border-b border-app-border">
-          <div className="flex gap-1.5">
-            <span className="h-3 w-3 rounded-full bg-rose-400/80" />
-            <span className="h-3 w-3 rounded-full bg-amber-400/80" />
-            <span className="h-3 w-3 rounded-full bg-emerald-400/80" />
-          </div>
-          <div className="flex-1 text-center text-xs text-app-subtle">projectsphere.ai/app/overview</div>
-        </div>
-        <div className="grid grid-cols-12 min-h-[360px]">
-          {/* Mini sidebar */}
-          <div className="col-span-2 hidden sm:flex flex-col gap-1 p-3 border-r border-app-border bg-app-subtle/40">
-            {[LayoutDashboardIcon, CompassIcon, KanbanIcon, ChartIcon, TrophyIcon].map((Icon, i) => (
-              <div key={i} className={`h-8 rounded-lg flex items-center justify-center ${i === 0 ? 'bg-brand-primary/10 text-brand-primary' : 'text-app-subtle'}`}>
-                <Icon size={16} />
-              </div>
-            ))}
-          </div>
-          {/* Content */}
-          <div className="col-span-12 sm:col-span-10 p-4 sm:p-5">
-            <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-4">
-              {[['Progress', '88%', 'emerald'], ['Innovation', '91', 'sky'], ['Tasks', '12', 'amber'], ['XP', '12.4k', 'violet']].map(([l, v, c]) => (
-                <div key={l} className="bg-app-surface-2 rounded-xl p-3 border border-app-border">
-                  <div className={`text-lg font-bold font-display ${c === 'emerald' ? 'text-emerald-500' : c === 'sky' ? 'text-sky-500' : c === 'amber' ? 'text-amber-500' : 'text-violet-500'}`}>{v}</div>
-                  <div className="text-[11px] text-app-subtle">{l}</div>
-                </div>
-              ))}
+    <section id="features" className="mx-auto max-w-7xl px-4 sm:px-6 -mt-8 relative z-10">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+        {caps.map((c) => (
+          <div key={c.title} className="rounded-2xl border border-app-border bg-app-surface p-5 shadow-soft hover:-translate-y-0.5 transition-transform">
+            <div className="h-10 w-10 rounded-xl bg-brand-primary/10 text-brand-primary flex items-center justify-center mb-3">
+              <c.icon size={20} />
             </div>
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-              <div className="sm:col-span-2 bg-app-surface-2 rounded-xl p-4 border border-app-border h-44 flex items-end gap-2">
-                {[40, 55, 48, 70, 62, 85, 78, 92].map((h, i) => (
-                  <motion.div key={i}
-                    initial={{ height: 0 }} animate={{ height: `${h}%` }} transition={{ delay: 0.8 + i * 0.08, duration: 0.5 }}
-                    className="flex-1 rounded-t-md gradient-primary" />
+            <h3 className="font-bold text-sm text-app-text">{c.title}</h3>
+            <p className="text-xs text-app-muted mt-1 leading-relaxed">{c.desc}</p>
+          </div>
+        ))}
+      </div>
+    </section>
+  );
+}
+
+function ProblemSolutionSection() {
+  const [view, setView] = useState<'before' | 'after'>('after');
+
+  const problems = [
+    'Manual student team formation without skill balancing',
+    'Scattered project proposals, slides & reports across folders',
+    'Disconnected communication across emails & chat threads',
+    'Limited supervisor visibility until final review dates',
+    'Repetitive administrative tracking & compilation work',
+    'Unstructured document revision and feedback history',
+    'Limited structured interaction with industry mentors',
+  ];
+
+  const comparison = {
+    before: {
+      badge: 'Before ProjectSphere',
+      title: 'Manual Spreadsheets, Disconnected Emails & Fragmented Files',
+      points: [
+        'Excel sheets for manual team allocation without skill balancing',
+        'Project synopses & reports lost across emails and personal drives',
+        'Chat apps used for task tracking with zero milestone accountability',
+        'Supervisors discover stalled teams only near submission deadlines',
+      ],
+    },
+    after: {
+      badge: 'After ProjectSphere',
+      title: 'Centralized Dashboards, Intelligent Teams & Structured Reviews',
+      points: [
+        'K-Means candidate grouping reviewed & approved by faculty guides',
+        'Versioned document workflow (Draft -> Submitted -> Reviewed -> Approved)',
+        'Live Kanban boards, milestone schedules & optional GitHub activity',
+        'Role-tailored views for Students, Guides, HODs, Admins & Examiners',
+      ],
+    },
+  }[view];
+
+  return (
+    <section className="mx-auto max-w-7xl px-4 sm:px-6 py-20 space-y-10">
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
+        <div className="lg:col-span-5 space-y-4">
+          <span className="text-xs font-semibold uppercase tracking-wider text-brand-primary">Problem & Solution</span>
+          <h2 className="text-3xl sm:text-4xl font-extrabold font-display tracking-tight text-app-text">
+            Academic Project Management Should Be Smarter.
+          </h2>
+          <p className="text-sm text-app-muted leading-relaxed">
+            In many universities, final-year project coordination still depends on manual tools. ProjectSphere replaces fragmentation with one connected academic workflow.
+          </p>
+          <ul className="space-y-2 pt-2">
+            {problems.map((p) => (
+              <li key={p} className="flex items-start gap-2 text-xs text-app-muted">
+                <CheckCircle2 size={14} className="text-brand-primary mt-0.5 shrink-0" /> {p}
+              </li>
+            ))}
+          </ul>
+        </div>
+
+        <div className="lg:col-span-7 rounded-3xl border border-app-border bg-app-surface p-6 sm:p-8 shadow-soft space-y-5">
+          <div className="flex items-center justify-between flex-wrap gap-3">
+            <span className="text-xs font-semibold text-app-muted uppercase tracking-wider">Interactive Workflow Comparison</span>
+            <div className="inline-flex rounded-xl bg-app-surface-2 p-1 border border-app-border">
+              <button
+                onClick={() => setView('before')}
+                className={`px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-colors ${
+                  view === 'before' ? 'bg-rose-500 text-white' : 'text-app-muted hover:text-app-text'
+                }`}
+              >
+                Before (Manual)
+              </button>
+              <button
+                onClick={() => setView('after')}
+                className={`px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-colors ${
+                  view === 'after' ? 'gradient-primary text-white shadow-glow' : 'text-app-muted hover:text-app-text'
+                }`}
+              >
+                After (ProjectSphere)
+              </button>
+            </div>
+          </div>
+
+          <AnimatePresence mode="wait">
+            <motion.div
+              key={view}
+              initial={{ opacity: 0, y: 8 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -8 }}
+              className={`rounded-2xl border p-5 space-y-3 ${
+                view === 'before' ? 'border-rose-500/25 bg-rose-500/5' : 'border-emerald-500/25 bg-emerald-500/5'
+              }`}
+            >
+              <span className={`inline-block text-[11px] font-bold uppercase tracking-wider ${view === 'before' ? 'text-rose-500' : 'text-emerald-500'}`}>
+                {comparison.badge}
+              </span>
+              <h3 className="text-lg font-bold font-display text-app-text">{comparison.title}</h3>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-1">
+                {comparison.points.map((pt) => (
+                  <div key={pt} className="rounded-xl bg-app-surface border border-app-border p-3 text-xs text-app-muted">
+                    {pt}
+                  </div>
                 ))}
               </div>
-              <div className="bg-app-surface-2 rounded-xl p-4 border border-app-border h-44 flex flex-col justify-center items-center">
-                <div className="relative h-24 w-24">
-                  <svg className="h-24 w-24 -rotate-90" viewBox="0 0 100 100">
-                    <circle cx="50" cy="50" r="42" fill="none" stroke="rgb(var(--border))" strokeWidth="8" />
-                    <motion.circle cx="50" cy="50" r="42" fill="none" stroke="url(#g2)" strokeWidth="8" strokeLinecap="round"
-                      strokeDasharray={264} initial={{ strokeDashoffset: 264 }} animate={{ strokeDashoffset: 264 - (264 * 0.78) }} transition={{ delay: 1, duration: 1.2 }}
-                    />
-                    <defs><linearGradient id="g2" x1="0" y1="0" x2="1" y2="1"><stop stopColor="#10b981" /><stop offset="1" stopColor="#0ea5e9" /></linearGradient></defs>
-                  </svg>
-                  <div className="absolute inset-0 flex items-center justify-center text-xl font-bold font-display">78%</div>
-                </div>
-                <div className="text-[11px] text-app-subtle mt-2">On Track</div>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-    </motion.div>
-  );
-}
-
-const LayoutDashboardIcon = BarChart3;
-const CompassIcon = Compass;
-const KanbanIcon = KanbanSquare;
-const ChartIcon = BarChart3;
-const TrophyIcon = Zap;
-
-function Logos() {
-  return (
-    <section className="py-12 border-y border-app-border bg-app-subtle/40">
-      <div className="mx-auto max-w-7xl px-4 sm:px-6">
-        <p className="text-center text-xs font-semibold uppercase tracking-wider text-app-subtle mb-7">Trusted by students and faculty at leading institutions</p>
-        <div className="flex flex-wrap items-center justify-center gap-x-8 gap-y-4">
-          {[...universities, ...companies.slice(0, 4)].map((name) => (
-            <span key={name} className="text-lg font-display font-bold text-app-muted/60 hover:text-app-muted transition-colors">{name}</span>
-          ))}
+            </motion.div>
+          </AnimatePresence>
         </div>
       </div>
     </section>
   );
 }
 
-function Features() {
-  const features = [
-    { icon: Compass, title: 'AI Project Architect', desc: 'Generates problem statements, architecture, database schema, timeline, tech stack, and deployment plans automatically.', color: 'emerald' },
-    { icon: KanbanSquare, title: 'Smart Project Management', desc: 'Kanban boards, sprints, milestones, task dependencies, subtasks, and recurring tasks — all in real time.', color: 'sky' },
-    { icon: GitPullRequest, title: 'GitHub Integration', desc: 'Repository linking, commit analytics, PRs, branches, contribution graphs, and AI-powered code review.', color: 'rose' },
-    { icon: Brain, title: 'Project Digital Twin', desc: 'Every project gets an AI Brain that remembers docs, meetings, code, and tasks. Ask it anything, anytime.', color: 'violet' },
-    { icon: BarChart3, title: 'Predictive Analytics', desc: 'Innovation scores, risk prediction, deadline and dropout forecasting, and team conflict prediction.', color: 'amber' },
-    { icon: ShieldCheck, title: 'Enterprise Security', desc: 'Role-based access, audit logs, encrypted storage, rate limiting, and secure file uploads.', color: 'teal' },
-  ];
-  return (
-    <section id="features" className="py-24 sm:py-32">
-      <div className="mx-auto max-w-7xl px-4 sm:px-6">
-        <SectionHeading center eyebrow="Platform" title={<>Everything a final year project needs,<br className="hidden sm:block" /> powered by AI</>} subtitle="One platform replaces a dozen disconnected tools — docs, tasks, code review, analytics, communication, and compliance, all unified." />
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5 mt-14">
-          {features.map((f, i) => (
-            <Card key={f.title} delay={i * 0.08} className="p-6 group">
-              <div className={`h-12 w-12 rounded-2xl flex items-center justify-center mb-4 ${colorBg(f.color)}`}>
-                <f.icon size={24} className={colorText(f.color)} />
-              </div>
-              <h3 className="text-lg font-semibold font-display text-app-text mb-2">{f.title}</h3>
-              <p className="text-sm text-app-muted leading-relaxed">{f.desc}</p>
-            </Card>
-          ))}
-        </div>
-      </div>
-    </section>
-  );
-}
+function LifecycleSection() {
+  const [activeId, setActiveId] = useState(1);
+  const current = LIFECYCLE_STAGES.find((s) => s.id === activeId) ?? LIFECYCLE_STAGES[0];
 
-function AgentsShowcase() {
   return (
-    <section id="ai-agents" className="py-24 sm:py-32 bg-app-subtle/40 border-y border-app-border">
-      <div className="mx-auto max-w-7xl px-4 sm:px-6">
-        <SectionHeading center eyebrow="AI Agents" title={<>Eight specialized agents,<br className="hidden sm:block" /> one intelligent crew</>} subtitle="Instead of one chatbot, ProjectSphere deploys a team of AI agents — each an expert in a specific part of the project lifecycle." />
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mt-14">
-          {AGENTS.map((agent, i) => {
-            const Icon = agentIcon(agent.icon);
+    <section id="how-it-works" className="bg-app-subtle border-y border-app-border py-20">
+      <div className="mx-auto max-w-7xl px-4 sm:px-6 space-y-10">
+        <div className="max-w-3xl">
+          <span className="text-xs font-semibold uppercase tracking-wider text-brand-primary">Interactive Project Lifecycle</span>
+          <h2 className="text-3xl sm:text-4xl font-extrabold font-display tracking-tight text-app-text mt-2">
+            From Project Idea to Final Evaluation. One Connected Journey.
+          </h2>
+          <p className="text-sm text-app-muted mt-2">
+            Select any of the 10 workflow stages below to inspect responsibilities, submitted data, outputs, and the next stage.
+          </p>
+        </div>
+
+        <div className="grid grid-cols-2 sm:grid-cols-5 gap-2.5">
+          {LIFECYCLE_STAGES.map((st) => {
+            const active = st.id === activeId;
             return (
-              <motion.div
-                key={agent.id}
-                initial={{ opacity: 0, y: 20 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true }}
-                transition={{ delay: i * 0.06 }}
-                whileHover={{ y: -6 }}
-                className="bg-app-surface border border-app-border rounded-2xl p-5 shadow-soft group cursor-default"
+              <button
+                key={st.id}
+                onClick={() => setActiveId(st.id)}
+                className={`text-left p-3 rounded-2xl border transition-all ${
+                  active
+                    ? 'border-brand-primary bg-app-surface shadow-glow'
+                    : 'border-app-border bg-app-surface/70 hover:border-app-border-strong'
+                }`}
               >
-                <div className={`h-11 w-11 rounded-xl flex items-center justify-center mb-3 ${colorBg(agent.color)} group-hover:scale-110 transition-transform`}>
-                  <Icon size={20} className={colorText(agent.color)} />
+                <div className="flex items-center justify-between text-[11px] font-bold">
+                  <span className={active ? 'text-brand-primary' : 'text-app-subtle'}>STAGE {String(st.id).padStart(2, '0')}</span>
+                  {active && <span className="h-2 w-2 rounded-full bg-brand-primary animate-pulse" />}
                 </div>
-                <h3 className="text-sm font-semibold text-app-text">{agent.name}</h3>
-                <p className="text-[12px] text-brand-primary font-medium mt-0.5">{agent.role}</p>
-                <p className="text-[12px] text-app-muted mt-2 leading-relaxed line-clamp-3">{agent.description}</p>
-                <div className="flex flex-wrap gap-1 mt-3">
-                  {agent.outputs.slice(0, 3).map((o) => <Badge key={o} color={agent.color}>{o}</Badge>)}
-                </div>
-              </motion.div>
+                <div className="text-xs font-semibold text-app-text mt-1 leading-snug">{st.title}</div>
+              </button>
             );
           })}
         </div>
-      </div>
-    </section>
-  );
-}
 
-function Stats() {
-  const stats = [
-    { value: '12,400+', label: 'Projects managed' },
-    { value: '98%', label: 'On-time completion' },
-    { value: '8', label: 'Autonomous AI agents' },
-    { value: '240+', label: 'Universities onboarded' },
-  ];
-  return (
-    <section id="analytics" className="py-24">
-      <div className="mx-auto max-w-7xl px-4 sm:px-6">
-        <div className="grid grid-cols-2 lg:grid-cols-4 gap-5">
-          {stats.map((s, i) => (
-            <motion.div key={s.label} initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ delay: i * 0.1 }}
-              className="text-center p-6 rounded-2xl bg-app-surface border border-app-border">
-              <div className="text-3xl sm:text-4xl font-bold font-display gradient-text">{s.value}</div>
-              <div className="text-sm text-app-muted mt-1">{s.label}</div>
-            </motion.div>
-          ))}
-        </div>
-      </div>
-    </section>
-  );
-}
-
-function Testimonials() {
-  const items = [
-    { quote: 'The AI Project Architect drafted our entire SRS and architecture in 20 minutes. What used to take weeks now takes an afternoon.', name: 'Aarav Mehta', role: 'Final Year, CSE — IIT Bombay', avatar: 'https://images.pexels.com/photos/220453/pexels-photo-220453.jpeg?auto=compress&cs=tinysrgb&w=120' },
-    { quote: 'Risk alerts flagged two teams heading for deadline slip a month early. I redirected my mentoring and both delivered on time.', name: 'Dr. Priya Sharma', role: 'Faculty Guide — NUS Singapore', avatar: 'https://images.pexels.com/photos/5905989/pexels-photo-5905989.jpeg?auto=compress&cs=tinysrgb&w=120' },
-    { quote: 'We hired three students directly through ProjectSphere. The innovation scores and GitHub insights let us skip two interview rounds.', name: 'Sara Chen', role: 'Recruiter — Google', avatar: 'https://images.pexels.com/photos/774909/pexels-photo-774909.jpeg?auto=compress&cs=tinysrgb&w=120' },
-  ];
-  return (
-    <section className="py-24 sm:py-32 bg-app-subtle/40 border-y border-app-border">
-      <div className="mx-auto max-w-7xl px-4 sm:px-6">
-        <SectionHeading center eyebrow="Loved by builders" title="What students, faculty, and recruiters say" />
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-5 mt-14">
-          {items.map((t, i) => (
-            <Card key={t.name} delay={i * 0.1} className="p-6 flex flex-col">
-              <Quote size={28} className="text-brand-primary/30 mb-3" />
-              <p className="text-sm text-app-text leading-relaxed flex-1">{t.quote}</p>
-              <div className="flex items-center gap-3 mt-5 pt-5 border-t border-app-border">
-                <img src={t.avatar} alt={t.name} className="h-10 w-10 rounded-full object-cover" />
-                <div>
-                  <div className="text-sm font-semibold text-app-text">{t.name}</div>
-                  <div className="text-[12px] text-app-subtle">{t.role}</div>
-                </div>
-                <div className="ml-auto flex gap-0.5">
-                  {[0, 1, 2, 3, 4].map((s) => <Star key={s} size={13} className="text-amber-400 fill-amber-400" />)}
-                </div>
+        {/* Selected Stage Details */}
+        <motion.div
+          key={current.id}
+          initial={{ opacity: 0, y: 10 }}
+          animate={{ opacity: 1, y: 0 }}
+          className="rounded-3xl border border-app-border bg-app-surface p-6 sm:p-8 shadow-soft grid grid-cols-1 lg:grid-cols-12 gap-6 items-center"
+        >
+          <div className="lg:col-span-6 space-y-3">
+            <span className="inline-block text-xs font-bold uppercase tracking-wider text-brand-primary bg-brand-primary/10 px-3 py-1 rounded-full">
+              Stage {current.id} of 10 • {current.role}
+            </span>
+            <h3 className="text-2xl font-bold font-display text-app-text">{current.title}</h3>
+            <p className="text-sm text-app-muted leading-relaxed">{current.desc}</p>
+          </div>
+          <div className="lg:col-span-6 grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
+            <div className="p-3.5 rounded-2xl bg-app-surface-2 border border-app-border">
+              <div className="text-[10px] font-bold uppercase text-app-subtle mb-1">Submitted Info</div>
+              <div className="text-app-text">{current.submitted}</div>
+            </div>
+            <div className="p-3.5 rounded-2xl bg-app-surface-2 border border-app-border">
+              <div className="text-[10px] font-bold uppercase text-app-subtle mb-1">Expected Output</div>
+              <div className="text-app-text">{current.output}</div>
+            </div>
+            <div className="p-3.5 rounded-2xl bg-brand-primary/5 border border-brand-primary/20">
+              <div className="text-[10px] font-bold uppercase text-brand-primary mb-1">Next Stage</div>
+              <div className="text-app-text font-semibold flex items-center gap-1">
+                {current.next} <ChevronRight size={13} />
               </div>
-            </Card>
-          ))}
-        </div>
+            </div>
+          </div>
+        </motion.div>
       </div>
     </section>
   );
 }
 
-function Pricing() {
-  const tiers = [
-    { name: 'Student', price: 'Free', desc: 'For individual students and small teams', features: ['All 8 AI agents', 'Kanban & sprint tools', 'GitHub integration', 'Project digital twin', '1 active project'], cta: 'Start free', highlight: false },
-    { name: 'Department', price: '$4', period: '/student/mo', desc: 'For departments and faculty mentors', features: ['Everything in Student', 'Faculty & HOD dashboards', 'Risk prediction analytics', 'Weekly AI reports', 'Unlimited projects', 'Priority support'], cta: 'Start trial', highlight: true },
-    { name: 'Enterprise', price: 'Custom', desc: 'For universities and consortia', features: ['Everything in Department', 'Admin command center', 'SSO & audit logs', 'Custom AI fine-tuning', 'Dedicated success manager', 'SLA guarantee'], cta: 'Contact sales', highlight: false },
-  ];
-  return (
-    <section id="pricing" className="py-24 sm:py-32">
-      <div className="mx-auto max-w-7xl px-4 sm:px-6">
-        <SectionHeading center eyebrow="Pricing" title="Simple, transparent pricing" subtitle="Free forever for students. Departments and universities scale with flexible plans." />
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-5 mt-14 items-start">
-          {tiers.map((t, i) => (
-            <motion.div key={t.name}
-              initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ delay: i * 0.1 }}
-              className={`relative rounded-2xl p-6 border ${t.highlight ? 'border-brand-primary/40 shadow-glow bg-app-surface' : 'border-app-border bg-app-surface shadow-soft'}`}
-            >
-              {t.highlight && <span className="absolute -top-3 left-1/2 -translate-x-1/2 text-[11px] font-semibold text-white gradient-primary px-3 py-1 rounded-full">Most popular</span>}
-              <h3 className="text-lg font-semibold font-display">{t.name}</h3>
-              <p className="text-[12px] text-app-subtle mt-1">{t.desc}</p>
-              <div className="mt-4 flex items-end gap-1">
-                <span className="text-4xl font-bold font-display">{t.price}</span>
-                {t.period && <span className="text-sm text-app-subtle mb-1">{t.period}</span>}
-              </div>
-              <Link to="/auth" className={`block text-center mt-5 py-2.5 rounded-xl text-sm font-medium transition-all ${t.highlight ? 'gradient-primary text-white shadow-glow hover:opacity-90' : 'border border-app-border text-app-text hover:bg-app-surface-2'}`}>{t.cta}</Link>
-              <ul className="mt-5 space-y-2.5">
-                {t.features.map((f) => (
-                  <li key={f} className="flex items-start gap-2 text-sm text-app-muted">
-                    <CheckCircle2 size={16} className="text-brand-primary mt-0.5 shrink-0" /> {f}
-                  </li>
-                ))}
-              </ul>
-            </motion.div>
-          ))}
-        </div>
-      </div>
-    </section>
-  );
-}
+function RolesEcosystemSection() {
+  const [active, setActive] = useState(ROLE_PERSPECTIVES[0].id);
+  const current = ROLE_PERSPECTIVES.find((r) => r.id === active) ?? ROLE_PERSPECTIVES[0];
 
-function FAQ() {
-  const faqs = [
-    { q: 'Is ProjectSphere AI really free for students?', a: 'Yes. Every student gets full access to all 8 AI agents, the project digital twin, Kanban tools, and GitHub integration at no cost, forever.' },
-    { q: 'How do the AI agents work?', a: 'Each agent is specialized for one part of the project lifecycle — architecture, research, sprints, code review, docs, presentations, viva, and team coaching. They share context through the project digital twin.' },
-    { q: 'Can faculty monitor all their students in one place?', a: 'Yes. Faculty and HOD dashboards show real-time progress, risk alerts, and AI-generated weekly reports across every assigned team.' },
-    { q: 'Does it integrate with GitHub?', a: 'Fully. Link repositories to get commit analytics, PR tracking, contribution graphs, deployment status, and automatic AI code review on every pull request.' },
-    { q: 'Is my data secure?', a: 'We use role-based access control, encrypted storage, audit logs, and rate limiting. Universities on Enterprise get SSO and dedicated compliance support.' },
-    { q: 'Can recruiters really hire through the platform?', a: 'Yes. Recruiters browse verified portfolios, GitHub activity, innovation and AI skill scores, then schedule interviews directly — all with student consent.' },
-  ];
-  const [openIdx, setOpenIdx] = useState<number | null>(0);
   return (
-    <section id="faq" className="py-24 sm:py-32 bg-app-subtle/40 border-y border-app-border">
-      <div className="mx-auto max-w-3xl px-4 sm:px-6">
-        <SectionHeading center eyebrow="FAQ" title="Questions, answered" />
-        <div className="mt-12 space-y-3">
-          {faqs.map((f, i) => (
-            <div key={i} className="bg-app-surface border border-app-border rounded-xl overflow-hidden">
-              <button onClick={() => setOpenIdx(openIdx === i ? null : i)} className="w-full flex items-center justify-between px-5 py-4 text-left">
-                <span className="text-sm font-medium text-app-text">{f.q}</span>
-                <motion.span animate={{ rotate: openIdx === i ? 45 : 0 }} className="text-app-subtle text-xl font-light">+</motion.span>
-              </button>
-              <motion.div initial={false} animate={{ height: openIdx === i ? 'auto' : 0, opacity: openIdx === i ? 1 : 0 }} className="overflow-hidden">
-                <p className="px-5 pb-4 text-sm text-app-muted leading-relaxed">{f.a}</p>
-              </motion.div>
+    <section className="mx-auto max-w-7xl px-4 sm:px-6 py-20 space-y-8">
+      <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
+        <div className="max-w-2xl">
+          <span className="text-xs font-semibold uppercase tracking-wider text-brand-primary">Role-Based Ecosystem</span>
+          <h2 className="text-3xl sm:text-4xl font-extrabold font-display tracking-tight text-app-text mt-2">
+            One Platform. Multiple Perspectives.
+          </h2>
+          <p className="text-sm text-app-muted mt-2">
+            Four core institutional permission categories (Student, Supervisor, Administrator, Industry Partner) mapped seamlessly across all seven Stage-I user perspectives.
+          </p>
+        </div>
+        <Link to="/auth" className="inline-flex items-center gap-1.5 text-xs font-semibold text-white gradient-primary px-4 py-2.5 rounded-xl shadow-glow shrink-0">
+          Try Any Role in Demo <ArrowRight size={14} />
+        </Link>
+      </div>
+
+      <div className="flex flex-wrap gap-2">
+        {ROLE_PERSPECTIVES.map((r) => (
+          <button
+            key={r.id}
+            onClick={() => setActive(r.id)}
+            className={`px-4 py-2 rounded-xl text-xs font-semibold border transition-all ${
+              active === r.id ? 'border-brand-primary gradient-primary text-white shadow-glow' : 'border-app-border bg-app-surface text-app-muted hover:text-app-text'
+            }`}
+          >
+            {r.title}
+          </button>
+        ))}
+      </div>
+
+      <div className="rounded-3xl border border-app-border bg-app-surface p-6 sm:p-8 shadow-soft grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+        <div className="lg:col-span-6 space-y-3">
+          <span className="text-[11px] font-semibold px-2.5 py-1 rounded-full bg-brand-primary/10 text-brand-primary">{current.category}</span>
+          <h3 className="text-2xl font-bold font-display text-app-text">{current.title} Workspace</h3>
+          <p className="text-sm text-app-muted leading-relaxed">{current.summary}</p>
+        </div>
+        <div className="lg:col-span-6 grid grid-cols-1 sm:grid-cols-2 gap-3">
+          {current.items.map((it) => (
+            <div key={it} className="p-3.5 rounded-2xl bg-app-surface-2 border border-app-border text-xs text-app-text flex items-start gap-2">
+              <CheckCircle2 size={14} className="text-emerald-500 mt-0.5 shrink-0" /> {it}
             </div>
           ))}
         </div>
@@ -402,84 +728,147 @@ function FAQ() {
   );
 }
 
-function CTA() {
+function IntelligenceLabPreview() {
   return (
-    <section className="py-24">
-      <div className="mx-auto max-w-5xl px-4 sm:px-6">
-        <motion.div initial={{ opacity: 0, scale: 0.96 }} whileInView={{ opacity: 1, scale: 1 }} viewport={{ once: true }}
-          className="relative rounded-3xl gradient-primary p-10 sm:p-16 text-center overflow-hidden">
-          <div className="absolute inset-0 grid-bg opacity-20" />
-          <div className="relative">
-            <h2 className="text-3xl sm:text-5xl font-bold font-display text-white tracking-tight">Ship your final year project like a startup</h2>
-            <p className="text-white/80 mt-4 max-w-xl mx-auto">Join 12,400+ students and 240+ universities building the future of engineering projects with AI.</p>
-            <Link to="/auth" className="inline-flex items-center gap-2 bg-white text-emerald-600 px-6 py-3.5 rounded-2xl font-semibold mt-8 hover:scale-105 transition-transform shadow-float">
-              Get started free <ArrowRight size={18} />
-            </Link>
+    <section id="ai-intelligence" className="hero-dark-surface text-white py-20">
+      <div className="mx-auto max-w-7xl px-4 sm:px-6 space-y-10">
+        <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
+          <div className="max-w-2xl">
+            <span className="text-xs font-semibold uppercase tracking-wider text-[#42DDF5]">ProjectSphere Intelligence Lab</span>
+            <h2 className="text-3xl sm:text-4xl font-extrabold font-display tracking-tight mt-2">
+              Meaningful, Explainable AI Support Across the Lifecycle.
+            </h2>
+            <p className="text-sm text-slate-300 mt-2">
+              Transparent K-Means candidate team clustering, structured Research Gap Analysis, topic recommendations, and task-based health indicators — with human faculty review preserved.
+            </p>
           </div>
-        </motion.div>
+          <Link to="/auth" className="inline-flex items-center gap-1.5 text-xs font-semibold px-4 py-2.5 rounded-xl bg-white text-[#080D1C] hover:bg-slate-100 transition-colors shrink-0">
+            Open Intelligence Lab <Sparkles size={14} />
+          </Link>
+        </div>
+
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+          {[
+            { icon: Users, title: 'K-Means Team Formation', tag: 'Interactive Simulator', desc: 'Step-by-step preprocessing, scaling, K-Means clustering, explanation panel, and faculty sign-off.' },
+            { icon: ScanSearch, title: 'AI Research Gap Analyzer', tag: 'Idea Vetting', desc: 'Decomposes problem statements, limitations, research directions, keywords & exportable summaries.' },
+            { icon: Sparkles, title: 'Project Recommendations', tag: 'Prototype', desc: 'Explains suggested topics using student skills, interests, and required project competencies.' },
+            { icon: Eye, title: 'Project Progress Insights', tag: 'Health Signals', desc: 'Tracks completed, pending & overdue tasks alongside explicit source explanations.' },
+          ].map((m) => (
+            <div key={m.title} className="rounded-2xl border border-white/15 bg-white/5 p-5 space-y-3">
+              <div className="flex items-center justify-between">
+                <div className="h-10 w-10 rounded-xl bg-[#635BFF]/20 text-[#42DDF5] flex items-center justify-center">
+                  <m.icon size={20} />
+                </div>
+                <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-white/10 text-slate-200">{m.tag}</span>
+              </div>
+              <h3 className="font-bold text-base">{m.title}</h3>
+              <p className="text-xs text-slate-300 leading-relaxed">{m.desc}</p>
+            </div>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}
+
+function TechAndSecuritySection() {
+  const stack = [
+    { layer: 'Frontend', items: ['React.js 18', 'TypeScript', 'Vite', 'Tailwind CSS / Bootstrap', 'Zustand', 'Recharts'] },
+    { layer: 'Backend & APIs', items: ['Node.js', 'Express.js', 'REST APIs (JSON/HTTPS)', 'RBAC Middleware', 'Input Validation'] },
+    { layer: 'Primary Database', items: ['MySQL (Relational)', '12 Normalized Core Tables', 'Primary & Foreign Keys', 'Audit & Revision History'] },
+    { layer: 'AI & Tooling', items: ['Python & Scikit-learn', 'K-Means Clustering', 'GitHub REST API', 'Git, VS Code & Postman'] },
+  ];
+
+  return (
+    <section id="technology" className="mx-auto max-w-7xl px-4 sm:px-6 py-20 space-y-12">
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
+        <div className="lg:col-span-7 space-y-4">
+          <span className="text-xs font-semibold uppercase tracking-wider text-brand-primary">Technology Stack Showcase</span>
+          <h2 className="text-3xl font-extrabold font-display tracking-tight text-app-text">
+            Clean Four-Layer Architecture Backed by MySQL & Python AI.
+          </h2>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5 pt-2">
+            {stack.map((st) => (
+              <div key={st.layer} className="rounded-2xl border border-app-border bg-app-surface p-4 shadow-soft space-y-2">
+                <div className="text-xs font-bold uppercase tracking-wider text-brand-primary flex items-center gap-1.5">
+                  <Database size={13} /> {st.layer}
+                </div>
+                <div className="flex flex-wrap gap-1.5">
+                  {st.items.map((it) => (
+                    <span key={it} className="text-[11px] px-2 py-0.5 rounded-md bg-app-surface-2 border border-app-border text-app-text">
+                      {it}
+                    </span>
+                  ))}
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+
+        <div className="lg:col-span-5 rounded-3xl border border-app-border bg-app-surface p-6 shadow-soft space-y-4">
+          <div className="flex items-center gap-2 text-emerald-500 font-bold text-sm">
+            <ShieldCheck size={18} /> Security & Responsible AI Design
+          </div>
+          <p className="text-xs text-app-muted leading-relaxed">
+            Built with security-by-design practices aligned to academic data protection and human oversight:
+          </p>
+          <div className="space-y-2 text-xs text-app-text">
+            {[
+              'Role-Based Access Control across APIs & routes',
+              'Password hashing & externalized credential configuration',
+              'Protected document access restricted to project members & guides',
+              'Input validation & parameterized SQL query patterns',
+              'Human faculty approval required on all AI team clusters',
+            ].map((s) => (
+              <div key={s} className="flex items-start gap-2 p-2.5 rounded-xl bg-app-surface-2 border border-app-border">
+                <Lock size={13} className="text-brand-primary mt-0.5 shrink-0" /> {s}
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+function TeamPreviewSection() {
+  return (
+    <section className="bg-app-subtle border-t border-app-border py-16">
+      <div className="mx-auto max-w-7xl px-4 sm:px-6 flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
+        <div className="space-y-2 max-w-2xl">
+          <div className="text-xs font-semibold uppercase tracking-wider text-brand-primary flex items-center gap-1.5">
+            <GraduationCap size={14} /> Sandip University, Nashik • School of Computer Sciences & Engineering
+          </div>
+          <h2 className="text-2xl font-extrabold font-display text-app-text">Developed by B.Tech. CSE Scholars (2026–2027)</h2>
+          <p className="text-xs text-app-muted">
+            <strong>Team:</strong> Tanvi Deore, Sahil Sawant, Niraj Aher, Pratap Jadhav • <strong>Guided by:</strong> Dr. P. R. Patil (Professor, SOCSE).
+          </p>
+        </div>
+        <div className="flex flex-wrap gap-2.5">
+          <Link to="/about" className="px-4 py-2.5 rounded-xl border border-app-border bg-app-surface text-xs font-semibold text-app-text hover:bg-app-surface-2">
+            About ProjectSphere
+          </Link>
+          <Link to="/presentation" className="px-4 py-2.5 rounded-xl gradient-primary text-white text-xs font-semibold shadow-glow">
+            Examiner Presentation Mode
+          </Link>
+        </div>
       </div>
     </section>
   );
 }
 
 function Footer() {
-  const cols = [
-    { title: 'Product', links: ['Features', 'AI Agents', 'Analytics', 'Pricing', 'Security'] },
-    { title: 'Roles', links: ['Students', 'Faculty', 'HOD', 'Admin', 'Recruiters'] },
-    { title: 'Company', links: ['About', 'Blog', 'Careers', 'Contact', 'Privacy'] },
-    { title: 'Resources', links: ['Docs', 'API Reference', 'Community', 'Status', 'Changelog'] },
-  ];
   return (
-    <footer className="border-t border-app-border pt-16 pb-8">
-      <div className="mx-auto max-w-7xl px-4 sm:px-6">
-        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-8">
-          <div className="col-span-2">
-            <Link to="/" className="flex items-center gap-2.5 mb-4">
-              <Logo />
-              <span className="font-display font-bold tracking-tight">ProjectSphere <span className="gradient-text">AI</span></span>
-            </Link>
-            <p className="text-sm text-app-muted max-w-xs leading-relaxed">The AI operating system for final year projects. From idea to IEEE paper, orchestrated by AI.</p>
-            <div className="flex gap-2 mt-5">
-              {['GitHub', 'LinkedIn', 'Twitter'].map((s) => (
-                <a key={s} href="#" className="h-9 w-9 rounded-xl border border-app-border bg-app-surface flex items-center justify-center text-app-muted hover:text-app-text hover:border-app-border-strong transition-colors text-[11px] font-medium">{s[0]}</a>
-              ))}
-            </div>
-          </div>
-          {cols.map((c) => (
-            <div key={c.title}>
-              <h4 className="text-sm font-semibold text-app-text mb-3">{c.title}</h4>
-              <ul className="space-y-2">
-                {c.links.map((l) => <li key={l}><a href="#" className="text-sm text-app-muted hover:text-app-text transition-colors">{l}</a></li>)}
-              </ul>
-            </div>
-          ))}
-        </div>
-        <div className="mt-12 pt-6 border-t border-app-border flex flex-col sm:flex-row items-center justify-between gap-3">
-          <p className="text-xs text-app-subtle">© 2026 ProjectSphere AI. All rights reserved.</p>
-          <div className="flex items-center gap-4 text-xs text-app-subtle">
-            <a href="#" className="hover:text-app-text">Terms</a>
-            <a href="#" className="hover:text-app-text">Privacy</a>
-            <a href="#" className="hover:text-app-text">Cookies</a>
-          </div>
+    <footer className="bg-[#080D1C] text-slate-300 border-t border-white/10 py-10">
+      <div className="mx-auto max-w-7xl px-4 sm:px-6 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-6">
+        <ProjectSphereLogo variant="footer" theme="dark" />
+        <div className="flex flex-wrap items-center gap-5 text-xs">
+          <Link to="/about" className="hover:text-white">About</Link>
+          <Link to="/presentation" className="hover:text-white">Examiner Mode</Link>
+          <Link to="/auth" className="hover:text-white">Sign In</Link>
+          <span className="text-slate-500">Sandip University • B.Tech CSE 2026–2027</span>
         </div>
       </div>
     </footer>
   );
-}
-
-function colorBg(c: string) {
-  const m: Record<string, string> = {
-    emerald: 'bg-emerald-500/10', sky: 'bg-sky-500/10', amber: 'bg-amber-500/10',
-    rose: 'bg-rose-500/10', violet: 'bg-violet-500/10', cyan: 'bg-cyan-500/10',
-    indigo: 'bg-indigo-500/10', teal: 'bg-teal-500/10',
-  };
-  return m[c] ?? m.emerald;
-}
-function colorText(c: string) {
-  const m: Record<string, string> = {
-    emerald: 'text-emerald-500', sky: 'text-sky-500', amber: 'text-amber-500',
-    rose: 'text-rose-500', violet: 'text-violet-500', cyan: 'text-cyan-500',
-    indigo: 'text-indigo-500', teal: 'text-teal-500',
-  };
-  return m[c] ?? m.emerald;
 }

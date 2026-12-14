@@ -2,7 +2,6 @@ import { useState } from 'react';
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import {
-  Sparkles,
   Users,
   GraduationCap,
   CheckCircle2,
@@ -14,6 +13,7 @@ import {
   ShieldCheck,
 } from 'lucide-react';
 import { ThemeToggle } from '@/components/ThemeToggle';
+import { ProjectSphereLogo } from '@/components/ProjectSphereLogo';
 import { useOnboarding } from '@/features/onboarding/store';
 import { useAuth } from '@/store/auth';
 import { FACULTY } from '@/features/onboarding/data';
@@ -87,13 +87,8 @@ export function JoinInvitePage() {
   return (
     <div className="min-h-screen bg-app text-app-text flex flex-col">
       <header className="border-b border-app-border px-6 py-4 flex items-center justify-between">
-        <Link to="/" className="flex items-center gap-2.5">
-          <div className="h-9 w-9 rounded-xl gradient-primary flex items-center justify-center text-white shadow-glow">
-            <Sparkles size={18} />
-          </div>
-          <span className="font-display font-bold text-lg tracking-tight">
-            ProjectSphere <span className="gradient-text">AI</span>
-          </span>
+        <Link to="/" className="flex items-center">
+          <ProjectSphereLogo variant="navbar" animated />
         </Link>
         <ThemeToggle />
       </header>

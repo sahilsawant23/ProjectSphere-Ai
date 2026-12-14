@@ -6,9 +6,13 @@ export default {
     extend: {
       fontFamily: {
         sans: ['Inter', 'system-ui', 'sans-serif'],
-        display: ['Manrope', 'Inter', 'sans-serif'],
+        display: ['Plus Jakarta Sans', 'Manrope', 'Inter', 'sans-serif'],
       },
       colors: {
+        navy: {
+          950: '#080D1C',
+          900: '#101A33',
+        },
         app: {
           bg: 'rgb(var(--bg) / <alpha-value>)',
           subtle: 'rgb(var(--bg-subtle) / <alpha-value>)',
@@ -30,14 +34,15 @@ export default {
         },
       },
       boxShadow: {
-        soft: '0 1px 2px rgb(0 0 0 / 0.04), 0 4px 16px rgb(0 0 0 / 0.06)',
-        float: '0 8px 40px rgb(0 0 0 / 0.12)',
-        glow: '0 0 0 1px rgb(var(--primary) / 0.15), 0 8px 40px rgb(var(--primary) / 0.18)',
+        soft: '0 1px 2px rgb(8 13 28 / 0.04), 0 6px 20px rgb(8 13 28 / 0.06)',
+        float: '0 12px 44px rgb(8 13 28 / 0.14)',
+        glow: '0 0 0 1px rgb(var(--primary) / 0.18), 0 8px 32px rgb(var(--primary) / 0.22)',
       },
       animation: {
         float: 'floaty 6s ease-in-out infinite',
         'pulse-slow': 'pulseSlow 4s ease-in-out infinite',
-        'aurora': 'auroraShift 24s linear infinite',
+        aurora: 'auroraShift 24s linear infinite',
+        orbit: 'orbitSpin 28s linear infinite',
       },
     },
   },

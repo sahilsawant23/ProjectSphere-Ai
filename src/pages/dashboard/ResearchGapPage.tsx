@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { ScanSearch, Sparkles, RotateCcw, Download } from 'lucide-react';
+import { ScanSearch, Sparkles, RotateCcw, Download, ShieldAlert, Check } from 'lucide-react';
 import { Badge } from '@/components/ui';
 import { InputCard, LoadingSequence } from '@/features/analyzer/InputCard';
 import { PhaseTracker } from '@/features/analyzer/PhaseTracker';
@@ -22,7 +22,39 @@ export function ResearchGapPage() {
   const [idea, setIdea] = useState('');
   const [phase, setPhase] = useState<AnalyzerPhase>('idle');
   const [result, setResult] = useState<AnalyzerResult | null>(null);
+  const [customNotes, setCustomNotes] = useState('');
+  const [exported, setExported] = useState(false);
   const examples = getExampleIdeas();
+
+  const handleExportReport = () => {
+    if (!result) return;
+    const lines = [
+      '# ProjectSphere Research Gap Analysis Summary (Guided Heuristic)',
+      '',
+      `## Idea / Problem Prompt`,
+      idea,
+      '',
+      `## Identified Unsolved Research Gaps`,
+      ...result.gap.unsolved.map((u) => `- ${u}`),
+      '',
+      `## Opportunities`,
+      ...result.gap.opportunities.map((o) => `- ${o}`),
+      '',
+      `## Faculty / Student Validation Notes`,
+      customNotes || '(No additional notes added)',
+      '',
+      '> Disclaimer: Generated for brainstorming and planning guidance. Validate citations, DOIs, and originality against peer-reviewed databases.',
+    ].join('\n');
+    const blob = new Blob([lines], { type: 'text/markdown;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'projectsphere-research-gap-summary.md';
+    a.click();
+    URL.revokeObjectURL(url);
+    setExported(true);
+    setTimeout(() => setExported(false), 2500);
+  };
 
   const busy = phase !== 'idle' && phase !== 'done';
 
@@ -105,8 +137,12 @@ export function ResearchGapPage() {
                 </div>
               </div>
               <div className="flex items-center gap-2">
-                <button className="inline-flex items-center gap-1.5 text-[13px] font-medium border border-app-border bg-app-surface text-app-text px-3.5 py-2 rounded-xl hover:bg-app-surface-2 transition-colors">
-                  <Download size={14} /> Export report
+                <button
+                  onClick={handleExportReport}
+                  className="inline-flex items-center gap-1.5 text-[13px] font-medium border border-app-border bg-app-surface text-app-text px-3.5 py-2 rounded-xl hover:bg-app-surface-2 transition-colors"
+                >
+                  {exported ? <Check size={14} className="text-emerald-600" /> : <Download size={14} />}
+                  {exported ? 'Exported .md' : 'Export report'}
                 </button>
                 <button
                   onClick={handleClear}
@@ -116,6 +152,22 @@ export function ResearchGapPage() {
                 </button>
               </div>
             </motion.div>
+
+            <div className="rounded-2xl border border-amber-200 bg-amber-50 p-4 flex flex-col gap-2 text-xs text-amber-900">
+              <div className="flex items-start gap-2">
+                <ShieldAlert size={16} className="text-amber-600 shrink-0 mt-0.5" />
+                <span>
+                  <strong>Academic Integrity Notice:</strong> Output below is a Stage I guided heuristic structure — not verified bibliographic proof. Always inspect primary IEEE/ACM/Scopus papers and edit your own validation notes below before submission.
+                </span>
+              </div>
+              <textarea
+                value={customNotes}
+                onChange={(e) => setCustomNotes(e.target.value)}
+                rows={2}
+                placeholder="Edit / add your validated literature notes or refined objectives before exporting..."
+                className="w-full rounded-xl border border-amber-300 bg-white px-3 py-2 text-xs text-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500/30"
+              />
+            </div>
 
             <SimilarPapersSection papers={result.papers} />
             <ResearchGapSection gap={result.gap} />
@@ -146,11 +198,11 @@ export function ResearchGapPage() {
             </div>
             <h3 className="text-lg font-semibold font-display text-app-text">Ready to analyze your idea</h3>
             <p className="text-sm text-app-muted mt-1.5 max-w-md">
-              Describe your project idea above and the AI will search academic databases, find research gaps, and score your innovation potential.
+              Describe your project idea above to generate a structured research-gap framework, methodology outline, and tech-stack recommendation guide.
             </p>
             <div className="grid grid-cols-3 gap-4 mt-8 max-w-md w-full">
               {[
-                { label: 'Papers scanned', value: '11M+' },
+                { label: 'Analysis stages', value: '6' },
                 { label: 'Gap dimensions', value: '5' },
                 { label: 'Score categories', value: '6' },
               ].map((s) => (

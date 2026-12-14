@@ -1,7 +1,7 @@
 import { Routes, Route, useNavigate, Navigate, useLocation } from 'react-router-dom';
 import { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Sparkles, Search, Bell, Menu, X, LogOut, ChevronDown, Command, Plus, ShieldCheck } from 'lucide-react';
+import { Sparkles, Search, Bell, Menu, X, LogOut, ChevronDown, Command, Plus, ShieldCheck, Presentation, Compass } from 'lucide-react';
 import { useAuth } from '@/store/auth';
 import { useCommandPalette } from '@/store/command';
 import { NAV_FOR_ROLE, iconFor } from '@/data/nav';
@@ -9,6 +9,8 @@ import { ROLES } from '@/data/roles';
 import { ThemeToggle } from '@/components/ThemeToggle';
 import { CommandPalette } from '@/components/CommandPalette';
 import { AIAssistantWidget } from '@/components/AIAssistantWidget';
+import { ProjectSphereLogo } from '@/components/ProjectSphereLogo';
+import { ProductTourModal } from '@/components/ProductTourModal';
 import { Badge } from '@/components/ui';
 import { OverviewPage } from '@/pages/dashboard/OverviewPage';
 import { AgentsPage } from '@/pages/dashboard/AgentsPage';
@@ -20,6 +22,8 @@ import { MessagesPage } from '@/pages/dashboard/MessagesPage';
 import { ResearchGapPage } from '@/pages/dashboard/ResearchGapPage';
 import { SecurityAuthPage } from '@/pages/dashboard/SecurityAuthPage';
 import { StudentsMonitorPage } from '@/pages/dashboard/StudentsMonitorPage';
+import IntelligenceLabPage from '@/pages/dashboard/IntelligenceLabPage';
+import DocumentsPage from '@/pages/dashboard/DocumentsPage';
 import {
   ProjectsPage,
   ApprovalsPage,
@@ -43,6 +47,7 @@ export function DashboardLayout() {
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [notifOpen, setNotifOpen] = useState(false);
   const [roleMenuOpen, setRoleMenuOpen] = useState(false);
+  const [tourOpen, setTourOpen] = useState(false);
 
   if (!user || !role) return <Navigate to="/auth" replace />;
 
@@ -58,6 +63,9 @@ export function DashboardLayout() {
     reviews: 'Reviews', viva: 'AI Viva', settings: 'Settings',
     'research-gap': 'Research Gap Analyzer',
     onboarding: 'Project Registration',
+    intelligence: 'Intelligence Lab',
+    documents: 'Documents & Feedback',
+    presentation: 'Examiner Presentation Mode',
   };
 
   return (
@@ -70,9 +78,8 @@ export function DashboardLayout() {
       </AnimatePresence>
 
       <aside className={`fixed top-0 left-0 z-40 h-screen w-64 bg-app-surface border-r border-app-border flex flex-col transition-transform lg:translate-x-0 ${sidebarOpen ? 'translate-x-0' : '-translate-x-full'}`}>
-        <div className="h-16 flex items-center gap-2.5 px-5 border-b border-app-border shrink-0">
-          <div className="h-8 w-8 rounded-lg gradient-primary flex items-center justify-center text-white shadow-glow"><Sparkles size={16} /></div>
-          <span className="font-display font-bold text-[15px] tracking-tight">ProjectSphere <span className="gradient-text">AI</span></span>
+        <div className="h-16 flex items-center gap-2.5 px-4 border-b border-app-border shrink-0">
+          <ProjectSphereLogo variant="dashboard" animated />
           <button className="ml-auto lg:hidden text-app-muted" onClick={() => setSidebarOpen(false)}><X size={18} /></button>
         </div>
 
@@ -140,17 +147,34 @@ export function DashboardLayout() {
         <header className="sticky top-0 z-20 h-16 glass border-b border-app-border flex items-center gap-3 px-4 sm:px-6">
           <button className="lg:hidden text-app-muted" onClick={() => setSidebarOpen(true)}><Menu size={20} /></button>
           <div className="hidden sm:block">
-            <h1 className="text-base font-semibold font-display text-app-text">{titles[currentPath] ?? activeNav.label}</h1>
+            <div className="text-[10px] uppercase tracking-wider text-app-subtle font-semibold">
+              Workspace / <span className="capitalize">{role}</span>
+            </div>
+            <h1 className="text-base font-semibold font-display text-app-text leading-tight">{titles[currentPath] ?? activeNav.label}</h1>
           </div>
-          <button onClick={() => useCommandPalette.getState().toggle()} className="ml-auto hidden sm:flex items-center gap-2 px-3 py-1.5 rounded-lg bg-app-surface-2 border border-app-border text-sm text-app-subtle hover:text-app-muted hover:border-app-border-strong transition-colors w-56">
+          <button onClick={() => useCommandPalette.getState().toggle()} className="ml-auto hidden sm:flex items-center gap-2 px-3 py-1.5 rounded-lg bg-app-surface-2 border border-app-border text-sm text-app-subtle hover:text-app-muted hover:border-app-border-strong transition-colors w-48 xl:w-56">
             <Search size={15} /> Search... <kbd className="ml-auto flex items-center gap-0.5 text-[10px] border border-app-border rounded px-1 py-0.5"><Command size={10} />K</kbd>
           </button>
           <div className="sm:hidden ml-auto" />
           <button onClick={() => useCommandPalette.getState().toggle()} className="sm:hidden h-9 w-9 rounded-xl border border-app-border bg-app-surface flex items-center justify-center text-app-muted"><Search size={16} /></button>
           <button
+            onClick={() => setTourOpen(true)}
+            title="Take Interactive Product Tour"
+            className="hidden lg:flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl border border-app-border bg-app-surface text-app-text text-xs font-medium hover:bg-app-surface-2 transition-colors"
+          >
+            <Compass size={14} className="text-brand-primary" /> Tour
+          </button>
+          <button
+            onClick={() => navigate('/presentation')}
+            title="Open 18-Section Examiner Presentation Mode"
+            className="hidden md:flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl border border-indigo-500/30 bg-indigo-500/10 text-indigo-500 text-xs font-medium hover:bg-indigo-500/15 transition-colors"
+          >
+            <Presentation size={14} /> Examiner Mode
+          </button>
+          <button
             onClick={() => navigate('/app/logs')}
             title="Inspect Live JWT Session, RBAC Matrix & Auth Logs"
-            className="hidden md:flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl border border-emerald-500/30 bg-emerald-500/10 text-emerald-500 text-xs font-medium hover:bg-emerald-500/15 transition-colors"
+            className="hidden xl:flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl border border-emerald-500/30 bg-emerald-500/10 text-emerald-500 text-xs font-medium hover:bg-emerald-500/15 transition-colors"
           >
             <ShieldCheck size={14} /> Auth / JWT
           </button>
@@ -204,6 +228,9 @@ export function DashboardLayout() {
             <Route path="leaderboard" element={<LeaderboardPage />} />
             <Route path="messages" element={<MessagesPage />} />
             <Route path="research-gap" element={<ResearchGapPage />} />
+            <Route path="intelligence" element={<IntelligenceLabPage />} />
+            <Route path="documents" element={<DocumentsPage />} />
+            <Route path="presentation" element={<Navigate to="/presentation" replace />} />
             <Route path="onboarding" element={<OnboardingPage />} />
             <Route path="github" element={<GitHubIntegrationPage />} />
             <Route path="projects" element={<ProjectsPage />} />
@@ -225,6 +252,7 @@ export function DashboardLayout() {
 
       <CommandPalette />
       <AIAssistantWidget />
+      <ProductTourModal open={tourOpen} onClose={() => setTourOpen(false)} />
     </div>
   );
 }

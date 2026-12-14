@@ -2,7 +2,6 @@ import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
-  Sparkles,
   ArrowLeft,
   ArrowRight,
   Mail,
@@ -20,6 +19,7 @@ import {
   Hash,
 } from 'lucide-react';
 import { ThemeToggle } from '@/components/ThemeToggle';
+import { ProjectSphereLogo } from '@/components/ProjectSphereLogo';
 import { ROLES, ROLE_USERS, DEMO_PASSWORDS } from '@/data/roles';
 import { useAuth } from '@/store/auth';
 import type { Role } from '@/types';
@@ -157,13 +157,8 @@ export function AuthPage() {
         <div className="absolute -top-20 -left-20 h-80 w-80 rounded-full bg-emerald-500/15 blur-[100px] animate-aurora" />
         <div className="absolute bottom-0 -right-20 h-80 w-80 rounded-full bg-sky-500/15 blur-[100px] animate-aurora" style={{ animationDelay: '5s' }} />
 
-        <Link to="/" className="relative flex items-center gap-2.5">
-          <div className="h-9 w-9 rounded-xl gradient-primary flex items-center justify-center text-white shadow-glow">
-            <Sparkles size={18} />
-          </div>
-          <span className="font-display font-bold text-lg tracking-tight">
-            ProjectSphere <span className="gradient-text">AI</span>
-          </span>
+        <Link to="/" className="relative inline-flex items-center">
+          <ProjectSphereLogo variant="navbar" animated />
         </Link>
 
         <div className="relative space-y-6">

@@ -3,10 +3,12 @@ import { AnimatePresence } from 'framer-motion';
 import { useLocation } from 'react-router-dom';
 import { useEffect } from 'react';
 import { LandingPage } from '@/pages/LandingPage';
+import { AboutPage } from '@/pages/AboutPage';
 import { AuthPage } from '@/pages/AuthPage';
 import { JoinInvitePage } from '@/pages/JoinInvitePage';
 import { DashboardLayout } from '@/layouts/DashboardLayout';
 import { OnboardingPage } from '@/features/onboarding/OnboardingPage';
+import ExaminerPresentationPage from '@/pages/dashboard/ExaminerPresentationPage';
 import { useAuth } from '@/store/auth';
 
 function ProtectedOnboarding() {
@@ -26,6 +28,8 @@ function AnimatedRoutes() {
     <AnimatePresence mode="wait">
       <Routes location={location} key={location.pathname}>
         <Route path="/" element={<LandingPage />} />
+        <Route path="/about" element={<AboutPage />} />
+        <Route path="/presentation" element={<ExaminerPresentationPage />} />
         <Route path="/auth" element={<AuthPage />} />
         <Route path="/join" element={<JoinInvitePage />} />
         <Route path="/join/:code" element={<JoinInvitePage />} />
