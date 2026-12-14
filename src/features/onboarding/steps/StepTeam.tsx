@@ -1,22 +1,71 @@
 import { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Users, UserPlus, LogIn, Sparkles, Search, Crown, X, Star, Check } from 'lucide-react';
+import {
+  Users, UserPlus, LogIn, Sparkles, Search, Crown, X, Star, Check,
+  Copy, Share2, MessageCircle, ExternalLink, RefreshCw, GraduationCap,
+} from 'lucide-react';
 import { useOnboarding } from '../store';
 import { STUDENTS, AI_SUGGESTIONS } from '../data';
 import { StepHeader, AISuggestionPanel } from '../components';
+import { buildInviteUrls } from '@/lib/inviteLinks';
 import type { TeamMember } from '../types';
 
 const MODES = [
-  { id: 'create' as const, label: 'Create Team', icon: UserPlus, desc: 'Build a new team from scratch' },
-  { id: 'join' as const, label: 'Join Team', icon: LogIn, desc: 'Join an existing team via code' },
+  { id: 'create' as const, label: 'Create Team', icon: UserPlus, desc: 'Build a new team & share link' },
+  { id: 'join' as const, label: 'Join via Link/Code', icon: LogIn, desc: 'Join an existing group link' },
   { id: 'ai' as const, label: 'AI Team Formation', icon: Sparkles, desc: 'Let AI build the optimal team' },
-  { id: 'invite' as const, label: 'Invite Members', icon: Users, desc: 'Send email invitations' },
+  { id: 'invite' as const, label: 'Share WhatsApp Invite', icon: Share2, desc: 'Send student & guide links' },
 ];
 
 export function StepTeam() {
-  const { team, setTeamMode, addMember, removeMember, setLeader, setMemberContribution } = useOnboarding();
+  const navigate = useNavigate();
+  const {
+    team, details, inviteCode, groupName,
+    setGroupName, regenerateInviteCode, setTeamMode,
+    addMember, removeMember, setLeader, setMemberContribution,
+  } = useOnboarding();
   const [query, setQuery] = useState('');
   const [showSearch, setShowSearch] = useState(false);
+  const [copiedWhich, setCopiedWhich] = useState<'student' | 'guide' | null>(null);
+  const [joinUrlInput, setJoinUrlInput] = useState('');
+  const [joinFriendName, setJoinFriendName] = useState('');
+  const [joinMessage, setJoinMessage] = useState<string | null>(null);
+
+  const { studentUrl, guideUrl, studentWhatsapp, guideWhatsapp } = buildInviteUrls(
+    inviteCode,
+    groupName,
+    details.title || 'ProjectSphere AI'
+  );
+
+  const copyLink = async (which: 'student' | 'guide', url: string) => {
+    try {
+      await navigator.clipboard.writeText(url);
+    } catch {
+      // ignore clipboard fallback
+    }
+    setCopiedWhich(which);
+    setTimeout(() => setCopiedWhich(null), 2500);
+  };
+
+  const handleJoinViaCode = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!joinUrlInput.trim() || !joinFriendName.trim()) return;
+    const extracted = joinUrlInput.includes('/join/')
+      ? joinUrlInput.split('/join/')[1].split('?')[0]
+      : joinUrlInput.trim();
+    addMember({
+      id: `joined_${Date.now()}`,
+      name: joinFriendName.trim(),
+      avatar: 'https://images.pexels.com/photos/415829/pexels-photo-415829.jpeg?auto=compress&cs=tinysrgb&w=200',
+      role: 'Joined via Link',
+      contribution: 25,
+      isLeader: false,
+    });
+    setJoinMessage(`${joinFriendName.trim()} joined group "${extracted}" successfully!`);
+    setJoinFriendName('');
+    setTimeout(() => setJoinMessage(null), 3200);
+  };
 
   const filtered = STUDENTS.filter((s) =>
     s.name.toLowerCase().includes(query.toLowerCase()) ||
@@ -78,6 +127,145 @@ export function StepTeam() {
             <Sparkles size={15} /> {team.members.length >= 3 ? 'AI team formed' : 'Generate optimal team'}
           </motion.button>
         )}
+
+        {team.mode === 'join' && (
+          <motion.form
+            onSubmit={handleJoinViaCode}
+            initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }}
+            className="mt-4 rounded-2xl border border-brand-primary/25 bg-app-surface-2 p-4 space-y-3"
+          >
+            <div className="text-xs font-semibold text-app-text">Paste Group Joining Link or Invite Code</div>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              <input
+                value={joinUrlInput}
+                onChange={(e) => setJoinUrlInput(e.target.value)}
+                placeholder="Paste link or code (e.g. D17-PS26)"
+                className="bg-app-surface border border-app-border rounded-xl px-3 py-2 text-xs text-app-text outline-none"
+              />
+              <input
+                value={joinFriendName}
+                onChange={(e) => setJoinFriendName(e.target.value)}
+                placeholder="Your Full Name (e.g. Sahil Sawant)"
+                className="bg-app-surface border border-app-border rounded-xl px-3 py-2 text-xs text-app-text outline-none"
+              />
+            </div>
+            <div className="flex flex-wrap items-center gap-2">
+              <button type="submit" className="text-xs font-medium px-4 py-2 rounded-xl gradient-primary text-white">
+                Join Group Now
+              </button>
+              <button
+                type="button"
+                onClick={() => navigate(`/join/${encodeURIComponent(inviteCode)}?role=member&group=${encodeURIComponent(groupName)}`)}
+                className="text-xs px-3 py-2 rounded-xl border border-app-border bg-app-surface text-app-muted hover:text-app-text"
+              >
+                Open Full Join Page →
+              </button>
+            </div>
+            {joinMessage && <div className="text-xs text-emerald-500 font-medium">{joinMessage}</div>}
+          </motion.form>
+        )}
+
+        {/* Share Group Joining Links (Student Friends + Project Guide via WhatsApp / Copy Link) */}
+        <div className="mt-5 rounded-2xl border border-emerald-500/25 bg-emerald-500/5 p-4 space-y-4">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <div>
+              <div className="text-sm font-semibold text-app-text flex items-center gap-2">
+                <Share2 size={15} className="text-emerald-500" /> Share Group & Guide Joining Links
+              </div>
+              <p className="text-[11px] text-app-muted mt-0.5">
+                Copy the link or share directly via WhatsApp so friends join as teammates and faculty join as your Guide.
+              </p>
+            </div>
+            <div className="flex items-center gap-2">
+              <input
+                value={groupName}
+                onChange={(e) => setGroupName(e.target.value)}
+                className="w-28 bg-app-surface border border-app-border rounded-lg px-2 py-1 text-xs text-app-text font-medium outline-none"
+              />
+              <span className="text-xs font-mono px-2 py-1 rounded-lg bg-app-surface border border-app-border text-brand-primary">{inviteCode}</span>
+              <button
+                type="button"
+                onClick={regenerateInviteCode}
+                title="Generate new invite code"
+                className="p-1.5 rounded-lg border border-app-border bg-app-surface text-app-muted hover:text-app-text"
+              >
+                <RefreshCw size={12} />
+              </button>
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-3">
+            {/* Student Friends Invite Link */}
+            <div className="rounded-xl bg-app-surface border border-app-border p-3 space-y-2">
+              <div className="flex items-center justify-between text-xs font-semibold text-app-text">
+                <span className="flex items-center gap-1.5"><Users size={13} className="text-sky-500" /> Student Friends Joining Link</span>
+                {copiedWhich === 'student' && <span className="text-[11px] text-emerald-500">Copied ✓</span>}
+              </div>
+              <div className="text-[11px] font-mono bg-app-surface-2 border border-app-border rounded-lg px-2.5 py-1.5 text-app-muted truncate">
+                {studentUrl}
+              </div>
+              <div className="flex flex-wrap gap-1.5">
+                <button
+                  type="button"
+                  onClick={() => copyLink('student', studentUrl)}
+                  className="flex items-center gap-1 text-[11px] font-medium px-2.5 py-1.5 rounded-lg border border-app-border bg-app-surface-2 text-app-text hover:border-brand-primary/50"
+                >
+                  <Copy size={12} /> Copy Link
+                </button>
+                <a
+                  href={studentWhatsapp}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="flex items-center gap-1 text-[11px] font-medium px-2.5 py-1.5 rounded-lg bg-emerald-600 text-white hover:bg-emerald-500 transition-colors"
+                >
+                  <MessageCircle size={12} /> Send via WhatsApp
+                </a>
+                <button
+                  type="button"
+                  onClick={() => navigate(`/join/${encodeURIComponent(inviteCode)}?role=member&group=${encodeURIComponent(groupName)}&project=${encodeURIComponent(details.title || 'ProjectSphere AI')}`)}
+                  className="flex items-center gap-1 text-[11px] font-medium px-2.5 py-1.5 rounded-lg border border-sky-500/30 bg-sky-500/10 text-sky-400"
+                >
+                  <ExternalLink size={12} /> Open Student Join Page
+                </button>
+              </div>
+            </div>
+
+            {/* Project Guide Invite Link */}
+            <div className="rounded-xl bg-app-surface border border-app-border p-3 space-y-2">
+              <div className="flex items-center justify-between text-xs font-semibold text-app-text">
+                <span className="flex items-center gap-1.5"><GraduationCap size={13} className="text-emerald-500" /> Faculty Guide Joining Link</span>
+                {copiedWhich === 'guide' && <span className="text-[11px] text-emerald-500">Copied ✓</span>}
+              </div>
+              <div className="text-[11px] font-mono bg-app-surface-2 border border-app-border rounded-lg px-2.5 py-1.5 text-app-muted truncate">
+                {guideUrl}
+              </div>
+              <div className="flex flex-wrap gap-1.5">
+                <button
+                  type="button"
+                  onClick={() => copyLink('guide', guideUrl)}
+                  className="flex items-center gap-1 text-[11px] font-medium px-2.5 py-1.5 rounded-lg border border-app-border bg-app-surface-2 text-app-text hover:border-brand-primary/50"
+                >
+                  <Copy size={12} /> Copy Guide Link
+                </button>
+                <a
+                  href={guideWhatsapp}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="flex items-center gap-1 text-[11px] font-medium px-2.5 py-1.5 rounded-lg bg-emerald-600 text-white hover:bg-emerald-500 transition-colors"
+                >
+                  <MessageCircle size={12} /> Send Guide WhatsApp
+                </a>
+                <button
+                  type="button"
+                  onClick={() => navigate(`/join/${encodeURIComponent(inviteCode)}?role=guide&group=${encodeURIComponent(groupName)}&project=${encodeURIComponent(details.title || 'ProjectSphere AI')}`)}
+                  className="flex items-center gap-1 text-[11px] font-medium px-2.5 py-1.5 rounded-lg border border-emerald-500/30 bg-emerald-500/10 text-emerald-400"
+                >
+                  <ExternalLink size={12} /> Open Guide Join Page
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
       </div>
 
       {/* Team stats */}

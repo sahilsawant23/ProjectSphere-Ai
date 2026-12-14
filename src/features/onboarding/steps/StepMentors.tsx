@@ -1,14 +1,34 @@
 import { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
-import { GraduationCap, Search, Star, Check, Briefcase, Sparkles } from 'lucide-react';
+import { GraduationCap, Search, Star, Check, Briefcase, Sparkles, Copy, MessageCircle, ExternalLink, Share2 } from 'lucide-react';
 import { useOnboarding } from '../store';
 import { FACULTY, INDUSTRY_MENTORS, AI_SUGGESTIONS } from '../data';
 import { StepHeader, AISuggestionPanel } from '../components';
+import { buildInviteUrls } from '@/lib/inviteLinks';
 import type { FacultyMember, MentorSelection } from '../types';
 
 export function StepMentors() {
-  const { mentors, setMentor } = useOnboarding();
+  const navigate = useNavigate();
+  const { mentors, setMentor, inviteCode, groupName, details } = useOnboarding();
   const [query, setQuery] = useState('');
+  const [copiedGuide, setCopiedGuide] = useState(false);
+
+  const { guideUrl, guideWhatsapp } = buildInviteUrls(
+    inviteCode,
+    groupName,
+    details.title || 'ProjectSphere AI'
+  );
+
+  const copyGuide = async () => {
+    try {
+      await navigator.clipboard.writeText(guideUrl);
+    } catch {
+      // ignore fallback
+    }
+    setCopiedGuide(true);
+    setTimeout(() => setCopiedGuide(false), 2500);
+  };
 
   return (
     <div>
@@ -34,6 +54,43 @@ export function StepMentors() {
           Select as guide
         </button>
       </motion.div>
+
+      {/* Invite Guide via Link or WhatsApp */}
+      <div className="mt-4 rounded-2xl border border-emerald-500/25 bg-emerald-500/5 p-4 space-y-2.5">
+        <div className="flex items-center justify-between flex-wrap gap-2">
+          <div className="text-[13px] font-semibold text-app-text flex items-center gap-1.5">
+            <Share2 size={14} className="text-emerald-500" /> Invite Your Project Guide via Link or WhatsApp
+          </div>
+          {copiedGuide && <span className="text-xs text-emerald-500 font-medium">Guide link copied ✓</span>}
+        </div>
+        <div className="text-[11px] font-mono bg-app-surface border border-app-border rounded-lg px-2.5 py-1.5 text-app-muted truncate">
+          {guideUrl}
+        </div>
+        <div className="flex flex-wrap gap-2">
+          <button
+            type="button"
+            onClick={copyGuide}
+            className="flex items-center gap-1.5 text-xs font-medium px-3 py-1.5 rounded-lg border border-app-border bg-app-surface text-app-text hover:border-brand-primary/50"
+          >
+            <Copy size={12} /> Copy Guide Link
+          </button>
+          <a
+            href={guideWhatsapp}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="flex items-center gap-1.5 text-xs font-medium px-3 py-1.5 rounded-lg bg-emerald-600 text-white hover:bg-emerald-500 transition-colors"
+          >
+            <MessageCircle size={12} /> Send Guide Link on WhatsApp
+          </a>
+          <button
+            type="button"
+            onClick={() => navigate(`/join/${encodeURIComponent(inviteCode)}?role=guide&group=${encodeURIComponent(groupName)}&project=${encodeURIComponent(details.title || 'ProjectSphere AI')}`)}
+            className="flex items-center gap-1.5 text-xs font-medium px-3 py-1.5 rounded-lg border border-emerald-500/30 bg-emerald-500/10 text-emerald-400"
+          >
+            <ExternalLink size={12} /> Preview Guide Join Page
+          </button>
+        </div>
+      </div>
 
       {/* Search */}
       <div className="relative mt-6 mb-4">

@@ -25,11 +25,16 @@ import {
   KeyRound,
   Briefcase,
   Award,
+  Share2,
+  Copy,
+  MessageCircle,
+  ExternalLink,
   X,
 } from 'lucide-react';
 import { Card, Badge } from '@/components/ui';
 import { useAuth } from '@/store/auth';
 import { ROLES } from '@/data/roles';
+import { buildInviteUrls } from '@/lib/inviteLinks';
 import type { Role } from '@/types';
 
 function ToastBanner({ msg }: { msg: string | null }) {
@@ -96,6 +101,7 @@ export function ProjectsPage() {
   const [showNew, setShowNew] = useState(false);
   const [newTitle, setNewTitle] = useState('');
   const [newDomain, setNewDomain] = useState('AI / Machine Learning');
+  const [shareProj, setShareProj] = useState<{ group: string; title: string } | null>(null);
   const [toast, setToast] = useState<string | null>(null);
 
   const notify = (m: string) => {
@@ -220,6 +226,12 @@ export function ProjectsPage() {
                   Analyze Gaps
                 </button>
                 <button
+                  onClick={() => setShareProj({ group: `Group ${p.group}`, title: p.title })}
+                  className="flex items-center gap-1 text-xs px-3 py-1.5 rounded-lg border border-emerald-500/30 bg-emerald-500/10 text-emerald-500"
+                >
+                  <Share2 size={12} /> Share / Invite Links
+                </button>
+                <button
                   onClick={() => notify(`Opened snapshot summary for ${p.group} (${p.progress}% complete).`)}
                   className="text-xs px-3 py-1.5 rounded-lg bg-app-surface-2 text-app-muted hover:text-app-text"
                 >
@@ -258,6 +270,43 @@ export function ProjectsPage() {
           </form>
         </div>
       )}
+
+      {shareProj && (() => {
+        const code = `${shareProj.group.replace(/\s+/g, '')}-PS26`;
+        const { studentUrl, guideUrl, studentWhatsapp, guideWhatsapp } = buildInviteUrls(code, shareProj.group, shareProj.title);
+        return (
+          <div className="fixed inset-0 z-50 bg-black/50 backdrop-blur-sm flex items-center justify-center p-4">
+            <div className="w-full max-w-lg rounded-2xl bg-app-surface border border-app-border p-5 space-y-4">
+              <div className="flex items-center justify-between">
+                <h3 className="font-bold text-app-text flex items-center gap-2">
+                  <Share2 size={16} className="text-emerald-500" /> Invite Friends & Guide ({shareProj.group})
+                </h3>
+                <button onClick={() => setShareProj(null)} className="text-app-muted"><X size={16} /></button>
+              </div>
+              <div className="space-y-3 text-xs">
+                <div className="p-3 rounded-xl bg-app-surface-2 border border-app-border space-y-2">
+                  <div className="font-semibold text-app-text">1. Student Friends Joining Link</div>
+                  <div className="font-mono text-[11px] text-app-muted truncate">{studentUrl}</div>
+                  <div className="flex flex-wrap gap-2">
+                    <button onClick={() => { navigator.clipboard?.writeText(studentUrl); notify('Copied student joining link!'); }} className="flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-app-border bg-app-surface text-app-text"><Copy size={12} /> Copy Link</button>
+                    <a href={studentWhatsapp} target="_blank" rel="noopener noreferrer" className="flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-emerald-600 text-white"><MessageCircle size={12} /> Send via WhatsApp</a>
+                    <button onClick={() => { setShareProj(null); navigate(`/join/${encodeURIComponent(code)}?role=member&group=${encodeURIComponent(shareProj.group)}&project=${encodeURIComponent(shareProj.title)}`); }} className="flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-sky-500/30 bg-sky-500/10 text-sky-400"><ExternalLink size={12} /> Open Join Page</button>
+                  </div>
+                </div>
+                <div className="p-3 rounded-xl bg-app-surface-2 border border-app-border space-y-2">
+                  <div className="font-semibold text-app-text">2. Faculty Guide Joining Link</div>
+                  <div className="font-mono text-[11px] text-app-muted truncate">{guideUrl}</div>
+                  <div className="flex flex-wrap gap-2">
+                    <button onClick={() => { navigator.clipboard?.writeText(guideUrl); notify('Copied guide joining link!'); }} className="flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-app-border bg-app-surface text-app-text"><Copy size={12} /> Copy Guide Link</button>
+                    <a href={guideWhatsapp} target="_blank" rel="noopener noreferrer" className="flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-emerald-600 text-white"><MessageCircle size={12} /> Send Guide WhatsApp</a>
+                    <button onClick={() => { setShareProj(null); navigate(`/join/${encodeURIComponent(code)}?role=guide&group=${encodeURIComponent(shareProj.group)}&project=${encodeURIComponent(shareProj.title)}`); }} className="flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-emerald-500/30 bg-emerald-500/10 text-emerald-400"><ExternalLink size={12} /> Open Guide Join Page</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        );
+      })()}
     </div>
   );
 }

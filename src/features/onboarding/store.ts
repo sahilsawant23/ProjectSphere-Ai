@@ -35,6 +35,8 @@ const EMPTY_ROADMAP: RoadmapView = {
 
 interface OnboardingStore {
   currentStep: number;
+  inviteCode: string;
+  groupName: string;
   details: ProjectDetails;
   team: TeamFormation;
   mentors: MentorSelection;
@@ -52,6 +54,8 @@ interface OnboardingStore {
   prevStep: () => void;
   updateDetails: (patch: Partial<ProjectDetails>) => void;
   setTeamMode: (mode: TeamFormation['mode']) => void;
+  setGroupName: (name: string) => void;
+  regenerateInviteCode: () => void;
   addMember: (m: TeamMember) => void;
   removeMember: (id: string) => void;
   setLeader: (id: string) => void;
@@ -74,6 +78,8 @@ interface OnboardingStore {
 
 export const useOnboarding = create<OnboardingStore>((set, get) => ({
   currentStep: 0,
+  inviteCode: 'D17-PS26',
+  groupName: 'Group D-17',
   details: { ...EMPTY_DETAILS },
   team: { ...EMPTY_TEAM },
   mentors: { ...EMPTY_MENTORS },
@@ -93,6 +99,8 @@ export const useOnboarding = create<OnboardingStore>((set, get) => ({
   updateDetails: (patch) => set((s) => ({ details: { ...s.details, ...patch } })),
 
   setTeamMode: (mode) => set((s) => ({ team: { ...s.team, mode } })),
+  setGroupName: (groupName) => set({ groupName }),
+  regenerateInviteCode: () => set({ inviteCode: `PS-${Math.random().toString(36).slice(2, 6).toUpperCase()}-${Math.floor(10 + Math.random() * 89)}` }),
 
   addMember: (m) => set((s) => {
     const members = [...s.team.members, m];

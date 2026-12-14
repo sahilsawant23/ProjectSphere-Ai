@@ -4,6 +4,7 @@ import { useLocation } from 'react-router-dom';
 import { useEffect } from 'react';
 import { LandingPage } from '@/pages/LandingPage';
 import { AuthPage } from '@/pages/AuthPage';
+import { JoinInvitePage } from '@/pages/JoinInvitePage';
 import { DashboardLayout } from '@/layouts/DashboardLayout';
 import { OnboardingPage } from '@/features/onboarding/OnboardingPage';
 import { useAuth } from '@/store/auth';
@@ -26,6 +27,8 @@ function AnimatedRoutes() {
       <Routes location={location} key={location.pathname}>
         <Route path="/" element={<LandingPage />} />
         <Route path="/auth" element={<AuthPage />} />
+        <Route path="/join" element={<JoinInvitePage />} />
+        <Route path="/join/:code" element={<JoinInvitePage />} />
         <Route path="/onboarding" element={<ProtectedOnboarding />} />
         <Route path="/app/*" element={<DashboardLayout />} />
         <Route path="*" element={<Navigate to="/" replace />} />
