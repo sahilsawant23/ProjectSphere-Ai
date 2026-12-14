@@ -27,6 +27,10 @@ import {
 import { ProjectSphereLogo } from '@/components/ProjectSphereLogo';
 import { ThemeToggle } from '@/components/ThemeToggle';
 import { ProductTourModal } from '@/components/ProductTourModal';
+import { AgentWorkspaceModal } from '@/components/AgentWorkspaceModal';
+import { AGENTS } from '@/data/roles';
+import { agentIcon } from '@/lib/agentIcons';
+import type { AgentDef } from '@/types';
 
 const LIFECYCLE_STAGES = [
   {
@@ -175,20 +179,29 @@ const ROLE_PERSPECTIVES = [
 
 export function LandingPage() {
   const [tourOpen, setTourOpen] = useState(false);
+  const [selectedAgent, setSelectedAgent] = useState<AgentDef | null>(null);
 
   return (
-    <div id="home" className="min-h-screen bg-app text-app-text overflow-x-hidden">
+    <div className="min-h-screen bg-app text-app-text overflow-x-hidden">
       <Navbar onStartTour={() => setTourOpen(true)} />
       <HeroSection onStartTour={() => setTourOpen(true)} />
       <CredibilityStrip />
       <ProblemSolutionSection />
       <LifecycleSection />
       <RolesEcosystemSection />
+      <AIAgentCommandCenterSection onSelectAgent={setSelectedAgent} />
       <IntelligenceLabPreview />
+      <ManagementShowcaseSection />
       <TechAndSecuritySection />
-      <TeamPreviewSection />
-      <Footer />
+      <ProductDemoSection onStartTour={() => setTourOpen(true)} />
+      <ProjectTeamSection />
+      <InstitutionalFooterSection />
       <ProductTourModal open={tourOpen} onClose={() => setTourOpen(false)} />
+      <AnimatePresence>
+        {selectedAgent && (
+          <AgentWorkspaceModal agent={selectedAgent} onClose={() => setSelectedAgent(null)} />
+        )}
+      </AnimatePresence>
     </div>
   );
 }
@@ -206,6 +219,7 @@ function Navbar({ onStartTour }: { onStartTour: () => void }) {
   const links = [
     { label: 'Home', href: '#home' },
     { label: 'Features', href: '#features' },
+    { label: 'AI Agents', href: '#ai-command-center' },
     { label: 'AI Intelligence', href: '#ai-intelligence' },
     { label: 'How It Works', href: '#how-it-works' },
     { label: 'Technology', href: '#technology' },
@@ -697,7 +711,7 @@ function RolesEcosystemSection() {
           </p>
         </div>
         <Link to="/auth" className="inline-flex items-center gap-1.5 text-xs font-semibold text-white gradient-primary px-4 py-2.5 rounded-xl shadow-glow shrink-0">
-          Try Any Role in Demo <ArrowRight size={14} />
+          Sign In With Account <ArrowRight size={14} />
         </Link>
       </div>
 
@@ -725,6 +739,165 @@ function RolesEcosystemSection() {
           {current.items.map((it) => (
             <div key={it} className="p-3.5 rounded-2xl bg-app-surface-2 border border-app-border text-xs text-app-text flex items-start gap-2">
               <CheckCircle2 size={14} className="text-emerald-500 mt-0.5 shrink-0" /> {it}
+            </div>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}
+
+function AIAgentCommandCenterSection({ onSelectAgent }: { onSelectAgent: (a: AgentDef) => void }) {
+  return (
+    <section id="ai-command-center" className="relative bg-[#080D1C] text-white py-24 overflow-hidden border-y border-white/10">
+      <div className="absolute inset-0 grid-bg-dark opacity-70" />
+      <div className="absolute top-12 left-1/4 h-80 w-80 rounded-full bg-[#3478F6]/20 blur-[120px] pointer-events-none" />
+      <div className="absolute bottom-12 right-1/4 h-80 w-80 rounded-full bg-[#A78BFA]/20 blur-[120px] pointer-events-none" />
+
+      <div className="relative mx-auto max-w-7xl px-4 sm:px-6 space-y-12">
+        <div className="text-center max-w-3xl mx-auto space-y-4">
+          <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-white/5 border border-white/15 text-[11px] font-bold uppercase tracking-widest text-[#42DDF5]">
+            MEET YOUR INTELLIGENT PROJECT TEAM
+          </div>
+          <h2 className="text-3xl sm:text-5xl font-extrabold font-display tracking-tight leading-tight">
+            8 Specialized AI Agents.{' '}
+            <span className="bg-gradient-to-r from-[#A78BFA] via-[#3478F6] to-[#42DDF5] bg-clip-text text-transparent">
+              One Complete Project Ecosystem.
+            </span>
+          </h2>
+          <p className="text-sm sm:text-base text-slate-300 leading-relaxed">
+            From the first project idea to research, development, documentation, and final viva preparation, ProjectSphere brings specialized AI agents together to assist every phase of the academic project lifecycle.
+          </p>
+          <div className="flex flex-wrap items-center justify-center gap-2 pt-1">
+            <span className="px-3 py-1 rounded-full bg-[#635BFF]/20 border border-[#635BFF]/40 text-xs font-bold text-white">
+              8 SPECIALIZED AGENTS
+            </span>
+            <span className="px-3 py-1 rounded-full bg-white/5 border border-white/15 text-[11px] text-slate-300">
+              Public Preview • Running any agent enforces sign-in & backend RBAC permissions
+            </span>
+          </div>
+        </div>
+
+        {/* Central Orbital AI Ecosystem Map */}
+        <div className="rounded-3xl border border-white/15 bg-white/[0.03] backdrop-blur-sm p-6 sm:p-8">
+          <div className="flex flex-col lg:flex-row items-center justify-between gap-6">
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 flex-1 w-full">
+              {AGENTS.slice(0, 4).map((a) => {
+                const Icon = agentIcon(a.icon);
+                return (
+                  <button
+                    key={a.id}
+                    onClick={() => onSelectAgent(a)}
+                    className="p-3 rounded-2xl border border-white/15 bg-white/5 hover:bg-white/10 hover:border-[#42DDF5]/50 transition text-left"
+                  >
+                    <div className="flex items-center justify-between text-[10px] font-mono text-[#42DDF5]">
+                      <span>{a.number}</span>
+                      <Icon size={14} />
+                    </div>
+                    <div className="text-xs font-bold text-white mt-1.5 truncate">{a.name.replace('AI ', '')}</div>
+                  </button>
+                );
+              })}
+            </div>
+
+            <div className="flex flex-col items-center justify-center px-6 py-4 rounded-full border border-[#42DDF5]/35 bg-[#101A33] shadow-glow shrink-0">
+              <ProjectSphereLogo variant="compact" size={44} theme="dark" animated />
+              <span className="text-[10px] font-mono uppercase tracking-wider text-[#42DDF5] mt-1.5">AI Hub</span>
+            </div>
+
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 flex-1 w-full">
+              {AGENTS.slice(4, 8).map((a) => {
+                const Icon = agentIcon(a.icon);
+                return (
+                  <button
+                    key={a.id}
+                    onClick={() => onSelectAgent(a)}
+                    className="p-3 rounded-2xl border border-white/15 bg-white/5 hover:bg-white/10 hover:border-[#A78BFA]/50 transition text-left"
+                  >
+                    <div className="flex items-center justify-between text-[10px] font-mono text-[#A78BFA]">
+                      <span>{a.number}</span>
+                      <Icon size={14} />
+                    </div>
+                    <div className="text-xs font-bold text-white mt-1.5 truncate">{a.name.replace('AI ', '')}</div>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+        </div>
+
+        {/* 8 Interactive Glowing Cards */}
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          {AGENTS.map((agent) => {
+            const Icon = agentIcon(agent.icon);
+            return (
+              <motion.div
+                key={agent.id}
+                whileHover={{ y: -5 }}
+                className="group rounded-2xl border border-white/15 bg-[#101A33]/85 hover:border-[#42DDF5]/60 hover:bg-[#101A33] p-5 flex flex-col justify-between transition-all shadow-soft"
+              >
+                <div className="space-y-3">
+                  <div className="flex items-center justify-between">
+                    <div className="h-11 w-11 rounded-xl bg-gradient-to-br from-[#635BFF]/30 to-[#42DDF5]/20 border border-white/15 flex items-center justify-center text-[#42DDF5] group-hover:scale-110 transition-transform">
+                      <Icon size={21} />
+                    </div>
+                    <span className="text-[10px] font-semibold px-2.5 py-0.5 rounded-full bg-white/10 text-slate-200 border border-white/10">
+                      Demo Ready • Auth
+                    </span>
+                  </div>
+                  <div>
+                    <div className="text-[10px] font-mono text-[#A78BFA]">AGENT {agent.number}</div>
+                    <h3 className="font-bold font-display text-base text-white mt-0.5">{agent.name}</h3>
+                    <p className="text-xs font-medium text-[#42DDF5] mt-0.5">&ldquo;{agent.tagline}&rdquo;</p>
+                  </div>
+                  <p className="text-xs text-slate-300 leading-relaxed">{agent.description}</p>
+                  <div className="flex flex-wrap gap-1 pt-1">
+                    {agent.capabilities.slice(0, 3).map((cap) => (
+                      <span key={cap} className="text-[10px] px-2 py-0.5 rounded-md bg-white/5 border border-white/10 text-slate-300">
+                        {cap}
+                      </span>
+                    ))}
+                  </div>
+                </div>
+
+                <button
+                  onClick={() => onSelectAgent(agent)}
+                  className="mt-5 w-full inline-flex items-center justify-center gap-1.5 py-2.5 rounded-xl bg-white/10 hover:bg-[#635BFF] text-white text-xs font-bold border border-white/15 hover:border-transparent transition-all"
+                >
+                  Run Agent <ArrowRight size={13} />
+                </button>
+              </motion.div>
+            );
+          })}
+        </div>
+      </div>
+    </section>
+  );
+}
+
+function ManagementShowcaseSection() {
+  return (
+    <section className="mx-auto max-w-7xl px-4 sm:px-6 pt-16 space-y-6">
+      <div className="rounded-3xl border border-app-border bg-app-surface p-6 sm:p-8 shadow-soft grid lg:grid-cols-12 gap-6 items-center">
+        <div className="lg:col-span-5 space-y-3">
+          <span className="text-xs font-semibold uppercase tracking-wider text-brand-primary">Project Management Workspace</span>
+          <h2 className="text-2xl sm:text-3xl font-extrabold font-display text-app-text">
+            Kanban Execution + Versioned Academic Submissions
+          </h2>
+          <p className="text-sm text-app-muted leading-relaxed">
+            Teams manage sprints on a drag-and-drop Kanban board, monitor milestone checkpoints, submit versioned PDFs, and receive structured guide feedback inside role-restricted workspaces.
+          </p>
+        </div>
+        <div className="lg:col-span-7 grid sm:grid-cols-3 gap-3">
+          {[
+            { icon: KanbanSquare, title: 'Kanban Sync', desc: 'To Do, In Progress, In Review & Completed synced with AI Scrum Master.' },
+            { icon: Layers, title: 'Document Lifecycle', desc: 'Draft -> Submitted -> Under Review -> Revision Requested -> Approved.' },
+            { icon: GitBranch, title: 'GitHub Insights', desc: 'Authorized repo metadata surfaced cleanly without over-claiming.' },
+          ].map((b) => (
+            <div key={b.title} className="p-4 rounded-2xl bg-app-surface-2 border border-app-border space-y-2">
+              <b.icon size={18} className="text-brand-primary" />
+              <h3 className="text-xs font-bold text-app-text">{b.title}</h3>
+              <p className="text-[11px] text-app-muted leading-relaxed">{b.desc}</p>
             </div>
           ))}
         </div>
@@ -836,25 +1009,25 @@ function TechAndSecuritySection() {
   );
 }
 
-function TeamPreviewSection() {
+function ProductDemoSection({ onStartTour }: { onStartTour: () => void }) {
   return (
-    <section className="bg-app-subtle border-t border-app-border py-16">
-      <div className="mx-auto max-w-7xl px-4 sm:px-6 flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
+    <section className="mx-auto max-w-7xl px-4 sm:px-6 pb-16">
+      <div className="rounded-3xl hero-dark-surface text-white p-8 sm:p-10 flex flex-col lg:flex-row items-start lg:items-center justify-between gap-6 border border-white/10">
         <div className="space-y-2 max-w-2xl">
-          <div className="text-xs font-semibold uppercase tracking-wider text-brand-primary flex items-center gap-1.5">
-            <GraduationCap size={14} /> Sandip University, Nashik • School of Computer Sciences & Engineering
-          </div>
-          <h2 className="text-2xl font-extrabold font-display text-app-text">Developed by B.Tech. CSE Scholars (2026–2027)</h2>
-          <p className="text-xs text-app-muted">
-            <strong>Team:</strong> Tanvi Deore, Sahil Sawant, Niraj Aher, Pratap Jadhav • <strong>Guided by:</strong> Dr. P. R. Patil (Professor, SOCSE).
+          <span className="text-xs font-bold uppercase tracking-wider text-[#42DDF5]">Live Evaluation & Demonstration</span>
+          <h2 className="text-2xl sm:text-3xl font-extrabold font-display">
+            Experience the Complete End-to-End Academic Lifecycle
+          </h2>
+          <p className="text-sm text-slate-300">
+            Launch our guided interactive product walkthrough or open Examiner Presentation Mode to inspect all architecture layers, 12 MySQL tables, and K-Means workflows.
           </p>
         </div>
-        <div className="flex flex-wrap gap-2.5">
-          <Link to="/about" className="px-4 py-2.5 rounded-xl border border-app-border bg-app-surface text-xs font-semibold text-app-text hover:bg-app-surface-2">
-            About ProjectSphere
-          </Link>
-          <Link to="/presentation" className="px-4 py-2.5 rounded-xl gradient-primary text-white text-xs font-semibold shadow-glow">
-            Examiner Presentation Mode
+        <div className="flex flex-wrap gap-3 shrink-0">
+          <button onClick={onStartTour} className="inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-white text-[#080D1C] text-xs font-bold hover:bg-slate-100">
+            <Play size={14} /> Take Guided Tour
+          </button>
+          <Link to="/presentation" className="inline-flex items-center gap-2 px-5 py-3 rounded-xl gradient-primary text-white text-xs font-bold shadow-glow">
+            <Presentation size={14} /> Examiner Presentation
           </Link>
         </div>
       </div>
@@ -862,16 +1035,62 @@ function TeamPreviewSection() {
   );
 }
 
-function Footer() {
+function ProjectTeamSection() {
+  const members = [
+    { name: 'Tanvi Deore', role: 'Research Coordination, SRS & Lifecycle Workflows' },
+    { name: 'Sahil Sawant', role: 'System Architecture, Full-Stack RBAC & Deployment' },
+    { name: 'Niraj Aher', role: 'Database Design & Backend Services' },
+    { name: 'Pratap Jadhav', role: 'Interface Engineering & Verification' },
+  ];
   return (
-    <footer className="bg-[#080D1C] text-slate-300 border-t border-white/10 py-10">
-      <div className="mx-auto max-w-7xl px-4 sm:px-6 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-6">
-        <ProjectSphereLogo variant="footer" theme="dark" />
-        <div className="flex flex-wrap items-center gap-5 text-xs">
-          <Link to="/about" className="hover:text-white">About</Link>
-          <Link to="/presentation" className="hover:text-white">Examiner Mode</Link>
-          <Link to="/auth" className="hover:text-white">Sign In</Link>
-          <span className="text-slate-500">Sandip University • B.Tech CSE 2026–2027</span>
+    <section className="mx-auto max-w-7xl px-4 sm:px-6 pb-16 space-y-6">
+      <div className="text-center max-w-2xl mx-auto">
+        <span className="text-xs font-semibold uppercase tracking-wider text-brand-primary">Project Development Team</span>
+        <h2 className="text-2xl sm:text-3xl font-extrabold font-display text-app-text mt-1">Group D-17 Project Team</h2>
+      </div>
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        {members.map((m) => (
+          <div key={m.name} className="rounded-2xl border border-app-border bg-app-surface p-5 shadow-soft text-center space-y-1.5">
+            <div className="mx-auto h-11 w-11 rounded-full gradient-primary text-white font-bold text-sm flex items-center justify-center">
+              {m.name.split(' ').map((n) => n[0]).join('')}
+            </div>
+            <h3 className="font-bold text-sm text-app-text">{m.name}</h3>
+            <p className="text-xs text-app-muted">{m.role}</p>
+          </div>
+        ))}
+      </div>
+    </section>
+  );
+}
+
+function InstitutionalFooterSection() {
+  return (
+    <footer className="bg-[#080D1C] text-slate-300 border-t border-white/10">
+      <div className="mx-auto max-w-7xl px-4 sm:px-6 py-12">
+        <div className="rounded-2xl border border-white/10 bg-white/[0.03] p-6 sm:p-8 text-center space-y-2 mb-8">
+          <div className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-[#42DDF5]">
+            <GraduationCap size={15} /> Sandip University, Nashik
+          </div>
+          <p className="text-sm font-semibold text-white">School of Computer Sciences &amp; Engineering</p>
+          <p className="text-xs text-slate-300">Developed by B.Tech. CSE Scholars (2026–2027)</p>
+          <div className="h-px max-w-md mx-auto bg-white/10 my-3" />
+          <p className="text-xs text-slate-200">
+            <strong>Team:</strong> Tanvi Deore, Sahil Sawant, Niraj Aher, Pratap Jadhav
+          </p>
+          <p className="text-xs text-slate-300">
+            <strong>Guided by:</strong> Dr. P. R. Patil (Professor, SOCSE).
+          </p>
+        </div>
+
+        <div className="flex flex-col sm:flex-row items-center justify-between gap-4 pt-4 border-t border-white/10">
+          <ProjectSphereLogo variant="footer" theme="dark" />
+          <div className="flex flex-wrap items-center gap-5 text-xs text-slate-400">
+            <a href="#features" className="hover:text-white">Features</a>
+            <a href="#ai-command-center" className="hover:text-white">AI Agents</a>
+            <a href="#technology" className="hover:text-white">Architecture</a>
+            <Link to="/auth" className="hover:text-white">Sign In</Link>
+            <span>© 2026–2027 ProjectSphere</span>
+          </div>
         </div>
       </div>
     </footer>

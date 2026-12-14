@@ -7,6 +7,9 @@ import {
   Target, Lightbulb, Compass, Terminal, Rocket, Check
 } from 'lucide-react';
 import { ProjectSphereLogo } from '@/components/ProjectSphereLogo';
+import { AGENTS } from '@/data/roles';
+import { useAuth } from '@/store/auth';
+import { getDashboardBasePath } from '@/lib/rbac';
 
 interface SlideSection {
   id: string;
@@ -157,11 +160,14 @@ const KMEANS_STEPS = [
 ];
 
 export default function ExaminerPresentationPage() {
+  const { user, role } = useAuth();
+  const dashboardBase = user && role ? getDashboardBasePath(role) : '/auth';
   const [idx, setIdx] = useState(0);
   const [isFullscreen, setIsFullscreen] = useState(false);
   const [selectedLayerId, setSelectedLayerId] = useState<string>('l1');
   const [selectedTableName, setSelectedTableName] = useState<string>('PROJECTS');
   const [kmeansStep, setKmeansStep] = useState<number>(1);
+  const [dfdLevel, setDfdLevel] = useState<'level0' | 'level1'>('level0');
 
   const current = SECTIONS[idx];
   const progress = Math.round(((idx + 1) / SECTIONS.length) * 100);
@@ -430,47 +436,117 @@ export default function ExaminerPresentationPage() {
 
       case 'workflow':
         return (
-          <div className="grid sm:grid-cols-2 lg:grid-cols-5 gap-3">
-            {[
-              ['01', 'Registration', 'Student joins & verifies role'],
-              ['02', 'Skill Profile', 'CGPA, tech stack & domain interests'],
-              ['03', 'Proposal', 'Problem statement & objectives submitted'],
-              ['04', 'AI Clustering', 'K-Means candidate team generation'],
-              ['05', 'Guide Allocation', 'Faculty/HOD review & guide sign-off'],
-              ['06', 'Planning', 'Milestones & WBS breakdown initialized'],
-              ['07', 'Task Tracking', 'Kanban workflow & commit linking'],
-              ['08', 'Doc Submission', 'Versioned Synopsis, SRS, SDD uploads'],
-              ['09', 'Guide Review', 'Structured comments & revision loop'],
-              ['10', 'Viva Evaluation', 'Examiner Mode & final assessment'],
-            ].map(([n, title, desc]) => (
-              <div key={n} className="p-3.5 rounded-xl bg-white border border-slate-200">
-                <span className="text-[11px] font-extrabold text-[#635BFF]">STAGE {n}</span>
-                <p className="font-bold text-sm text-[#172033] mt-0.5">{title}</p>
-                <p className="text-xs text-slate-500 mt-1">{desc}</p>
+          <div className="space-y-5">
+            {/* Interactive DFD Level 0 / Level 1 Explorer */}
+            <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-3">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <span className="text-xs font-extrabold uppercase tracking-wider text-[#635BFF]">
+                  Data Flow Diagram (DFD) &amp; System Workflow
+                </span>
+                <div className="flex gap-1.5">
+                  <button
+                    onClick={() => setDfdLevel('level0')}
+                    className={`px-3 py-1 rounded-lg text-xs font-bold ${dfdLevel === 'level0' ? 'bg-[#080D1C] text-white' : 'bg-white border border-slate-200 text-slate-600'}`}
+                  >
+                    DFD Level 0 (Context)
+                  </button>
+                  <button
+                    onClick={() => setDfdLevel('level1')}
+                    className={`px-3 py-1 rounded-lg text-xs font-bold ${dfdLevel === 'level1' ? 'bg-[#080D1C] text-white' : 'bg-white border border-slate-200 text-slate-600'}`}
+                  >
+                    DFD Level 1 (Processes)
+                  </button>
+                </div>
               </div>
-            ))}
+              {dfdLevel === 'level0' ? (
+                <div className="grid sm:grid-cols-3 gap-3 text-xs">
+                  <div className="p-3 rounded-xl bg-white border border-slate-200">
+                    <strong className="text-[#172033]">External Entities</strong>
+                    <p className="text-slate-600 mt-1">Student, Faculty Guide, HOD, Admin, Industry Partner, Recruiter, External Examiner, GitHub API.</p>
+                  </div>
+                  <div className="p-3 rounded-xl bg-[#635BFF] text-white">
+                    <strong>Process 0.0: ProjectSphere Core</strong>
+                    <p className="text-indigo-100 mt-1">Authenticates JWT roles, coordinates K-Means proposals, tracks Kanban/Docs &amp; generates audit logs.</p>
+                  </div>
+                  <div className="p-3 rounded-xl bg-white border border-slate-200">
+                    <strong className="text-[#172033]">Data Stores</strong>
+                    <p className="text-slate-600 mt-1">12 MySQL tables (USERS..RECOMMENDATIONS), AUDIT_LOGS &amp; AGENT_RUNS.</p>
+                  </div>
+                </div>
+              ) : (
+                <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-2.5 text-xs">
+                  {[
+                    ['1.0 Auth & RBAC', 'Validates credentials, issues signed JWT & derives role-scoped routes.'],
+                    ['2.0 Team & K-Means', 'Normalizes profile attributes -> Candidate clusters -> Faculty approval.'],
+                    ['3.0 Sprint & Docs', 'Kanban board mutations, versioned SRS uploads & guide review comments.'],
+                    ['4.0 AI Agents & Audit', 'Role-gated execution across 8 agents + server audit log persistence.'],
+                  ].map(([p, d]) => (
+                    <div key={p} className="p-3 rounded-xl bg-white border border-slate-200">
+                      <strong className="text-[#635BFF]">{p}</strong>
+                      <p className="text-slate-600 mt-1">{d}</p>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+
+            <div className="grid sm:grid-cols-2 lg:grid-cols-5 gap-3">
+              {[
+                ['01', 'Registration', 'Student joins & verifies role'],
+                ['02', 'Skill Profile', 'CGPA, tech stack & domain interests'],
+                ['03', 'Proposal', 'Problem statement & objectives submitted'],
+                ['04', 'AI Clustering', 'K-Means candidate team generation'],
+                ['05', 'Guide Allocation', 'Faculty/HOD review & guide sign-off'],
+                ['06', 'Planning', 'Milestones & WBS breakdown initialized'],
+                ['07', 'Task Tracking', 'Kanban workflow & commit linking'],
+                ['08', 'Doc Submission', 'Versioned Synopsis, SRS, SDD uploads'],
+                ['09', 'Guide Review', 'Structured comments & revision loop'],
+                ['10', 'Viva Evaluation', 'Examiner Mode & final assessment'],
+              ].map(([n, title, desc]) => (
+                <div key={n} className="p-3 rounded-xl bg-white border border-slate-200">
+                  <span className="text-[11px] font-extrabold text-[#635BFF]">STAGE {n}</span>
+                  <p className="font-bold text-xs text-[#172033] mt-0.5">{title}</p>
+                  <p className="text-[11px] text-slate-500 mt-0.5">{desc}</p>
+                </div>
+              ))}
+            </div>
           </div>
         );
 
       case 'modules':
         return (
-          <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
-            {[
-              { icon: Users, title: 'Team & Invite Engine', desc: 'WhatsApp/copyable invite links (/join/:code) alongside AI-assisted candidate clustering.' },
-              { icon: Brain, title: 'Intelligence Lab', desc: 'K-Means clustering pipeline, Research Gap Analyzer, recommendations & progress signals.' },
-              { icon: Layers, title: 'Kanban & Milestones', desc: 'Drag-and-drop task columns synced with deadline milestones and role views.' },
-              { icon: FileCheck, title: 'Document Center', desc: 'Draft -> Submitted -> Under Review -> Revision Requested -> Approved versioning.' },
-              { icon: GitBranch, title: 'GitHub Repository Sync', desc: 'Authorized commit history & repo linkage panel (supplementary engineering signal).' },
-              { icon: Presentation, title: 'Examiner Mode', desc: 'Dedicated 18-section presentation mode with architecture, ERD & K-Means walkthrough.' },
-            ].map((m) => (
-              <div key={m.title} className="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-2">
-                <div className="w-9 h-9 rounded-xl bg-indigo-100 text-[#635BFF] flex items-center justify-center">
-                  <m.icon size={18} />
+          <div className="space-y-4">
+            <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-3.5">
+              {[
+                { icon: Users, title: 'Strict Zero-Trust RBAC', desc: '7 role dashboards (/student.. /examiner), 403 route guards & zero public role switcher.' },
+                { icon: Brain, title: 'Intelligence Lab', desc: 'K-Means clustering pipeline, Research Gap Analyzer & progress insights.' },
+                { icon: Layers, title: 'Kanban & Milestones', desc: 'Drag-and-drop task columns synchronized with AI Scrum Master & deadlines.' },
+                { icon: FileCheck, title: 'Document Center', desc: 'Draft -> Submitted -> Under Review -> Revision Requested -> Approved versioning.' },
+                { icon: GitBranch, title: 'GitHub Repository Sync', desc: 'Authorized repo metadata & review linkage without fabricated telemetry.' },
+                { icon: Presentation, title: 'Examiner Mode', desc: '18-section viva deck with clickable architecture, DFD, ERD & K-Means equation.' },
+              ].map((m) => (
+                <div key={m.title} className="p-3.5 rounded-2xl bg-slate-50 border border-slate-200 space-y-1.5">
+                  <div className="w-8 h-8 rounded-xl bg-indigo-100 text-[#635BFF] flex items-center justify-center">
+                    <m.icon size={16} />
+                  </div>
+                  <h3 className="font-bold text-xs text-[#172033]">{m.title}</h3>
+                  <p className="text-[11px] text-slate-600 leading-relaxed">{m.desc}</p>
                 </div>
-                <h3 className="font-bold text-sm text-[#172033]">{m.title}</h3>
-                <p className="text-xs text-slate-600 leading-relaxed">{m.desc}</p>
+              ))}
+            </div>
+            <div className="p-4 rounded-2xl bg-[#080D1C] text-white border border-slate-800">
+              <p className="text-[11px] font-bold uppercase tracking-wider text-[#42DDF5] mb-2">
+                8 Specialized AI Agent Ecosystem (Server Permission Matrix Enforced)
+              </p>
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs">
+                {AGENTS.map((a) => (
+                  <div key={a.id} className="p-2 rounded-lg bg-white/5 border border-white/10">
+                    <span className="font-mono text-[10px] text-[#A78BFA] mr-1">{a.number}</span>
+                    <span className="font-semibold text-[11px]">{a.name}</span>
+                  </div>
+                ))}
               </div>
-            ))}
+            </div>
           </div>
         );
 
@@ -705,8 +781,8 @@ export default function ExaminerPresentationPage() {
             <div className="grid sm:grid-cols-3 gap-4">
               {[
                 { label: 'TypeScript Static Check', cmd: 'npm run typecheck', desc: 'Validates strict TypeScript types across all pages, stores, and components.' },
-                { label: 'Vite Production Bundle', cmd: 'npm run build', desc: 'Verifies zero bundling/import errors and Vercel static asset output.' },
-                { label: 'Interactive Walkthrough Checks', cmd: 'UI + Role Routes', desc: 'Verified client routing, Kanban mutations, Product Tour, K-Means simulator & invite links.' },
+                { label: 'Backend RBAC Test Suite', cmd: 'node --test tests/rbac.test.mjs', desc: 'Verifies 401/403 enforcement, student signup lock, ownership checks & agent matrix.' },
+                { label: 'Vite Production Bundle', cmd: 'npm run build', desc: 'Verifies zero bundling/import errors and Vercel static asset + /api output.' },
               ].map((t) => (
                 <div key={t.label} className="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-2">
                   <Terminal size={18} className="text-[#635BFF]" />
@@ -774,14 +850,14 @@ export default function ExaminerPresentationPage() {
               </p>
             </div>
             <div className="flex flex-wrap gap-3">
-              <Link to="/app/intelligence" className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#635BFF] text-white text-xs font-bold hover:bg-indigo-600 transition">
+              <Link to={user ? `${dashboardBase}/intelligence` : '/auth'} className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#635BFF] text-white text-xs font-bold hover:bg-indigo-600 transition">
                 <Sparkles size={14} /> Open Intelligence Lab
               </Link>
-              <Link to="/app/documents" className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white border border-slate-200 text-[#172033] text-xs font-bold hover:bg-slate-50 transition">
+              <Link to={user ? `${dashboardBase}/documents` : '/auth'} className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white border border-slate-200 text-[#172033] text-xs font-bold hover:bg-slate-50 transition">
                 <FileCheck size={14} /> Open Document Center
               </Link>
-              <Link to="/app" className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-slate-900 text-white text-xs font-bold hover:bg-slate-800 transition">
-                <Compass size={14} /> Return to Dashboard
+              <Link to={dashboardBase} className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-slate-900 text-white text-xs font-bold hover:bg-slate-800 transition">
+                <Compass size={14} /> {user ? 'Return to Dashboard' : 'Sign In to Dashboard'}
               </Link>
             </div>
           </div>
@@ -798,10 +874,10 @@ export default function ExaminerPresentationPage() {
       <header className="no-print sticky top-0 z-30 bg-[#080D1C] text-white border-b border-slate-800 px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
         <div className="flex items-center gap-3 min-w-0">
           <Link
-            to="/app"
+            to={dashboardBase}
             className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white/10 hover:bg-white/15 text-xs font-semibold text-slate-200 transition shrink-0"
           >
-            <ArrowLeft size={14} /> App
+            <ArrowLeft size={14} /> {user ? 'Dashboard' : 'Sign In'}
           </Link>
           <Link to="/" className="shrink-0 hover:opacity-90 transition-opacity" title="Go to Home Page">
             <ProjectSphereLogo variant="navbar" theme="dark" />

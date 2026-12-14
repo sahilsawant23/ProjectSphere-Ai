@@ -7,8 +7,19 @@ export type Role =
   | 'recruiter'
   | 'examiner';
 
+export type BackendRole =
+  | 'STUDENT'
+  | 'FACULTY_GUIDE'
+  | 'HOD'
+  | 'ADMIN'
+  | 'INDUSTRY_PARTNER'
+  | 'RECRUITER'
+  | 'EXAMINER';
+
 export interface RoleMeta {
   id: Role;
+  backendRole: BackendRole;
+  dashboardPath: string;
   label: string;
   tagline: string;
   description: string;
@@ -28,15 +39,19 @@ export interface User {
   name: string;
   email: string;
   role: Role;
+  backendRole?: BackendRole;
   avatar: string;
   department?: string;
   year?: string;
   prn?: string;
+  teamId?: string | null;
+  assignedProjectIds?: string[];
+  status?: 'ACTIVE' | 'SUSPENDED';
+  verified?: boolean;
 }
 
 export interface RegisteredAccount extends User {
-  password: string;
-  createdAt: string;
+  createdAt?: string;
   provider?: 'credentials' | 'google' | 'github';
 }
 
@@ -46,9 +61,10 @@ export type AuthEventType =
   | 'LOGIN_FAILED'
   | 'OTP_SENT'
   | 'OTP_VERIFIED'
-  | 'OAUTH_LOGIN'
-  | 'ROLE_SWITCH'
   | 'ROUTE_BLOCKED'
+  | 'PRIVILEGE_ESCALATION_BLOCKED'
+  | 'AGENT_EXECUTED'
+  | 'AGENT_FORBIDDEN'
   | 'LOGOUT';
 
 export interface AuthAuditEntry {
@@ -63,12 +79,21 @@ export interface AuthAuditEntry {
 
 export interface AgentDef {
   id: string;
+  number: string;
   name: string;
   role: string;
+  tagline: string;
   description: string;
   icon: string;
   color: string;
   outputs: string[];
+  capabilities: string[];
+}
+
+export interface SeriesPoint {
+  label: string;
+  value: number;
+  value2?: number;
 }
 
 export interface KanbanColumn {
@@ -87,10 +112,5 @@ export interface KanbanCard {
   progress: number;
   due: string;
   comments: number;
-}
-
-export interface SeriesPoint {
-  label: string;
-  value: number;
-  value2?: number;
+  description?: string;
 }

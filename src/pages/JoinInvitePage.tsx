@@ -16,6 +16,7 @@ import { ThemeToggle } from '@/components/ThemeToggle';
 import { ProjectSphereLogo } from '@/components/ProjectSphereLogo';
 import { useOnboarding } from '@/features/onboarding/store';
 import { useAuth } from '@/store/auth';
+import { getDashboardBasePath } from '@/lib/rbac';
 import { FACULTY } from '@/features/onboarding/data';
 import { saveInviteJoin, getInviteRoster } from '@/lib/inviteLinks';
 
@@ -36,8 +37,8 @@ export function JoinInvitePage() {
   const [joined, setJoined] = useState(false);
   const [roster, setRoster] = useState(() => getInviteRoster().filter((r) => r.code === code));
 
-  const { addMember, setMentor, setStep } = useOnboarding();
-  const { login, logEvent } = useAuth();
+  const { addMember, setMentor } = useOnboarding();
+  const { user, role, logEvent } = useAuth();
 
   const handleJoin = (e: React.FormEvent) => {
     e.preventDefault();
@@ -55,8 +56,7 @@ export function JoinInvitePage() {
         contribution: 25,
         isLeader: false,
       });
-      login('student');
-      logEvent('SIGNUP', cleanEmail, 'student', 'success', `Joined ${groupName} (${code}) as ${teamRole} via invite link`);
+      logEvent('SIGNUP', cleanEmail, 'student', 'success', `Accepted team invite ${groupName} (${code}) as ${teamRole}`);
     } else {
       const mentorObj = {
         ...FACULTY[0],
@@ -66,8 +66,7 @@ export function JoinInvitePage() {
         specialization: extra.trim() || 'Artificial Intelligence & Software Engineering',
       };
       setMentor(joinType === 'coGuide' ? 'coGuide' : 'guide', mentorObj);
-      login('faculty');
-      logEvent('LOGIN_SUCCESS', cleanEmail, 'faculty', 'success', `Joined ${groupName} (${code}) as ${joinType === 'coGuide' ? 'Co-Guide' : 'Project Guide'} via invite link`);
+      logEvent('LOGIN_SUCCESS', cleanEmail, 'faculty', 'success', `Accepted mentor invite ${groupName} (${code}) as ${joinType === 'coGuide' ? 'Co-Guide' : 'Project Guide'}`);
     }
 
     const updated = saveInviteJoin({
@@ -227,24 +226,24 @@ export function JoinInvitePage() {
                 Successfully joined {groupName} ({code}) as {joinType === 'member' ? teamRole : joinType === 'coGuide' ? 'Co-Guide' : 'Project Guide'}!
               </div>
               <p className="text-xs text-app-muted">
-                Your membership has been added to the team roster and your workspace session is ready.
+                Your membership has been added to the invite roster. Sign in with your verified account to open your authorized workspace.
               </p>
               <div className="flex flex-wrap gap-2">
-                <button
-                  onClick={() => {
-                    setStep(joinType === 'member' ? 1 : 2);
-                    navigate('/onboarding');
-                  }}
-                  className="text-xs font-medium px-4 py-2 rounded-xl gradient-primary text-white shadow-glow"
-                >
-                  Open Group Onboarding View
-                </button>
-                <button
-                  onClick={() => navigate(joinType === 'member' ? '/app/projects' : '/app/students')}
-                  className="text-xs font-medium px-4 py-2 rounded-xl border border-app-border bg-app-surface text-app-text"
-                >
-                  {joinType === 'member' ? 'Go to Student Dashboard' : 'Go to Faculty Guide Monitor'}
-                </button>
+                {user && role ? (
+                  <button
+                    onClick={() => navigate(getDashboardBasePath(role))}
+                    className="text-xs font-medium px-4 py-2 rounded-xl gradient-primary text-white shadow-glow"
+                  >
+                    Open Your Dashboard
+                  </button>
+                ) : (
+                  <button
+                    onClick={() => navigate('/auth')}
+                    className="text-xs font-medium px-4 py-2 rounded-xl gradient-primary text-white shadow-glow"
+                  >
+                    Sign In to Access Workspace
+                  </button>
+                )}
               </div>
             </div>
           )}

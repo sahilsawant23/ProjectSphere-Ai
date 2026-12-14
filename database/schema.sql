@@ -1,0 +1,208 @@
+-- ProjectSphere MySQL 8 Database Schema & Migration
+-- Documented 12 Core Relational Tables + Security Audit & AI Agent History Tables
+-- Safe, idempotent migration (does not destroy existing records)
+
+CREATE DATABASE IF NOT EXISTS projectsphere_db
+  CHARACTER SET utf8mb4
+  COLLATE utf8mb4_unicode_ci;
+
+USE projectsphere_db;
+
+-- 1. USERS (Authoritative identity & RBAC role store)
+CREATE TABLE IF NOT EXISTS USERS (
+  user_id VARCHAR(36) PRIMARY KEY,
+  full_name VARCHAR(120) NOT NULL,
+  email VARCHAR(190) NOT NULL UNIQUE,
+  password_hash VARCHAR(255) NOT NULL,
+  role ENUM(
+    'STUDENT',
+    'FACULTY_GUIDE',
+    'HOD',
+    'ADMIN',
+    'INDUSTRY_PARTNER',
+    'RECRUITER',
+    'EXAMINER'
+  ) NOT NULL DEFAULT 'STUDENT',
+  department VARCHAR(120) NOT NULL DEFAULT 'School of Computer Sciences & Engineering',
+  account_status ENUM('ACTIVE', 'SUSPENDED', 'PENDING') NOT NULL DEFAULT 'ACTIVE',
+  is_verified TINYINT(1) NOT NULL DEFAULT 1,
+  created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
+);
+
+-- 2. STUDENT_PROFILE
+CREATE TABLE IF NOT EXISTS STUDENT_PROFILE (
+  profile_id VARCHAR(36) PRIMARY KEY,
+  user_id VARCHAR(36) NOT NULL UNIQUE,
+  prn_no VARCHAR(32) UNIQUE,
+  semester VARCHAR(32) DEFAULT 'Sem VII',
+  cgpa DECIMAL(4,2) DEFAULT NULL,
+  skills_json JSON,
+  domain_interest VARCHAR(120),
+  github_username VARCHAR(80),
+  CONSTRAINT fk_student_profile_user
+    FOREIGN KEY (user_id) REFERENCES USERS(user_id) ON DELETE CASCADE
+);
+
+-- 3. PROJECTS
+CREATE TABLE IF NOT EXISTS PROJECTS (
+  project_id VARCHAR(36) PRIMARY KEY,
+  title VARCHAR(255) NOT NULL,
+  abstract TEXT,
+  problem_statement TEXT,
+  objectives TEXT,
+  domain VARCHAR(120),
+  academic_year VARCHAR(20) NOT NULL DEFAULT '2026-2027',
+  status ENUM('DRAFT', 'PROPOSED', 'APPROVED', 'IN_PROGRESS', 'COMPLETED') NOT NULL DEFAULT 'PROPOSED',
+  is_public_showcase TINYINT(1) NOT NULL DEFAULT 0,
+  guide_id VARCHAR(36) NULL,
+  industry_partner_id VARCHAR(36) NULL,
+  created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  CONSTRAINT fk_projects_guide FOREIGN KEY (guide_id) REFERENCES USERS(user_id) ON DELETE SET NULL,
+  CONSTRAINT fk_projects_industry FOREIGN KEY (industry_partner_id) REFERENCES USERS(user_id) ON DELETE SET NULL
+);
+
+-- 4. TEAMS
+CREATE TABLE IF NOT EXISTS TEAMS (
+  team_id VARCHAR(36) PRIMARY KEY,
+  project_id VARCHAR(36) NULL,
+  group_code VARCHAR(32) NOT NULL UNIQUE,
+  invite_token VARCHAR(64) NOT NULL UNIQUE,
+  formation_mode ENUM('MANUAL', 'INVITE_LINK', 'KMEANS_SUGGESTED') NOT NULL DEFAULT 'MANUAL',
+  is_approved TINYINT(1) NOT NULL DEFAULT 0,
+  approved_by VARCHAR(36) NULL,
+  created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  CONSTRAINT fk_teams_project FOREIGN KEY (project_id) REFERENCES PROJECTS(project_id) ON DELETE SET NULL,
+  CONSTRAINT fk_teams_approver FOREIGN KEY (approved_by) REFERENCES USERS(user_id) ON DELETE SET NULL
+);
+
+-- 5. TEAM_MEMBERS
+CREATE TABLE IF NOT EXISTS TEAM_MEMBERS (
+  member_id VARCHAR(36) PRIMARY KEY,
+  team_id VARCHAR(36) NOT NULL,
+  user_id VARCHAR(36) NOT NULL,
+  member_role VARCHAR(80) NOT NULL DEFAULT 'Member',
+  is_leader TINYINT(1) NOT NULL DEFAULT 0,
+  joined_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  UNIQUE KEY uq_team_user (team_id, user_id),
+  CONSTRAINT fk_tm_team FOREIGN KEY (team_id) REFERENCES TEAMS(team_id) ON DELETE CASCADE,
+  CONSTRAINT fk_tm_user FOREIGN KEY (user_id) REFERENCES USERS(user_id) ON DELETE CASCADE
+);
+
+-- 6. TASKS
+CREATE TABLE IF NOT EXISTS TASKS (
+  task_id VARCHAR(36) PRIMARY KEY,
+  project_id VARCHAR(36) NOT NULL,
+  title VARCHAR(200) NOT NULL,
+  description TEXT,
+  status ENUM('TODO', 'IN_PROGRESS', 'IN_REVIEW', 'COMPLETED') NOT NULL DEFAULT 'TODO',
+  priority ENUM('LOW', 'MEDIUM', 'HIGH') NOT NULL DEFAULT 'MEDIUM',
+  assignee_id VARCHAR(36) NULL,
+  due_date DATE NULL,
+  created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  CONSTRAINT fk_tasks_project FOREIGN KEY (project_id) REFERENCES PROJECTS(project_id) ON DELETE CASCADE,
+  CONSTRAINT fk_tasks_assignee FOREIGN KEY (assignee_id) REFERENCES USERS(user_id) ON DELETE SET NULL
+);
+
+-- 7. MILESTONES
+CREATE TABLE IF NOT EXISTS MILESTONES (
+  milestone_id VARCHAR(36) PRIMARY KEY,
+  project_id VARCHAR(36) NOT NULL,
+  stage_name VARCHAR(120) NOT NULL,
+  target_date DATE NULL,
+  completion_pct TINYINT UNSIGNED NOT NULL DEFAULT 0,
+  state ENUM('PLANNED', 'ACTIVE', 'COMPLETED', 'OVERDUE') NOT NULL DEFAULT 'PLANNED',
+  CONSTRAINT fk_milestones_project FOREIGN KEY (project_id) REFERENCES PROJECTS(project_id) ON DELETE CASCADE
+);
+
+-- 8. DOCUMENTS
+CREATE TABLE IF NOT EXISTS DOCUMENTS (
+  doc_id VARCHAR(36) PRIMARY KEY,
+  project_id VARCHAR(36) NOT NULL,
+  uploaded_by VARCHAR(36) NOT NULL,
+  title VARCHAR(255) NOT NULL,
+  category ENUM('SYNOPSIS', 'SRS', 'SDD', 'POSTER', 'SURVEY', 'OTHER') NOT NULL,
+  version_tag VARCHAR(16) NOT NULL DEFAULT 'v1',
+  file_url VARCHAR(500) NOT NULL,
+  review_status ENUM('DRAFT', 'SUBMITTED', 'UNDER_REVIEW', 'REVISION_REQUESTED', 'APPROVED') NOT NULL DEFAULT 'DRAFT',
+  is_private TINYINT(1) NOT NULL DEFAULT 1,
+  uploaded_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  CONSTRAINT fk_docs_project FOREIGN KEY (project_id) REFERENCES PROJECTS(project_id) ON DELETE CASCADE,
+  CONSTRAINT fk_docs_user FOREIGN KEY (uploaded_by) REFERENCES USERS(user_id) ON DELETE CASCADE
+);
+
+-- 9. FEEDBACK
+CREATE TABLE IF NOT EXISTS FEEDBACK (
+  feedback_id VARCHAR(36) PRIMARY KEY,
+  doc_id VARCHAR(36) NOT NULL,
+  reviewer_id VARCHAR(36) NOT NULL,
+  comments TEXT NOT NULL,
+  rubric_score VARCHAR(32) NULL,
+  student_response TEXT NULL,
+  reviewed_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  CONSTRAINT fk_feedback_doc FOREIGN KEY (doc_id) REFERENCES DOCUMENTS(doc_id) ON DELETE CASCADE,
+  CONSTRAINT fk_feedback_reviewer FOREIGN KEY (reviewer_id) REFERENCES USERS(user_id) ON DELETE CASCADE
+);
+
+-- 10. REPOSITORIES
+CREATE TABLE IF NOT EXISTS REPOSITORIES (
+  repo_id VARCHAR(36) PRIMARY KEY,
+  project_id VARCHAR(36) NOT NULL,
+  repo_owner VARCHAR(100) NOT NULL,
+  repo_name VARCHAR(120) NOT NULL,
+  html_url VARCHAR(400) NOT NULL,
+  last_synced_at TIMESTAMP NULL,
+  CONSTRAINT fk_repos_project FOREIGN KEY (project_id) REFERENCES PROJECTS(project_id) ON DELETE CASCADE
+);
+
+-- 11. COMMITS
+CREATE TABLE IF NOT EXISTS COMMITS (
+  commit_id VARCHAR(36) PRIMARY KEY,
+  repo_id VARCHAR(36) NOT NULL,
+  sha VARCHAR(64) NOT NULL,
+  author_login VARCHAR(100) NOT NULL,
+  message VARCHAR(500) NOT NULL,
+  committed_at TIMESTAMP NOT NULL,
+  CONSTRAINT fk_commits_repo FOREIGN KEY (repo_id) REFERENCES REPOSITORIES(repo_id) ON DELETE CASCADE
+);
+
+-- 12. RECOMMENDATIONS (K-Means candidate clusters & topic matches awaiting approval)
+CREATE TABLE IF NOT EXISTS RECOMMENDATIONS (
+  rec_id VARCHAR(36) PRIMARY KEY,
+  student_id VARCHAR(36) NOT NULL,
+  project_id VARCHAR(36) NULL,
+  cluster_label VARCHAR(64) NOT NULL,
+  match_rationale TEXT NOT NULL,
+  approved_flag TINYINT(1) NOT NULL DEFAULT 0,
+  approved_by VARCHAR(36) NULL,
+  created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  CONSTRAINT fk_rec_student FOREIGN KEY (student_id) REFERENCES USERS(user_id) ON DELETE CASCADE,
+  CONSTRAINT fk_rec_project FOREIGN KEY (project_id) REFERENCES PROJECTS(project_id) ON DELETE SET NULL,
+  CONSTRAINT fk_rec_approver FOREIGN KEY (approved_by) REFERENCES USERS(user_id) ON DELETE SET NULL
+);
+
+-- Security Extension: Audit Log (tracks logins, 403 violations, role modifications)
+CREATE TABLE IF NOT EXISTS AUDIT_LOGS (
+  audit_id VARCHAR(36) PRIMARY KEY,
+  actor_user_id VARCHAR(36) NULL,
+  actor_email VARCHAR(190) NOT NULL,
+  actor_role VARCHAR(32) NOT NULL,
+  event_type VARCHAR(64) NOT NULL,
+  resource_path VARCHAR(255) NULL,
+  outcome ENUM('SUCCESS', 'WARNING', 'DENIED', 'ERROR') NOT NULL,
+  detail TEXT NOT NULL,
+  created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+
+-- AI Governance Extension: Protected Agent Run History
+CREATE TABLE IF NOT EXISTS AGENT_RUNS (
+  run_id VARCHAR(36) PRIMARY KEY,
+  agent_id VARCHAR(32) NOT NULL,
+  user_id VARCHAR(36) NOT NULL,
+  project_id VARCHAR(36) NULL,
+  execution_mode ENUM('LIVE_PROVIDER', 'DEMO_MODE') NOT NULL,
+  input_summary TEXT NOT NULL,
+  output_json JSON,
+  created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  CONSTRAINT fk_runs_user FOREIGN KEY (user_id) REFERENCES USERS(user_id) ON DELETE CASCADE
+);

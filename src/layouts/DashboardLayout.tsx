@@ -1,11 +1,15 @@
 import { Routes, Route, useNavigate, Navigate, useLocation, Link } from 'react-router-dom';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Sparkles, Search, Bell, Menu, X, LogOut, ChevronDown, Command, Plus, ShieldCheck, Presentation, Compass } from 'lucide-react';
+import {
+  Search, Bell, Menu, X, LogOut, Command, Plus, ShieldCheck, Presentation, Compass, ShieldAlert,
+} from 'lucide-react';
 import { useAuth } from '@/store/auth';
 import { useCommandPalette } from '@/store/command';
 import { NAV_FOR_ROLE, iconFor } from '@/data/nav';
 import { ROLES } from '@/data/roles';
+import { apiRequest } from '@/lib/apiClient';
+import { getApiScopeSlug, getDashboardBasePath, ROUTE_SEGMENT_TO_ROLE } from '@/lib/rbac';
 import { ThemeToggle } from '@/components/ThemeToggle';
 import { CommandPalette } from '@/components/CommandPalette';
 import { AIAssistantWidget } from '@/components/AIAssistantWidget';
@@ -40,26 +44,61 @@ import {
 import { OnboardingPage } from '@/features/onboarding/OnboardingPage';
 import { notifications } from '@/data/dashboard';
 
-export function DashboardLayout() {
-  const { user, role, logout, switchRole } = useAuth();
+export function DashboardLayout({ routeSegment }: { routeSegment?: string }) {
+  const { user, role, backendRole, hydrated, logout, accessDeniedMessage, clearAccessDenied, triggerAccessDenied } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [notifOpen, setNotifOpen] = useState(false);
-  const [roleMenuOpen, setRoleMenuOpen] = useState(false);
   const [tourOpen, setTourOpen] = useState(false);
+
+  const expectedRoleForRoute = routeSegment ? ROUTE_SEGMENT_TO_ROLE[routeSegment] : undefined;
+  const userBasePath = getDashboardBasePath(role);
+
+  useEffect(() => {
+    if (!hydrated || !user || !role) return;
+
+    // Strict RBAC route check + live backend 403 verification when a user hits an unauthorized role dashboard URL
+    if (expectedRoleForRoute && expectedRoleForRoute !== role) {
+      const targetScope = routeSegment || 'unknown';
+      apiRequest(`/api/roles/${targetScope}`).finally(() => {
+        triggerAccessDenied(
+          `403 Forbidden: Your account (${backendRole ?? role.toUpperCase()}) is not permitted to access /${targetScope}/dashboard. Redirected to ${userBasePath}.`,
+          location.pathname
+        );
+        navigate(userBasePath, { replace: true });
+      });
+    } else {
+      // Verify current dashboard scope against backend RBAC
+      apiRequest(`/api/roles/${getApiScopeSlug(role)}`).catch(() => {});
+    }
+  }, [hydrated, user, role, backendRole, expectedRoleForRoute, routeSegment, userBasePath, location.pathname, navigate, triggerAccessDenied]);
+
+  if (!hydrated) {
+    return (
+      <div className="min-h-screen bg-app flex items-center justify-center text-sm text-app-muted">
+        Verifying authenticated session with ProjectSphere server...
+      </div>
+    );
+  }
 
   if (!user || !role) return <Navigate to="/auth" replace />;
 
+  if (expectedRoleForRoute && expectedRoleForRoute !== role) {
+    return null;
+  }
+
   const nav = NAV_FOR_ROLE[role];
-  const currentPath = location.pathname.replace('/app/', '') || 'overview';
+  const allowedNavIds = new Set(nav.map((n) => n.id));
+  const escapedBase = userBasePath.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  const currentPath = location.pathname.replace(new RegExp(`^${escapedBase}/?`), '') || 'overview';
   const activeNav = nav.find((n) => n.id === currentPath) || nav[0];
 
   const titles: Record<string, string> = {
     overview: 'Overview', projects: 'Projects', agents: 'AI Agents', kanban: 'Kanban Board',
     analytics: 'Analytics', calendar: 'Calendar', leaderboard: 'Leaderboard', github: 'GitHub',
     messages: 'Messages', students: 'Students', approvals: 'Approvals', departments: 'Departments',
-    users: 'Users', logs: 'System Logs', talent: 'Talent Pool', interns: 'Interns', faculty: 'Faculty',
+    users: 'Users & RBAC', logs: 'Security & Audit Logs', talent: 'Talent Pool', interns: 'Interns', faculty: 'Faculty',
     reviews: 'Reviews', viva: 'AI Viva', settings: 'Settings',
     'research-gap': 'Research Gap Analyzer',
     onboarding: 'Project Registration',
@@ -68,9 +107,13 @@ export function DashboardLayout() {
     presentation: 'Examiner Presentation Mode',
   };
 
+  const handleLogout = async () => {
+    await logout();
+    navigate('/', { replace: true });
+  };
+
   return (
     <div className="min-h-screen bg-app text-app-text">
-      {/* Sidebar */}
       <AnimatePresence>
         {sidebarOpen && (
           <motion.div className="fixed inset-0 bg-black/40 z-30 lg:hidden" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={() => setSidebarOpen(false)} />
@@ -85,34 +128,17 @@ export function DashboardLayout() {
           <button className="ml-auto lg:hidden text-app-muted" onClick={() => setSidebarOpen(false)}><X size={18} /></button>
         </div>
 
-        {/* Role selector */}
-        <div className="p-3 relative">
-          <button onClick={() => setRoleMenuOpen(!roleMenuOpen)} className="w-full flex items-center gap-2.5 p-2 rounded-xl bg-app-surface-2 border border-app-border hover:border-app-border-strong transition-colors">
-            <img src={user.avatar} alt={user.name} className="h-8 w-8 rounded-lg object-cover" />
+        {/* Verified Authenticated Identity Card (Zero Role Switcher) */}
+        <div className="p-3 border-b border-app-border">
+          <div className="flex items-center gap-2.5 p-2.5 rounded-xl bg-app-surface-2 border border-app-border">
+            <img src={user.avatar} alt={user.name} className="h-8 w-8 rounded-lg object-cover shrink-0" />
             <div className="flex-1 text-left min-w-0">
               <div className="text-sm font-medium text-app-text truncate">{user.name}</div>
-              <div className="text-[11px] text-app-subtle truncate">{ROLES.find((r) => r.id === role)?.label}</div>
+              <div className="text-[11px] text-brand-primary font-semibold truncate">
+                {ROLES.find((r) => r.id === role)?.label} • Verified
+              </div>
             </div>
-            <ChevronDown size={15} className="text-app-subtle" />
-          </button>
-          <AnimatePresence>
-            {roleMenuOpen && (
-              <motion.div initial={{ opacity: 0, y: -8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -8 }}
-                className="absolute left-3 right-3 top-full mt-1 bg-app-surface border border-app-border rounded-xl shadow-float p-1.5 z-10">
-                <div className="text-[11px] font-semibold uppercase tracking-wider text-app-subtle px-2 py-1.5">Switch role (demo)</div>
-                {ROLES.map((r) => (
-                  <button key={r.id} onClick={() => { switchRole(r.id); setRoleMenuOpen(false); navigate('/app'); }}
-                    className={`w-full flex items-center gap-2 px-2 py-2 rounded-lg text-sm transition-colors ${r.id === role ? 'bg-brand-primary/10 text-brand-primary' : 'text-app-muted hover:bg-app-surface-2 hover:text-app-text'}`}>
-                    {r.label}
-                  </button>
-                ))}
-                <div className="h-px bg-app-border my-1.5" />
-                <button onClick={() => { logout(); navigate('/'); }} className="w-full flex items-center gap-2 px-2 py-2 rounded-lg text-sm text-rose-500 hover:bg-rose-500/10 transition-colors">
-                  <LogOut size={15} /> Sign out
-                </button>
-              </motion.div>
-            )}
-          </AnimatePresence>
+          </div>
         </div>
 
         <nav className="flex-1 overflow-y-auto px-3 py-2 scrollbar-none">
@@ -120,8 +146,18 @@ export function DashboardLayout() {
             const Icon = iconFor(item.icon);
             const active = currentPath === item.id;
             return (
-              <button key={item.id} onClick={() => { navigate(`/app/${item.id === 'overview' ? '' : item.id}`); setSidebarOpen(false); }}
-                className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition-all mb-0.5 ${active ? 'bg-brand-primary/10 text-brand-primary' : 'text-app-muted hover:bg-app-surface-2 hover:text-app-text'}`}>
+              <button
+                key={item.id}
+                onClick={() => {
+                  if (item.id === 'presentation') {
+                    navigate('/presentation');
+                  } else {
+                    navigate(item.id === 'overview' ? userBasePath : `${userBasePath}/${item.id}`);
+                  }
+                  setSidebarOpen(false);
+                }}
+                className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition-all mb-0.5 ${active ? 'bg-brand-primary/10 text-brand-primary' : 'text-app-muted hover:bg-app-surface-2 hover:text-app-text'}`}
+              >
                 <Icon size={18} className={active ? 'text-brand-primary' : ''} />
                 <span className="flex-1 text-left">{item.label}</span>
                 {item.badge && <Badge color={active ? 'emerald' : 'slate'}>{item.badge}</Badge>}
@@ -130,22 +166,17 @@ export function DashboardLayout() {
           })}
         </nav>
 
-        <div className="p-3 border-t border-app-border">
-          <div className="rounded-xl bg-gradient-to-br from-brand-primary/10 to-brand-accent/10 border border-brand-primary/20 p-3.5">
-            <div className="flex items-center gap-2 text-sm font-semibold text-app-text">
-              <Sparkles size={15} className="text-brand-primary" /> AI Credits
-            </div>
-            <div className="text-[11px] text-app-subtle mt-1">8,420 / 10,000 used</div>
-            <div className="h-1.5 bg-app-border rounded-full mt-2 overflow-hidden">
-              <div className="h-full gradient-primary rounded-full" style={{ width: '84%' }} />
-            </div>
-          </div>
+        <div className="p-3 border-t border-app-border space-y-2">
+          <button
+            onClick={handleLogout}
+            className="w-full flex items-center justify-center gap-2 px-3 py-2 rounded-xl border border-rose-500/25 bg-rose-500/5 text-rose-500 text-xs font-semibold hover:bg-rose-500/10 transition-colors"
+          >
+            <LogOut size={14} /> Sign Out Securely
+          </button>
         </div>
       </aside>
 
-      {/* Main */}
       <div className="lg:pl-64">
-        {/* Topbar */}
         <header className="sticky top-0 z-20 h-16 glass border-b border-app-border flex items-center gap-3 px-4 sm:px-6">
           <button className="lg:hidden text-app-muted" onClick={() => setSidebarOpen(true)}><Menu size={20} /></button>
           <Link to="/" className="lg:hidden flex items-center shrink-0" title="Go to Home Page">
@@ -153,36 +184,40 @@ export function DashboardLayout() {
           </Link>
           <div className="hidden lg:block">
             <div className="text-[10px] uppercase tracking-wider text-app-subtle font-semibold">
-              <Link to="/" className="hover:text-brand-primary transition-colors">ProjectSphere</Link> / <span className="capitalize">{role}</span>
+              <Link to="/" className="hover:text-brand-primary transition-colors">ProjectSphere</Link> /{' '}
+              <span className="uppercase text-brand-primary">{backendRole ?? role}</span>
             </div>
             <h1 className="text-base font-semibold font-display text-app-text leading-tight">{titles[currentPath] ?? activeNav.label}</h1>
           </div>
-          <button onClick={() => useCommandPalette.getState().toggle()} className="ml-auto hidden sm:flex items-center gap-2 px-3 py-1.5 rounded-lg bg-app-surface-2 border border-app-border text-sm text-app-subtle hover:text-app-muted hover:border-app-border-strong transition-colors w-48 xl:w-56">
+
+          <button onClick={() => useCommandPalette.getState().toggle()} className="ml-auto hidden sm:flex items-center gap-2 px-3 py-1.5 rounded-lg bg-app-surface-2 border border-app-border text-sm text-app-subtle hover:text-app-muted hover:border-app-border-strong transition-colors w-44 xl:w-56">
             <Search size={15} /> Search... <kbd className="ml-auto flex items-center gap-0.5 text-[10px] border border-app-border rounded px-1 py-0.5"><Command size={10} />K</kbd>
           </button>
           <div className="sm:hidden ml-auto" />
           <button onClick={() => useCommandPalette.getState().toggle()} className="sm:hidden h-9 w-9 rounded-xl border border-app-border bg-app-surface flex items-center justify-center text-app-muted"><Search size={16} /></button>
           <button
             onClick={() => setTourOpen(true)}
-            title="Take Interactive Product Tour"
+            title="Take Guided Product Tour"
             className="hidden lg:flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl border border-app-border bg-app-surface text-app-text text-xs font-medium hover:bg-app-surface-2 transition-colors"
           >
             <Compass size={14} className="text-brand-primary" /> Tour
           </button>
           <button
             onClick={() => navigate('/presentation')}
-            title="Open 18-Section Examiner Presentation Mode"
+            title="Open Examiner Presentation Mode"
             className="hidden md:flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl border border-indigo-500/30 bg-indigo-500/10 text-indigo-500 text-xs font-medium hover:bg-indigo-500/15 transition-colors"
           >
             <Presentation size={14} /> Examiner Mode
           </button>
-          <button
-            onClick={() => navigate('/app/logs')}
-            title="Inspect Live JWT Session, RBAC Matrix & Auth Logs"
-            className="hidden xl:flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl border border-emerald-500/30 bg-emerald-500/10 text-emerald-500 text-xs font-medium hover:bg-emerald-500/15 transition-colors"
-          >
-            <ShieldCheck size={14} /> Auth / JWT
-          </button>
+          {allowedNavIds.has('logs') && (
+            <button
+              onClick={() => navigate(`${userBasePath}/logs`)}
+              title="Inspect Server RBAC & Audit Logs"
+              className="hidden xl:flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl border border-emerald-500/30 bg-emerald-500/10 text-emerald-500 text-xs font-medium hover:bg-emerald-500/15 transition-colors"
+            >
+              <ShieldCheck size={14} /> RBAC Audit
+            </button>
+          )}
           <ThemeToggle />
           <div className="relative">
             <button onClick={() => setNotifOpen(!notifOpen)} className="h-9 w-9 rounded-xl border border-app-border bg-app-surface flex items-center justify-center text-app-muted hover:text-app-text relative">
@@ -214,43 +249,60 @@ export function DashboardLayout() {
               )}
             </AnimatePresence>
           </div>
-          <button
-            onClick={() => navigate('/app/onboarding')}
-            title="Register New Project"
-            className="h-9 w-9 rounded-xl gradient-primary text-white flex items-center justify-center shadow-glow hover:opacity-90 transition-opacity"
-          >
-            <Plus size={16} />
-          </button>
+          {role === 'student' && (
+            <button
+              onClick={() => navigate(`${userBasePath}/onboarding`)}
+              title="Register New Project"
+              className="h-9 w-9 rounded-xl gradient-primary text-white flex items-center justify-center shadow-glow hover:opacity-90 transition-opacity"
+            >
+              <Plus size={16} />
+            </button>
+          )}
         </header>
 
-        <main className="p-4 sm:p-6 lg:p-8 max-w-7xl mx-auto">
+        <main className="p-4 sm:p-6 lg:p-8 max-w-7xl mx-auto space-y-5">
+          {accessDeniedMessage && (
+            <div className="rounded-2xl border border-rose-500/35 bg-rose-500/10 p-4 flex items-start justify-between gap-3 text-xs text-rose-500">
+              <div className="flex items-start gap-2.5">
+                <ShieldAlert size={18} className="shrink-0 mt-0.5" />
+                <div>
+                  <div className="font-bold">Access Denied — Strict RBAC Enforcement</div>
+                  <div className="mt-0.5">{accessDeniedMessage}</div>
+                </div>
+              </div>
+              <button onClick={clearAccessDenied} className="p-1 hover:bg-rose-500/10 rounded-lg shrink-0">
+                <X size={14} />
+              </button>
+            </div>
+          )}
+
           <Routes>
             <Route index element={<OverviewPage />} />
-            <Route path="agents" element={<AgentsPage />} />
-            <Route path="kanban" element={<KanbanPage />} />
-            <Route path="analytics" element={<AnalyticsPage />} />
-            <Route path="calendar" element={<CalendarPage />} />
-            <Route path="leaderboard" element={<LeaderboardPage />} />
-            <Route path="messages" element={<MessagesPage />} />
-            <Route path="research-gap" element={<ResearchGapPage />} />
-            <Route path="intelligence" element={<IntelligenceLabPage />} />
-            <Route path="documents" element={<DocumentsPage />} />
-            <Route path="presentation" element={<Navigate to="/presentation" replace />} />
-            <Route path="onboarding" element={<OnboardingPage />} />
-            <Route path="github" element={<GitHubIntegrationPage />} />
-            <Route path="projects" element={<ProjectsPage />} />
-            <Route path="students" element={<StudentsMonitorPage />} />
-            <Route path="approvals" element={<ApprovalsPage />} />
-            <Route path="departments" element={<DepartmentsPage />} />
-            <Route path="users" element={<UsersAdminPage />} />
-            <Route path="logs" element={<SecurityAuthPage />} />
-            <Route path="talent" element={<TalentPoolPage />} />
-            <Route path="interns" element={<InternsPage />} />
-            <Route path="faculty" element={<FacultyWorkloadPage />} />
-            <Route path="reviews" element={<ExaminerReviewsPage />} />
-            <Route path="viva" element={<AIVivaPage />} />
+            {allowedNavIds.has('agents') && <Route path="agents" element={<AgentsPage />} />}
+            {allowedNavIds.has('kanban') && <Route path="kanban" element={<KanbanPage />} />}
+            {allowedNavIds.has('analytics') && <Route path="analytics" element={<AnalyticsPage />} />}
+            {allowedNavIds.has('calendar') && <Route path="calendar" element={<CalendarPage />} />}
+            {allowedNavIds.has('leaderboard') && <Route path="leaderboard" element={<LeaderboardPage />} />}
+            {allowedNavIds.has('messages') && <Route path="messages" element={<MessagesPage />} />}
+            {allowedNavIds.has('research-gap') && <Route path="research-gap" element={<ResearchGapPage />} />}
+            {allowedNavIds.has('intelligence') && <Route path="intelligence" element={<IntelligenceLabPage />} />}
+            {allowedNavIds.has('documents') && <Route path="documents" element={<DocumentsPage />} />}
+            {allowedNavIds.has('presentation') && <Route path="presentation" element={<Navigate to="/presentation" replace />} />}
+            {allowedNavIds.has('onboarding') && <Route path="onboarding" element={<OnboardingPage />} />}
+            {allowedNavIds.has('github') && <Route path="github" element={<GitHubIntegrationPage />} />}
+            {allowedNavIds.has('projects') && <Route path="projects" element={<ProjectsPage />} />}
+            {allowedNavIds.has('students') && <Route path="students" element={<StudentsMonitorPage />} />}
+            {allowedNavIds.has('approvals') && <Route path="approvals" element={<ApprovalsPage />} />}
+            {allowedNavIds.has('departments') && <Route path="departments" element={<DepartmentsPage />} />}
+            {allowedNavIds.has('users') && <Route path="users" element={<UsersAdminPage />} />}
+            {allowedNavIds.has('logs') && <Route path="logs" element={<SecurityAuthPage />} />}
+            {allowedNavIds.has('talent') && <Route path="talent" element={<TalentPoolPage />} />}
+            {allowedNavIds.has('interns') && <Route path="interns" element={<InternsPage />} />}
+            {allowedNavIds.has('faculty') && <Route path="faculty" element={<FacultyWorkloadPage />} />}
+            {allowedNavIds.has('reviews') && <Route path="reviews" element={<ExaminerReviewsPage />} />}
+            {allowedNavIds.has('viva') && <Route path="viva" element={<AIVivaPage />} />}
             <Route path="settings" element={<SettingsPage />} />
-            <Route path="*" element={<Navigate to="/app" replace />} />
+            <Route path="*" element={<Navigate to={userBasePath} replace />} />
           </Routes>
         </main>
       </div>

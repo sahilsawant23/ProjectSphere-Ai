@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
   FolderKanban,
@@ -35,7 +35,9 @@ import { Card, Badge } from '@/components/ui';
 import { useAuth } from '@/store/auth';
 import { ROLES } from '@/data/roles';
 import { buildInviteUrls } from '@/lib/inviteLinks';
-import type { Role } from '@/types';
+import { apiRequest } from '@/lib/apiClient';
+import { toBackendRole, toFrontendRole } from '@/lib/rbac';
+import type { BackendRole, Role } from '@/types';
 
 function ToastBanner({ msg }: { msg: string | null }) {
   if (!msg) return null;
@@ -779,38 +781,75 @@ export function AIVivaPage() {
 /* ============================================================================
    5. ADMIN: USERS & RBAC (/app/users), DEPARTMENTS & K-MEANS (/app/departments), HOD FACULTY (/app/faculty)
 ============================================================================ */
+interface AdminUserRow {
+  id: string;
+  name: string;
+  email: string;
+  role: BackendRole;
+  department?: string;
+  prn?: string;
+  status: 'ACTIVE' | 'SUSPENDED';
+}
+
 export function UsersAdminPage() {
-  const { accounts, registerAccount } = useAuth();
+  const [users, setUsers] = useState<AdminUserRow[]>([]);
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
-  const [role, setRole] = useState<Role>('student');
-  const [roleFilter, setRoleFilter] = useState<'all' | Role>('all');
+  const [password, setPassword] = useState('User@2026');
+  const [role, setRole] = useState<Role>('faculty');
+  const [roleFilter, setRoleFilter] = useState<'all' | BackendRole>('all');
   const [search, setSearch] = useState('');
-  const [suspended, setSuspended] = useState<string[]>([]);
   const [toast, setToast] = useState<string | null>(null);
 
   const notify = (m: string) => {
     setToast(m);
-    setTimeout(() => setToast(null), 3000);
+    setTimeout(() => setToast(null), 3500);
   };
 
-  const handleAdd = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!name.trim() || !email.trim()) return;
-    const res = registerAccount({ name, email, password: 'User@123', role });
-    notify(res.ok ? `Provisioned new ${role} user: ${name} (Default pw: User@123)` : res.error ?? 'Could not add user');
-    if (res.ok) {
-      setName('');
-      setEmail('');
+  const loadUsers = async () => {
+    const res = await apiRequest<{ users?: AdminUserRow[]; error?: string }>('/api/admin/users');
+    if (res.ok && Array.isArray(res.data.users)) {
+      setUsers(res.data.users);
+    } else if (res.data.error) {
+      notify(res.data.error);
     }
   };
 
-  const toggleStatus = (id: string, uname: string) => {
-    setSuspended((prev) => (prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id]));
-    notify(`Updated access status for ${uname}.`);
+  useEffect(() => {
+    loadUsers();
+  }, []);
+
+  const handleAdd = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!name.trim() || !email.trim()) return;
+    const res = await apiRequest<{ user?: AdminUserRow; error?: string }>('/api/admin/users', {
+      method: 'POST',
+      body: { name, email, password, role: toBackendRole(role) },
+    });
+    if (res.ok && res.data.user) {
+      setUsers((prev) => [res.data.user!, ...prev]);
+      notify(`Provisioned ${res.data.user.role} account for ${res.data.user.email} & logged in audit trail.`);
+      setName('');
+      setEmail('');
+    } else {
+      notify(res.data.error || 'Could not provision user.');
+    }
   };
 
-  const filtered = accounts.filter((u) => {
+  const updateUserField = async (target: AdminUserRow, patch: { role?: BackendRole; status?: 'ACTIVE' | 'SUSPENDED' }) => {
+    const res = await apiRequest<{ user?: AdminUserRow; error?: string }>('/api/admin/users', {
+      method: 'PATCH',
+      body: { userId: target.id, ...patch },
+    });
+    if (res.ok && res.data.user) {
+      setUsers((prev) => prev.map((u) => (u.id === target.id ? res.data.user! : u)));
+      notify(`Updated ${target.name} (${patch.role || patch.status}) on server & logged in audit trail.`);
+    } else {
+      notify(res.data.error || 'Failed to update user.');
+    }
+  };
+
+  const filtered = users.filter((u) => {
     if (roleFilter !== 'all' && u.role !== roleFilter) return false;
     const q = search.trim().toLowerCase();
     return !q || u.name.toLowerCase().includes(q) || u.email.toLowerCase().includes(q) || (u.prn ?? '').includes(q);
@@ -820,19 +859,22 @@ export function UsersAdminPage() {
     <div className="space-y-5">
       <div>
         <h2 className="text-2xl font-bold font-display text-app-text flex items-center gap-2">
-          <Users className="text-brand-primary" size={23} /> User Provisioning & RBAC Control ({accounts.length})
+          <Users className="text-brand-primary" size={23} /> Admin User Provisioning & RBAC Management ({users.length})
         </h2>
-        <p className="text-sm text-app-muted mt-0.5">Manage Sandip University accounts across all 7 RBAC roles, toggle access status, or provision new users.</p>
+        <p className="text-sm text-app-muted mt-0.5">
+          Authorized Administrator control panel backed by <code className="text-brand-primary">/api/admin/users</code> (403 Forbidden to all non-admin roles).
+        </p>
       </div>
       <ToastBanner msg={toast} />
 
       <Card className="p-4" hover={false}>
-        <form onSubmit={handleAdd} className="grid grid-cols-1 sm:grid-cols-4 gap-2.5">
+        <form onSubmit={handleAdd} className="grid grid-cols-1 sm:grid-cols-5 gap-2.5">
           <input value={name} onChange={(e) => setName(e.target.value)} placeholder="Full Name" className="bg-app-surface-2 border border-app-border rounded-xl px-3 py-2 text-xs text-app-text outline-none" />
-          <input value={email} onChange={(e) => setEmail(e.target.value)} placeholder="Email address" className="bg-app-surface-2 border border-app-border rounded-xl px-3 py-2 text-xs text-app-text outline-none" />
+          <input value={email} onChange={(e) => setEmail(e.target.value)} placeholder="Institutional Email" className="bg-app-surface-2 border border-app-border rounded-xl px-3 py-2 text-xs text-app-text outline-none" />
+          <input value={password} onChange={(e) => setPassword(e.target.value)} type="password" placeholder="Initial Password" className="bg-app-surface-2 border border-app-border rounded-xl px-3 py-2 text-xs text-app-text outline-none" />
           <select value={role} onChange={(e) => setRole(e.target.value as Role)} className="bg-app-surface-2 border border-app-border rounded-xl px-3 py-2 text-xs text-app-text outline-none">
             {ROLES.map((r) => (
-              <option key={r.id} value={r.id}>{r.label}</option>
+              <option key={r.id} value={r.id}>{r.backendRole}</option>
             ))}
           </select>
           <button type="submit" className="flex items-center justify-center gap-1 text-xs font-medium gradient-primary text-white rounded-xl py-2">
@@ -851,7 +893,7 @@ export function UsersAdminPage() {
             All
           </button>
           {ROLES.map((r) => (
-            <button key={r.id} onClick={() => setRoleFilter(r.id)} className={`px-2.5 py-1 rounded-lg text-[11px] border ${roleFilter === r.id ? 'border-brand-primary bg-brand-primary/10 text-brand-primary' : 'border-app-border bg-app-surface text-app-muted'}`}>
+            <button key={r.id} onClick={() => setRoleFilter(r.backendRole)} className={`px-2.5 py-1 rounded-lg text-[11px] border ${roleFilter === r.backendRole ? 'border-brand-primary bg-brand-primary/10 text-brand-primary' : 'border-app-border bg-app-surface text-app-muted'}`}>
               {r.label}
             </button>
           ))}
@@ -860,27 +902,30 @@ export function UsersAdminPage() {
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
         {filtered.map((u) => {
-          const isSusp = suspended.includes(u.id);
+          const isSusp = u.status === 'SUSPENDED';
           return (
             <Card key={u.id} className="p-3.5 flex items-center justify-between gap-3" hover={false}>
               <div className="min-w-0">
                 <div className="flex items-center gap-2">
                   <span className="font-semibold text-sm text-app-text truncate">{u.name}</span>
-                  <Badge color={isSusp ? 'rose' : 'emerald'}>{isSusp ? 'Suspended' : u.role.toUpperCase()}</Badge>
+                  <Badge color={isSusp ? 'rose' : 'emerald'}>{isSusp ? 'SUSPENDED' : u.role}</Badge>
                 </div>
                 <div className="text-xs text-app-muted truncate">{u.email}</div>
                 {u.prn && <div className="text-[11px] text-app-subtle">PRN: {u.prn}</div>}
               </div>
               <div className="flex items-center gap-1.5 shrink-0">
-                <button
-                  onClick={() => notify(`Sent password reset link to ${u.email}.`)}
-                  title="Reset Password"
-                  className="p-1.5 rounded-lg border border-app-border bg-app-surface-2 text-app-muted hover:text-app-text"
+                <select
+                  value={toFrontendRole(u.role)}
+                  onChange={(e) => updateUserField(u, { role: toBackendRole(e.target.value as Role) })}
+                  className="text-[11px] rounded-lg border border-app-border bg-app-surface-2 px-2 py-1 text-app-text"
+                  aria-label={`Assign role for ${u.name}`}
                 >
-                  <KeyRound size={13} />
-                </button>
+                  {ROLES.map((r) => (
+                    <option key={r.id} value={r.id}>{r.backendRole}</option>
+                  ))}
+                </select>
                 <button
-                  onClick={() => toggleStatus(u.id, u.name)}
+                  onClick={() => updateUserField(u, { status: isSusp ? 'ACTIVE' : 'SUSPENDED' })}
                   className={`text-[11px] px-2.5 py-1 rounded-lg border ${
                     isSusp ? 'border-emerald-500/30 bg-emerald-500/10 text-emerald-500' : 'border-rose-500/30 bg-rose-500/10 text-rose-500'
                   }`}

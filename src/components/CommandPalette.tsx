@@ -4,42 +4,17 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { Search, CornerDownLeft, ArrowUp, ArrowDown } from 'lucide-react';
 import { useCommandPalette } from '@/store/command';
 import { useAuth } from '@/store/auth';
+import { NAV_FOR_ROLE } from '@/data/nav';
+import { getDashboardBasePath } from '@/lib/rbac';
 import { useNavigate } from 'react-router-dom';
-import type { Role } from '@/types';
 
 interface CommandItem {
   id: string;
   label: string;
   group: string;
-  hint?: string;
-  path?: string;
-  action?: string;
-  roles?: Role[];
+  path: string;
+  navId?: string;
 }
-
-const COMMANDS: CommandItem[] = [
-  { id: 'overview', label: 'Go to Overview', group: 'Navigation', path: '/app' },
-  { id: 'intelligence', label: 'Open ProjectSphere Intelligence Lab (K-Means & Insights)', group: 'AI Tools', path: '/app/intelligence' },
-  { id: 'documents', label: 'Open Documents & Supervisor Feedback Center', group: 'Navigation', path: '/app/documents' },
-  { id: 'presentation', label: 'Open Examiner Presentation Mode (18 Sections)', group: 'Presentation', path: '/presentation' },
-  { id: 'about', label: 'About ProjectSphere & Team D-17', group: 'Account', path: '/about' },
-  { id: 'agents', label: 'Open AI Agents', group: 'Navigation', path: '/app/agents' },
-  { id: 'kanban', label: 'Open Kanban Board', group: 'Navigation', path: '/app/kanban' },
-  { id: 'analytics', label: 'View Analytics', group: 'Navigation', path: '/app/analytics' },
-  { id: 'calendar', label: 'Open Calendar', group: 'Navigation', path: '/app/calendar' },
-  { id: 'leaderboard', label: 'Leaderboard', group: 'Navigation', path: '/app/leaderboard' },
-  { id: 'research-gap', label: 'Research Gap Analyzer', group: 'AI Tools', path: '/app/research-gap' },
-  { id: 'onboarding', label: 'Register New Project', group: 'AI Tools', path: '/app/onboarding', roles: ['student', 'faculty', 'hod', 'admin'] },
-  { id: 'students', label: 'Cohort Progress & Risk Alerts', group: 'Navigation', path: '/app/students', roles: ['faculty', 'hod', 'admin', 'examiner'] },
-  { id: 'approvals', label: 'Pending Approvals & Team Allocations', group: 'Navigation', path: '/app/approvals', roles: ['faculty', 'hod', 'admin'] },
-  { id: 'users', label: 'Users & RBAC Directory', group: 'Account', path: '/app/users', roles: ['admin', 'hod'] },
-  { id: 'logs', label: 'Security, JWT & Audit Logs', group: 'Account', path: '/app/logs', roles: ['admin', 'examiner', 'hod', 'faculty', 'student'] },
-  { id: 'architect', label: 'Run AI Project Architect', group: 'AI Agents', path: '/app/agents', action: 'architect' },
-  { id: 'research', label: 'Run AI Research Agent', group: 'AI Agents', path: '/app/research-gap', action: 'research' },
-  { id: 'scrum', label: 'Run AI Scrum Master', group: 'AI Agents', path: '/app/kanban', action: 'scrum' },
-  { id: 'settings', label: 'Open Settings', group: 'Account', path: '/app/settings' },
-  { id: 'home', label: 'Back to Landing Page', group: 'Account', path: '/' },
-];
 
 export function CommandPalette() {
   const { open, set } = useCommandPalette();
@@ -48,14 +23,37 @@ export function CommandPalette() {
   const [query, setQuery] = useState('');
   const [activeIdx, setActiveIdx] = useState(0);
 
+  const commands = useMemo<CommandItem[]>(() => {
+    const base = getDashboardBasePath(role);
+    const items: CommandItem[] = [
+      { id: 'home', label: 'Back to Home Page', group: 'Public', path: '/' },
+      { id: 'about', label: 'About ProjectSphere & Team D-17', group: 'Public', path: '/about' },
+      { id: 'presentation', label: 'Examiner Presentation Mode (18 Sections)', group: 'Presentation', path: '/presentation' },
+    ];
+
+    if (role) {
+      const roleNav = NAV_FOR_ROLE[role];
+      for (const n of roleNav) {
+        if (n.id === 'presentation') continue;
+        items.push({
+          id: n.id,
+          label: n.label,
+          group: 'Authorized Workspace',
+          path: n.id === 'overview' ? base : `${base}/${n.id}`,
+          navId: n.id,
+        });
+      }
+    }
+    return items;
+  }, [role]);
+
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
-    return COMMANDS.filter((item) => {
-      if (item.roles && role && !item.roles.includes(role)) return false;
-      if (!q) return true;
-      return item.label.toLowerCase().includes(q) || item.group.toLowerCase().includes(q);
-    });
-  }, [query, role]);
+    if (!q) return commands;
+    return commands.filter(
+      (item) => item.label.toLowerCase().includes(q) || item.group.toLowerCase().includes(q)
+    );
+  }, [commands, query]);
 
   useEffect(() => {
     setActiveIdx(0);
@@ -78,8 +76,7 @@ export function CommandPalette() {
         setActiveIdx((i) => (filtered.length ? (i - 1 + filtered.length) % filtered.length : 0));
       } else if (e.key === 'Enter' && filtered[activeIdx]) {
         e.preventDefault();
-        const chosen = filtered[activeIdx];
-        if (chosen.path) navigate(chosen.path);
+        navigate(filtered[activeIdx].path);
         set(false);
       }
     };
@@ -111,7 +108,7 @@ export function CommandPalette() {
                   autoFocus
                   value={query}
                   onChange={(e) => setQuery(e.target.value)}
-                  placeholder="Search pages, documents, K-Means lab, or examiner mode..."
+                  placeholder="Search authorized modules, examiner mode, or documents..."
                   className="flex-1 bg-transparent outline-none text-app-text placeholder:text-app-subtle text-[15px]"
                 />
                 <kbd className="hidden sm:flex items-center gap-1 text-[11px] text-app-subtle border border-app-border rounded px-1.5 py-0.5">esc</kbd>
@@ -129,7 +126,7 @@ export function CommandPalette() {
                           <button
                             key={item.id}
                             onClick={() => {
-                              if (item.path) navigate(item.path);
+                              navigate(item.path);
                               set(false);
                             }}
                             className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-left transition-colors group ${
@@ -138,7 +135,7 @@ export function CommandPalette() {
                           >
                             <Search size={15} className={isSelected ? 'text-brand-primary' : 'text-app-subtle group-hover:text-brand-primary'} />
                             <span className="flex-1 text-sm text-app-text">{item.label}</span>
-                            {item.path && <CornerDownLeft size={14} className={isSelected ? 'text-brand-primary opacity-100' : 'text-app-subtle opacity-0 group-hover:opacity-100'} />}
+                            <CornerDownLeft size={14} className={isSelected ? 'text-brand-primary opacity-100' : 'text-app-subtle opacity-0 group-hover:opacity-100'} />
                           </button>
                         );
                       })}
@@ -151,7 +148,7 @@ export function CommandPalette() {
                   <span className="flex items-center gap-1"><ArrowUp size={12} /><ArrowDown size={12} /> navigate</span>
                   <span className="flex items-center gap-1"><CornerDownLeft size={12} /> select</span>
                 </div>
-                <span>ProjectSphere AI</span>
+                <span>ProjectSphere</span>
               </div>
             </motion.div>
           </motion.div>,
