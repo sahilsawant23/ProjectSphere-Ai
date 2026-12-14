@@ -194,7 +194,6 @@ export function LandingPage() {
       <ManagementShowcaseSection />
       <TechAndSecuritySection />
       <ProductDemoSection onStartTour={() => setTourOpen(true)} />
-      <ProjectTeamSection />
       <InstitutionalFooterSection />
       <ProductTourModal open={tourOpen} onClose={() => setTourOpen(false)} />
       <AnimatePresence>
@@ -276,14 +275,6 @@ function Navbar({ onStartTour }: { onStartTour: () => void }) {
             >
               <Play size={12} /> Take Tour
             </button>
-            <Link
-              to="/presentation"
-              className={`hidden md:inline-flex items-center gap-1.5 text-xs font-medium px-3 py-1.5 rounded-lg transition-colors ${
-                scrolled ? 'text-app-muted hover:text-app-text' : 'text-slate-200 hover:text-white'
-              }`}
-            >
-              <Presentation size={13} /> Explore Demo
-            </Link>
             <Link
               to="/auth"
               className={`hidden sm:inline-flex text-xs font-medium px-3 py-1.5 rounded-lg transition-colors ${
@@ -1023,6 +1014,9 @@ function ProductDemoSection({ onStartTour }: { onStartTour: () => void }) {
           </p>
         </div>
         <div className="flex flex-wrap gap-3 shrink-0">
+          <Link to="/auth" className="inline-flex items-center gap-2 px-5 py-3 rounded-xl border border-white/20 bg-white/10 text-white text-xs font-bold hover:bg-white/15">
+            Explore Demo <ArrowRight size={14} />
+          </Link>
           <button onClick={onStartTour} className="inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-white text-[#080D1C] text-xs font-bold hover:bg-slate-100">
             <Play size={14} /> Take Guided Tour
           </button>
@@ -1030,34 +1024,6 @@ function ProductDemoSection({ onStartTour }: { onStartTour: () => void }) {
             <Presentation size={14} /> Examiner Presentation
           </Link>
         </div>
-      </div>
-    </section>
-  );
-}
-
-function ProjectTeamSection() {
-  const members = [
-    { name: 'Tanvi Deore', role: 'Research Coordination, SRS & Lifecycle Workflows' },
-    { name: 'Sahil Sawant', role: 'System Architecture, Full-Stack RBAC & Deployment' },
-    { name: 'Niraj Aher', role: 'Database Design & Backend Services' },
-    { name: 'Pratap Jadhav', role: 'Interface Engineering & Verification' },
-  ];
-  return (
-    <section className="mx-auto max-w-7xl px-4 sm:px-6 pb-16 space-y-6">
-      <div className="text-center max-w-2xl mx-auto">
-        <span className="text-xs font-semibold uppercase tracking-wider text-brand-primary">Project Development Team</span>
-        <h2 className="text-2xl sm:text-3xl font-extrabold font-display text-app-text mt-1">Group D-17 Project Team</h2>
-      </div>
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        {members.map((m) => (
-          <div key={m.name} className="rounded-2xl border border-app-border bg-app-surface p-5 shadow-soft text-center space-y-1.5">
-            <div className="mx-auto h-11 w-11 rounded-full gradient-primary text-white font-bold text-sm flex items-center justify-center">
-              {m.name.split(' ').map((n) => n[0]).join('')}
-            </div>
-            <h3 className="font-bold text-sm text-app-text">{m.name}</h3>
-            <p className="text-xs text-app-muted">{m.role}</p>
-          </div>
-        ))}
       </div>
     </section>
   );
