@@ -39,8 +39,8 @@ export const FACULTY: FacultyMember[] = [
 ];
 
 export const INDUSTRY_MENTORS: FacultyMember[] = [
-  { id: 'im1', name: 'Vikram Reddy', avatar: 'https://images.pexels.com/photos/220453/pexels-photo-220453.jpeg?auto=compress&cs=tinysrgb&w=100', designation: 'Sr. Engineer, Google', experience: 9, specialization: 'Cloud Infrastructure & ML Ops', projectsGuided: 12, rating: 4.8, availability: 'available', researchAreas: ['MLOps', 'Cloud', 'Kubernetes'] },
-  { id: 'im2', name: 'Sara Chen', avatar: 'https://images.pexels.com/photos/774909/pexels-photo-774909.jpeg?auto=compress&cs=tinysrgb&w=100', designation: 'PM, Microsoft', experience: 6, specialization: 'Product Strategy & AI', projectsGuided: 8, rating: 4.5, availability: 'available', researchAreas: ['Product', 'AI Ethics', 'Strategy'] },
+  { id: 'im1', name: 'Vikram Reddy', avatar: 'https://images.pexels.com/photos/220453/pexels-photo-220453.jpeg?auto=compress&cs=tinysrgb&w=100', designation: 'Principal Engineer, Sahyadri Systems', experience: 9, specialization: 'Cloud Infrastructure & ML Ops', projectsGuided: 12, rating: 4.8, availability: 'available', researchAreas: ['MLOps', 'Cloud', 'Kubernetes'] },
+  { id: 'im2', name: 'Meera Deshpande', avatar: 'https://images.pexels.com/photos/774909/pexels-photo-774909.jpeg?auto=compress&cs=tinysrgb&w=100', designation: 'Lead Architect, Persistent Labs', experience: 6, specialization: 'System Architecture & Applied AI', projectsGuided: 8, rating: 4.5, availability: 'available', researchAreas: ['Architecture', 'AI Ethics', 'Product'] },
 ];
 
 export const ANALYSIS_RESULT = {

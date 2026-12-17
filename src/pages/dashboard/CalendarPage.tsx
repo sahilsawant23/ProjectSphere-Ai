@@ -1,7 +1,6 @@
-import { motion } from 'framer-motion';
 import { ChevronLeft, ChevronRight, Plus, Clock, Trash2, X } from 'lucide-react';
 import { useState } from 'react';
-import { Card, Badge } from '@/components/ui';
+import { Badge } from '@/components/ui';
 
 interface CalEvent {
   id: string;
@@ -11,7 +10,7 @@ interface CalEvent {
 }
 
 const INITIAL_EVENTS: Record<number, CalEvent[]> = {
-  14: [{ id: 'e1', title: 'Stage I Rehearsal & Vercel Push', time: '9:30 PM', color: 'sky' }],
+  14: [{ id: 'e1', title: 'Stage I Rehearsal & Build Check', time: '9:30 PM', color: 'sky' }],
   15: [{ id: 'e2', title: 'Phase I Exam Presentation (D-17)', time: '10:30 AM', color: 'emerald' }],
   18: [{ id: 'e3', title: 'Guide Sync — Dr. P. R. Patil', time: '4:00 PM', color: 'amber' }],
   22: [{ id: 'e4', title: 'Stage II Backend & MySQL Kickoff', time: '2:00 PM', color: 'rose' }],
@@ -34,12 +33,23 @@ export function CalendarPage() {
   const startDay = new Date(base.getFullYear(), base.getMonth(), 1).getDay();
   const todayDate = today.getDate();
 
-  const cells: (number | null)[] = [...Array(startDay).fill(null), ...Array.from({ length: daysInMonth }, (_, i) => i + 1)];
+  const cells: (number | null)[] = [
+    ...Array(startDay).fill(null),
+    ...Array.from({ length: daysInMonth }, (_, i) => i + 1),
+  ];
+  while (cells.length % 7 !== 0) {
+    cells.push(null);
+  }
 
   const addEvent = (e: React.FormEvent) => {
     e.preventDefault();
     if (!evTitle.trim()) return;
-    const item: CalEvent = { id: `ev_${Date.now()}`, title: evTitle.trim(), time: evTime || 'All day', color: evColor };
+    const item: CalEvent = {
+      id: `ev_${Date.now()}`,
+      title: evTitle.trim(),
+      time: evTime || 'All day',
+      color: evColor,
+    };
     setEventsMap((prev) => ({
       ...prev,
       [evDay]: [...(prev[evDay] ?? []), item],
@@ -59,112 +69,161 @@ export function CalendarPage() {
   };
 
   return (
-    <div className="space-y-5">
-      <div className="flex items-center justify-between">
+    <div className="space-y-6">
+      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3 border-b border-app-border pb-4">
         <div>
-          <h2 className="text-2xl font-bold font-display tracking-tight">Calendar</h2>
-          <p className="text-app-muted text-sm">Click any date or "+ New event" to schedule viva dates, mentor syncs, and deadlines</p>
+          <h2 className="text-2xl font-semibold font-display tracking-tight">Milestone Calendar</h2>
+          <p className="text-app-muted text-sm mt-0.5">
+            Schedule viva dates, faculty syncs, and submission deadlines.
+          </p>
         </div>
         <button
           onClick={() => {
             setEvDay(todayDate);
             setShowModal(true);
           }}
-          className="flex items-center gap-1.5 text-sm font-medium gradient-primary text-white px-3.5 py-2 rounded-xl shadow-glow hover:opacity-90 transition-opacity"
+          className="flex items-center gap-1.5 text-xs font-semibold bg-brand-primary hover:bg-brand-600 text-white dark:text-[#0F1114] px-3.5 py-2 rounded-md transition-colors self-start sm:self-auto"
         >
-          <Plus size={15} /> New event
+          <Plus size={14} /> Schedule Event
         </button>
       </div>
 
-      <Card className="p-5" delay={0.1}>
-        <div className="flex items-center justify-between mb-4">
-          <h3 className="font-semibold font-display text-app-text text-lg">{month}</h3>
-          <div className="flex gap-1">
-            <button onClick={() => setOffset(offset - 1)} className="h-8 w-8 rounded-lg border border-app-border bg-app-surface flex items-center justify-center text-app-muted hover:text-app-text"><ChevronLeft size={16} /></button>
-            <button onClick={() => setOffset(0)} className="px-3 h-8 rounded-lg border border-app-border bg-app-surface text-xs text-app-muted hover:text-app-text">Today</button>
-            <button onClick={() => setOffset(offset + 1)} className="h-8 w-8 rounded-lg border border-app-border bg-app-surface flex items-center justify-center text-app-muted hover:text-app-text"><ChevronRight size={16} /></button>
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        {/* Month Grid */}
+        <div className="lg:col-span-8 bg-app-surface border border-app-border rounded-md overflow-hidden">
+          <div className="px-5 py-3.5 border-b border-app-border flex items-center justify-between">
+            <h3 className="font-semibold text-app-text text-base">{month}</h3>
+            <div className="flex gap-1">
+              <button
+                onClick={() => setOffset(offset - 1)}
+                className="h-8 w-8 rounded border border-app-border bg-app-surface flex items-center justify-center text-app-muted hover:text-app-text"
+                aria-label="Previous month"
+              >
+                <ChevronLeft size={15} />
+              </button>
+              <button
+                onClick={() => setOffset(0)}
+                className="px-3 h-8 rounded border border-app-border bg-app-surface text-xs text-app-muted hover:text-app-text"
+              >
+                Today
+              </button>
+              <button
+                onClick={() => setOffset(offset + 1)}
+                className="h-8 w-8 rounded border border-app-border bg-app-surface flex items-center justify-center text-app-muted hover:text-app-text"
+                aria-label="Next month"
+              >
+                <ChevronRight size={15} />
+              </button>
+            </div>
+          </div>
+
+          <div className="grid grid-cols-7 border-b border-app-border bg-app-surface-2">
+            {['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].map((d) => (
+              <div key={d} className="text-center font-mono text-[10px] uppercase text-app-subtle py-2">
+                {d}
+              </div>
+            ))}
+          </div>
+
+          <div className="grid grid-cols-7 gap-px bg-app-border">
+            {cells.map((day, i) => {
+              const isToday = offset === 0 && day === todayDate;
+              const events = day ? eventsMap[day] ?? [] : [];
+              return (
+                <div
+                  key={i}
+                  onClick={() => {
+                    if (day) {
+                      setEvDay(day);
+                      setShowModal(true);
+                    }
+                  }}
+                  className={`min-h-[76px] sm:min-h-[92px] p-1.5 bg-app-surface ${
+                    day ? 'cursor-pointer hover:bg-app-surface-2/60' : 'bg-app-surface-2/40'
+                  }`}
+                >
+                  {day && (
+                    <>
+                      <div
+                        className={`text-[11px] font-mono mb-1 ${
+                          isToday
+                            ? 'inline-block px-1.5 py-0.5 rounded bg-brand-primary text-white dark:text-[#0F1114] font-semibold'
+                            : 'text-app-muted'
+                        }`}
+                      >
+                        {day}
+                      </div>
+                      <div className="space-y-1">
+                        {events.map((e) => (
+                          <div key={e.id} className={`text-[10px] px-1.5 py-0.5 rounded truncate ${evBg(e.color)}`}>
+                            {e.title}
+                          </div>
+                        ))}
+                      </div>
+                    </>
+                  )}
+                </div>
+              );
+            })}
           </div>
         </div>
-        <div className="grid grid-cols-7 gap-1.5 mb-2">
-          {['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].map((d) => (
-            <div key={d} className="text-center text-[11px] font-semibold text-app-subtle py-1.5">{d}</div>
-          ))}
-        </div>
-        <div className="grid grid-cols-7 gap-1.5">
-          {cells.map((day, i) => {
-            const isToday = offset === 0 && day === todayDate;
-            const events = day ? eventsMap[day] ?? [] : [];
-            return (
-              <motion.div
-                key={i}
-                initial={{ opacity: 0, scale: 0.95 }}
-                animate={{ opacity: 1, scale: 1 }}
-                transition={{ delay: i * 0.004 }}
-                onClick={() => {
-                  if (day) {
-                    setEvDay(day);
-                    setShowModal(true);
-                  }
-                }}
-                className={`min-h-[72px] sm:min-h-[88px] rounded-xl p-1.5 border ${
-                  day ? 'border-app-border bg-app-surface cursor-pointer hover:border-brand-primary/40' : 'border-transparent'
-                } ${isToday ? 'ring-2 ring-brand-primary' : ''}`}
-              >
-                {day && (
-                  <>
-                    <div className={`text-[11px] font-medium mb-1 ${isToday ? 'text-brand-primary font-bold' : 'text-app-muted'}`}>{day}</div>
-                    <div className="space-y-1">
-                      {events.map((e) => (
-                        <div key={e.id} className={`text-[10px] px-1.5 py-0.5 rounded truncate ${evBg(e.color)}`}>
-                          {e.title}
-                        </div>
-                      ))}
-                    </div>
-                  </>
-                )}
-              </motion.div>
-            );
-          })}
-        </div>
-      </Card>
 
-      <Card className="p-5" delay={0.2}>
-        <h3 className="font-semibold font-display text-app-text mb-3">Scheduled Milestones & Syncs</h3>
-        <div className="space-y-2.5">
-          {Object.entries(eventsMap).map(([day, evs]) =>
-            evs.map((e) => (
-              <div key={e.id} className="flex items-center gap-3 p-3 rounded-xl bg-app-surface-2 border border-app-border">
-                <div className="h-10 w-10 rounded-xl gradient-primary text-white flex flex-col items-center justify-center shrink-0">
-                  <span className="text-[9px] uppercase leading-none">{shortMonth}</span>
-                  <span className="text-sm font-bold leading-none">{day}</span>
+        {/* Agenda Rail */}
+        <div className="lg:col-span-4 bg-app-surface border border-app-border rounded-md p-5 space-y-3">
+          <h3 className="text-sm font-semibold text-app-text">Scheduled Milestones & Syncs</h3>
+          <div className="divide-y divide-app-border border-t border-app-border">
+            {Object.entries(eventsMap).map(([day, evs]) =>
+              evs.map((e) => (
+                <div key={e.id} className="py-3 flex items-start justify-between gap-3">
+                  <div className="flex items-start gap-3 min-w-0">
+                    <div className="font-mono text-center px-2 py-1 rounded bg-app-surface-2 border border-app-border shrink-0">
+                      <div className="text-[9px] uppercase text-app-subtle leading-none">{shortMonth}</div>
+                      <div className="text-xs font-semibold text-app-text mt-0.5">{day}</div>
+                    </div>
+                    <div className="min-w-0">
+                      <div className="text-xs font-medium text-app-text leading-snug">{e.title}</div>
+                      <div className="text-[11px] text-app-subtle flex items-center gap-1 mt-0.5">
+                        <Clock size={10} /> {e.time}
+                      </div>
+                    </div>
+                  </div>
+                  <div className="flex items-center gap-2 shrink-0">
+                    <Badge color={e.color}>{e.color}</Badge>
+                    <button
+                      onClick={() => removeEvent(Number(day), e.id)}
+                      className="text-app-subtle hover:text-red-700"
+                      aria-label="Remove event"
+                    >
+                      <Trash2 size={13} />
+                    </button>
+                  </div>
                 </div>
-                <div className="flex-1 min-w-0">
-                  <div className="text-sm font-medium text-app-text">{e.title}</div>
-                  <div className="text-[11px] text-app-subtle flex items-center gap-1"><Clock size={11} /> {e.time}</div>
-                </div>
-                <Badge color={e.color}>{e.color}</Badge>
-                <button onClick={() => removeEvent(Number(day), e.id)} className="text-app-subtle hover:text-rose-500">
-                  <Trash2 size={14} />
-                </button>
-              </div>
-            ))
-          )}
+              ))
+            )}
+          </div>
         </div>
-      </Card>
+      </div>
 
       {showModal && (
-        <div className="fixed inset-0 z-50 bg-black/50 backdrop-blur-sm flex items-center justify-center p-4">
-          <form onSubmit={addEvent} className="w-full max-w-sm rounded-2xl bg-app-surface border border-app-border p-5 space-y-3.5 shadow-float">
+        <div className="fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4">
+          <form
+            onSubmit={addEvent}
+            className="w-full max-w-sm rounded-lg bg-app-surface border border-app-border p-5 space-y-3.5"
+          >
             <div className="flex items-center justify-between">
-              <h3 className="font-bold text-app-text">Schedule Event ({shortMonth} {evDay})</h3>
-              <button type="button" onClick={() => setShowModal(false)} className="text-app-muted"><X size={16} /></button>
+              <h3 className="font-semibold text-sm text-app-text">
+                Schedule Event ({shortMonth} {evDay})
+              </h3>
+              <button type="button" onClick={() => setShowModal(false)} className="text-app-muted">
+                <X size={16} />
+              </button>
             </div>
             <input
               required
               value={evTitle}
               onChange={(e) => setEvTitle(e.target.value)}
               placeholder="Event title (e.g., External Viva Review)"
-              className="w-full bg-app-surface-2 border border-app-border rounded-xl px-3 py-2 text-xs text-app-text outline-none"
+              className="w-full bg-app-surface-2 border border-app-border rounded-md px-3 py-2 text-xs text-app-text outline-none focus:border-brand-primary"
             />
             <div className="grid grid-cols-3 gap-2">
               <input
@@ -173,18 +232,30 @@ export function CalendarPage() {
                 max={daysInMonth}
                 value={evDay}
                 onChange={(e) => setEvDay(Number(e.target.value))}
-                className="bg-app-surface-2 border border-app-border rounded-xl px-3 py-2 text-xs text-app-text outline-none"
+                className="bg-app-surface-2 border border-app-border rounded-md px-3 py-2 text-xs text-app-text outline-none"
               />
-              <input value={evTime} onChange={(e) => setEvTime(e.target.value)} placeholder="Time" className="bg-app-surface-2 border border-app-border rounded-xl px-3 py-2 text-xs text-app-text outline-none" />
-              <select value={evColor} onChange={(e) => setEvColor(e.target.value)} className="bg-app-surface-2 border border-app-border rounded-xl px-2 py-2 text-xs text-app-text outline-none">
-                <option value="emerald">Emerald</option>
-                <option value="sky">Sky</option>
-                <option value="amber">Amber</option>
-                <option value="rose">Rose</option>
+              <input
+                value={evTime}
+                onChange={(e) => setEvTime(e.target.value)}
+                placeholder="Time"
+                className="bg-app-surface-2 border border-app-border rounded-md px-3 py-2 text-xs text-app-text outline-none"
+              />
+              <select
+                value={evColor}
+                onChange={(e) => setEvColor(e.target.value)}
+                className="bg-app-surface-2 border border-app-border rounded-md px-2 py-2 text-xs text-app-text outline-none"
+              >
+                <option value="emerald">Milestone</option>
+                <option value="sky">Review</option>
+                <option value="amber">Sync</option>
+                <option value="rose">Deadline</option>
               </select>
             </div>
-            <button type="submit" className="w-full gradient-primary text-white py-2.5 rounded-xl text-xs font-medium shadow-glow">
-              Add Event to Calendar
+            <button
+              type="submit"
+              className="w-full bg-brand-primary hover:bg-brand-600 text-white dark:text-[#0F1114] py-2 rounded-md text-xs font-semibold transition-colors"
+            >
+              Add Event
             </button>
           </form>
         </div>
@@ -195,10 +266,10 @@ export function CalendarPage() {
 
 function evBg(c: string) {
   const m: Record<string, string> = {
-    emerald: 'bg-emerald-500/15 text-emerald-500',
-    amber: 'bg-amber-500/15 text-amber-500',
-    rose: 'bg-rose-500/15 text-rose-500',
-    sky: 'bg-sky-500/15 text-sky-500',
+    emerald: 'bg-emerald-700/10 text-emerald-800 dark:text-emerald-400',
+    amber: 'bg-amber-700/10 text-amber-800 dark:text-amber-400',
+    rose: 'bg-red-700/10 text-red-800 dark:text-red-400',
+    sky: 'bg-brand-primary/10 text-brand-primary',
   };
   return m[c] ?? m.emerald;
 }

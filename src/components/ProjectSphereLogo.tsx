@@ -59,14 +59,14 @@ export function ProjectSphereLogo({
   const arcStroke = isMono
     ? 'currentColor'
     : theme === 'dark'
-    ? '#4F83FF'
-    : '#1D4ED8';
+    ? '#7DA2D6'
+    : '#1B365D';
 
   const nodeColor = isMono
     ? 'currentColor'
     : theme === 'dark'
-    ? '#EA7347'
-    : '#C2410C';
+    ? '#E07A55'
+    : '#9A3412';
 
   return (
     <span className={`inline-flex items-center gap-2.5 group select-none ${className}`}>
@@ -119,7 +119,7 @@ export function ProjectSphereLogo({
             cx="32"
             cy="32"
             r="12"
-            fill={isMono ? 'currentColor' : theme === 'dark' ? '#4F83FF' : '#1D4ED8'}
+            fill={isMono ? 'currentColor' : theme === 'dark' ? '#7DA2D6' : '#1B365D'}
           />
 
           {/* Crisp geometric 'P' aperture */}

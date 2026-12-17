@@ -1,4 +1,3 @@
-import { motion } from 'framer-motion';
 import type { ReactNode } from 'react';
 
 interface SectionProps {
@@ -11,13 +10,7 @@ interface SectionProps {
 
 export function ResultSection({ index, title, icon, accent = 'emerald', children }: SectionProps) {
   return (
-    <motion.section
-      initial={{ opacity: 0, y: 20 }}
-      whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, margin: '-60px' }}
-      transition={{ duration: 0.5, delay: Math.min(index * 0.05, 0.3), ease: [0.22, 1, 0.36, 1] }}
-      className="rounded-3xl border border-app-border bg-app-surface shadow-soft overflow-hidden"
-    >
+    <section className="rounded-lg border border-app-border bg-app-surface overflow-hidden">
       <div className="flex items-center gap-3 px-5 sm:px-6 py-4 border-b border-app-border">
         <span className={`h-6 w-6 rounded-lg flex items-center justify-center text-[11px] font-bold ${accentBg(accent)}`}>
           {String(index).padStart(2, '0')}
@@ -28,7 +21,7 @@ export function ResultSection({ index, title, icon, accent = 'emerald', children
         </div>
       </div>
       <div className="p-5 sm:p-6">{children}</div>
-    </motion.section>
+    </section>
   );
 }
 
