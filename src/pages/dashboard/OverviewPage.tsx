@@ -218,10 +218,10 @@ export function OverviewPage() {
           </p>
         </div>
         <div className="flex gap-2">
-          <button onClick={() => navigate(cfg.primaryBtn.path)} className="flex items-center gap-1.5 text-sm font-medium gradient-primary text-white px-3.5 py-2 rounded-xl shadow-glow hover:opacity-90 transition-opacity">
+          <button onClick={() => navigate(cfg.primaryBtn.path)} className="flex items-center gap-1.5 text-sm font-medium bg-brand-primary hover:bg-brand-600 text-white px-3.5 py-2 rounded-lg transition-colors">
             <Sparkles size={15} /> {cfg.primaryBtn.label}
           </button>
-          <button onClick={() => navigate(cfg.secondaryBtn.path)} className="flex items-center gap-1.5 text-sm font-medium border border-app-border bg-app-surface text-app-text px-3.5 py-2 rounded-xl hover:bg-app-surface-2 transition-colors">
+          <button onClick={() => navigate(cfg.secondaryBtn.path)} className="flex items-center gap-1.5 text-sm font-medium border border-app-border bg-app-surface text-app-text px-3.5 py-2 rounded-lg hover:bg-app-surface-2 transition-colors">
             <Target size={15} /> {cfg.secondaryBtn.label}
           </button>
         </div>
@@ -257,19 +257,19 @@ export function OverviewPage() {
             <AreaChart data={projectProgress}>
               <defs>
                 <linearGradient id="pv" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="0%" stopColor="#10b981" stopOpacity={0.4} />
-                  <stop offset="100%" stopColor="#10b981" stopOpacity={0} />
+                  <stop offset="0%" stopColor="#1D4ED8" stopOpacity={0.28} />
+                  <stop offset="100%" stopColor="#1D4ED8" stopOpacity={0} />
                 </linearGradient>
                 <linearGradient id="pv2" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="0%" stopColor="#0ea5e9" stopOpacity={0.3} />
-                  <stop offset="100%" stopColor="#0ea5e9" stopOpacity={0} />
+                  <stop offset="0%" stopColor="#C2410C" stopOpacity={0.18} />
+                  <stop offset="100%" stopColor="#C2410C" stopOpacity={0} />
                 </linearGradient>
               </defs>
               <XAxis dataKey="label" stroke="rgb(var(--text-subtle))" fontSize={12} tickLine={false} axisLine={false} />
               <YAxis stroke="rgb(var(--text-subtle))" fontSize={12} tickLine={false} axisLine={false} />
               <Tooltip contentStyle={tooltipStyle} />
-              <Area type="monotone" dataKey="value" stroke="#10b981" strokeWidth={2.5} fill="url(#pv)" name="Actual" />
-              <Area type="monotone" dataKey="value2" stroke="#0ea5e9" strokeWidth={2} fill="url(#pv2)" name="Planned" />
+              <Area type="monotone" dataKey="value" stroke="#1D4ED8" strokeWidth={2.2} fill="url(#pv)" name="Actual" />
+              <Area type="monotone" dataKey="value2" stroke="#C2410C" strokeWidth={1.8} strokeDasharray="4 4" fill="url(#pv2)" name="Planned" />
             </AreaChart>
           </ResponsiveContainer>
         </Card>
@@ -281,7 +281,7 @@ export function OverviewPage() {
             <RadarChart data={skillRadar}>
               <PolarGrid stroke="rgb(var(--border))" />
               <PolarAngleAxis dataKey="skill" tick={{ fill: 'rgb(var(--text-muted))', fontSize: 11 }} />
-              <Radar dataKey="value" stroke="#10b981" fill="#10b981" fillOpacity={0.3} strokeWidth={2} />
+              <Radar dataKey="value" stroke="#1D4ED8" fill="#1D4ED8" fillOpacity={0.22} strokeWidth={2} />
               <Tooltip contentStyle={tooltipStyle} />
             </RadarChart>
           </ResponsiveContainer>
@@ -298,7 +298,7 @@ export function OverviewPage() {
             <BarChart data={commitActivity}>
               <XAxis dataKey="label" stroke="rgb(var(--text-subtle))" fontSize={11} tickLine={false} axisLine={false} />
               <Tooltip contentStyle={tooltipStyle} cursor={{ fill: 'rgb(var(--border) / 0.3)' }} />
-              <Bar dataKey="value" radius={[6, 6, 0, 0]} fill="#10b981" />
+              <Bar dataKey="value" radius={[4, 4, 0, 0]} fill="#1D4ED8" />
             </BarChart>
           </ResponsiveContainer>
         </Card>
@@ -320,9 +320,9 @@ export function OverviewPage() {
         </Card>
 
         {/* AI suggestions */}
-        <Card className="p-5" delay={0.32} >
-          <h3 className="font-semibold font-display text-app-text mb-1 flex items-center gap-2"><Sparkles size={16} className="text-brand-accent" /> AI Suggestions</h3>
-          <p className="text-xs text-app-subtle mb-3">From your project brain</p>
+        <Card className="p-5" delay={0.32}>
+          <h3 className="font-semibold font-display text-app-text mb-1 flex items-center gap-2"><Sparkles size={16} className="text-brand-primary" /> Workspace Advisories</h3>
+          <p className="text-xs text-app-subtle mb-3">Actionable signals for your role</p>
           <div className="space-y-2.5">
             {cfg.suggestions.map((s, i) => (
               <motion.div key={i} initial={{ opacity: 0, x: -8 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: 0.4 + i * 0.1 }}
@@ -383,10 +383,10 @@ export function OverviewPage() {
           <p className="text-xs text-app-subtle mb-3">Last 8 weeks</p>
           <ResponsiveContainer width="100%" height={160}>
             <AreaChart data={innovationTrend}>
-              <defs><linearGradient id="iv" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stopColor="#10b981" stopOpacity={0.3} /><stop offset="100%" stopColor="#10b981" stopOpacity={0} /></linearGradient></defs>
+              <defs><linearGradient id="iv" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stopColor="#15803D" stopOpacity={0.25} /><stop offset="100%" stopColor="#15803D" stopOpacity={0} /></linearGradient></defs>
               <XAxis dataKey="label" stroke="rgb(var(--text-subtle))" fontSize={11} tickLine={false} axisLine={false} />
               <Tooltip contentStyle={tooltipStyle} />
-              <Area type="monotone" dataKey="value" stroke="#10b981" strokeWidth={2.5} fill="url(#iv)" />
+              <Area type="monotone" dataKey="value" stroke="#15803D" strokeWidth={2.2} fill="url(#iv)" />
             </AreaChart>
           </ResponsiveContainer>
           <div className="flex items-center gap-2 mt-2 text-[12px]">

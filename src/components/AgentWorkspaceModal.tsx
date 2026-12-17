@@ -187,27 +187,27 @@ export function AgentWorkspaceModal({
       onClick={onClose}
     >
       <motion.div
-        className="relative w-full max-w-3xl max-h-[90vh] overflow-y-auto bg-app-surface border border-app-border rounded-3xl shadow-float"
-        initial={{ scale: 0.96, y: 16 }}
+        className="relative w-full max-w-3xl max-h-[90vh] overflow-y-auto bg-app-surface border border-app-border rounded-xl shadow-float"
+        initial={{ scale: 0.98, y: 12 }}
         animate={{ scale: 1, y: 0 }}
-        exit={{ scale: 0.96, y: 16 }}
+        exit={{ scale: 0.98, y: 12 }}
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header */}
-        <div className="sticky top-0 z-10 bg-[#080D1C] text-white px-6 py-4 border-b border-white/10 flex items-center justify-between gap-3">
+        <div className="sticky top-0 z-10 bg-[#14181F] text-[#F2F4F7] px-6 py-4 border-b border-[#2A313D] flex items-center justify-between gap-3">
           <div className="flex items-center gap-3 min-w-0">
-            <div className="h-10 w-10 rounded-xl bg-[#635BFF]/25 border border-[#635BFF]/40 text-[#42DDF5] flex items-center justify-center shrink-0">
-              <Icon size={20} />
+            <div className="h-9 w-9 rounded-lg bg-[#212731] border border-[#3B4454] text-[#4F83FF] flex items-center justify-center shrink-0">
+              <Icon size={18} />
             </div>
             <div className="min-w-0">
               <div className="flex items-center gap-2">
-                <span className="text-[11px] font-mono text-[#42DDF5]">AGENT {agent.number}</span>
-                <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full border ${statusColor}`}>{status}</span>
+                <span className="text-[11px] font-mono text-[#EA7347]">AGENT {agent.number}</span>
+                <span className={`text-[10px] font-semibold px-2 py-0.5 rounded-md border ${statusColor}`}>{status}</span>
               </div>
-              <h3 className="font-bold font-display text-base truncate">{agent.name}</h3>
+              <h3 className="font-semibold font-display text-base truncate">{agent.name}</h3>
             </div>
           </div>
-          <button onClick={onClose} className="p-1.5 rounded-lg text-slate-300 hover:text-white hover:bg-white/10">
+          <button onClick={onClose} className="p-1.5 rounded-md text-[#A4ACB9] hover:text-white hover:bg-white/10">
             <X size={18} />
           </button>
         </div>
@@ -353,8 +353,8 @@ export function AgentWorkspaceModal({
                         key={k}
                         type="button"
                         onClick={() => setActiveTab(k)}
-                        className={`px-2.5 py-1 rounded-lg text-[11px] font-bold border ${
-                          activeTab === k ? 'bg-[#635BFF] text-white border-[#635BFF]' : 'bg-app-surface-2 border-app-border text-app-muted'
+                        className={`px-2.5 py-1 rounded-md text-[11px] font-semibold border ${
+                          activeTab === k ? 'bg-brand-primary text-white border-brand-primary' : 'bg-app-surface-2 border-app-border text-app-muted'
                         }`}
                       >
                         {k}
@@ -408,7 +408,7 @@ export function AgentWorkspaceModal({
                     placeholder="Type or speak your answer to one of the examiner viva questions above..."
                     className="w-full rounded-xl border border-app-border bg-app-surface px-3 py-2 text-xs text-app-text"
                   />
-                  <button type="button" onClick={evaluateVivaPractice} className="px-4 py-1.5 rounded-xl bg-[#635BFF] text-white text-xs font-bold">
+                  <button type="button" onClick={evaluateVivaPractice} className="px-4 py-1.5 rounded-lg bg-brand-primary hover:bg-brand-600 text-white text-xs font-semibold transition-colors">
                     Check Practice Response
                   </button>
                   {vivaFeedback && <p className="text-xs text-emerald-500 font-medium">{vivaFeedback}</p>}

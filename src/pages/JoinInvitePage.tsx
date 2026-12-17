@@ -1,6 +1,5 @@
 import { useState } from 'react';
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
-import { motion } from 'framer-motion';
 import {
   Users,
   GraduationCap,
@@ -85,29 +84,23 @@ export function JoinInvitePage() {
 
   return (
     <div className="min-h-screen bg-app text-app-text flex flex-col">
-      <header className="border-b border-app-border px-6 py-4 flex items-center justify-between">
+      <header className="border-b border-app-border bg-app-surface px-6 h-16 flex items-center justify-between">
         <Link to="/" className="flex items-center">
-          <ProjectSphereLogo variant="navbar" animated />
+          <ProjectSphereLogo variant="navbar" />
         </Link>
         <ThemeToggle />
       </header>
 
       <main className="flex-1 flex items-center justify-center p-5">
-        <motion.div
-          initial={{ opacity: 0, y: 14 }}
-          animate={{ opacity: 1, y: 0 }}
-          className="w-full max-w-xl rounded-3xl border border-app-border bg-app-surface p-6 sm:p-8 shadow-float space-y-6"
-        >
-          <div className="flex items-start justify-between gap-3 flex-wrap">
-            <div>
-              <span className="inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider px-2.5 py-1 rounded-full bg-emerald-500/10 text-emerald-500 border border-emerald-500/20">
-                <ShieldCheck size={12} /> Verified Group Invitation • {code}
-              </span>
-              <h1 className="text-2xl font-bold font-display mt-3">
-                {joinType === 'member' ? `Join ${groupName} as Team Member` : `Join ${groupName} as Faculty Guide`}
-              </h1>
-              <p className="text-sm text-app-muted mt-1">{projectTitle}</p>
-            </div>
+        <div className="w-full max-w-xl rounded-xl border border-app-border bg-app-surface p-6 sm:p-8 shadow-soft space-y-6">
+          <div className="space-y-2">
+            <span className="inline-flex items-center gap-1.5 font-mono text-[11px] font-semibold uppercase tracking-wider px-2.5 py-1 rounded-md bg-emerald-600/10 text-emerald-700 dark:text-emerald-400 border border-emerald-600/20">
+              <ShieldCheck size={12} /> Group Invitation · {code}
+            </span>
+            <h1 className="text-2xl font-semibold font-display">
+              {joinType === 'member' ? `Join ${groupName} as Team Member` : `Join ${groupName} as Faculty Guide`}
+            </h1>
+            <p className="text-sm text-app-muted">{projectTitle}</p>
           </div>
 
           {/* Toggle Member vs Guide link mode */}
@@ -137,8 +130,10 @@ export function JoinInvitePage() {
                     setTeamRole(opt.id === 'coGuide' ? 'Co-Guide' : 'Project Guide');
                   }
                 }}
-                className={`p-2.5 rounded-xl border text-xs font-medium flex items-center justify-center gap-1.5 transition-colors ${
-                  joinType === opt.id ? 'border-brand-primary bg-brand-primary/10 text-brand-primary' : 'border-app-border bg-app-surface-2 text-app-muted'
+                className={`p-2.5 rounded-lg border text-xs font-medium flex items-center justify-center gap-1.5 transition-colors ${
+                  joinType === opt.id
+                    ? 'border-brand-primary bg-brand-primary/10 text-brand-primary'
+                    : 'border-app-border bg-app-surface-2 text-app-muted hover:text-app-text'
                 }`}
               >
                 <opt.icon size={14} /> {opt.label}
@@ -159,7 +154,7 @@ export function JoinInvitePage() {
                     value={name}
                     onChange={(e) => setName(e.target.value)}
                     placeholder={joinType === 'member' ? 'e.g. Sahil Sawant' : 'e.g. Dr. P. R. Patil'}
-                    className="w-full bg-app-surface-2 border border-app-border rounded-xl pl-9 pr-3 py-2.5 text-sm text-app-text outline-none focus:border-brand-primary/50"
+                    className="w-full bg-app-surface-2 border border-app-border rounded-lg pl-9 pr-3 py-2.5 text-sm text-app-text outline-none focus:border-brand-primary"
                   />
                 </div>
               </div>
@@ -174,7 +169,7 @@ export function JoinInvitePage() {
                       value={email}
                       onChange={(e) => setEmail(e.target.value)}
                       placeholder="you@sandipuniversity.edu.in"
-                      className="w-full bg-app-surface-2 border border-app-border rounded-xl pl-9 pr-3 py-2.5 text-sm text-app-text outline-none focus:border-brand-primary/50"
+                      className="w-full bg-app-surface-2 border border-app-border rounded-lg pl-9 pr-3 py-2.5 text-sm text-app-text outline-none focus:border-brand-primary"
                     />
                   </div>
                 </div>
@@ -188,7 +183,7 @@ export function JoinInvitePage() {
                       value={extra}
                       onChange={(e) => setExtra(e.target.value)}
                       placeholder={joinType === 'member' ? 'e.g. 230105131390' : 'Professor, CSE'}
-                      className="w-full bg-app-surface-2 border border-app-border rounded-xl pl-9 pr-3 py-2.5 text-sm text-app-text outline-none focus:border-brand-primary/50"
+                      className="w-full bg-app-surface-2 border border-app-border rounded-lg pl-9 pr-3 py-2.5 text-sm text-app-text outline-none focus:border-brand-primary"
                     />
                   </div>
                 </div>
@@ -200,7 +195,7 @@ export function JoinInvitePage() {
                   <select
                     value={teamRole}
                     onChange={(e) => setTeamRole(e.target.value)}
-                    className="w-full bg-app-surface-2 border border-app-border rounded-xl px-3 py-2.5 text-sm text-app-text outline-none"
+                    className="w-full bg-app-surface-2 border border-app-border rounded-lg px-3 py-2.5 text-sm text-app-text outline-none focus:border-brand-primary"
                   >
                     <option>Full-Stack Developer</option>
                     <option>AI / ML Engineer</option>
@@ -213,17 +208,17 @@ export function JoinInvitePage() {
 
               <button
                 type="submit"
-                className="w-full flex items-center justify-center gap-2 gradient-primary text-white py-3 rounded-xl font-medium shadow-glow hover:opacity-90 transition-opacity"
+                className="w-full flex items-center justify-center gap-2 bg-brand-primary hover:bg-brand-600 text-white py-2.5 rounded-lg text-sm font-semibold transition-colors"
               >
                 {joinType === 'member' ? `Join ${groupName} Now` : `Accept & Join as ${joinType === 'coGuide' ? 'Co-Guide' : 'Project Guide'}`}
-                <ArrowRight size={16} />
+                <ArrowRight size={15} />
               </button>
             </form>
           ) : (
-            <div className="rounded-2xl border border-emerald-500/30 bg-emerald-500/10 p-5 space-y-4">
-              <div className="flex items-center gap-2.5 text-emerald-400 font-semibold">
-                <CheckCircle2 size={20} />
-                Successfully joined {groupName} ({code}) as {joinType === 'member' ? teamRole : joinType === 'coGuide' ? 'Co-Guide' : 'Project Guide'}!
+            <div className="rounded-lg border border-emerald-600/30 bg-emerald-600/10 p-5 space-y-4">
+              <div className="flex items-center gap-2.5 text-emerald-700 dark:text-emerald-400 font-semibold text-sm">
+                <CheckCircle2 size={18} />
+                Joined {groupName} ({code}) as {joinType === 'member' ? teamRole : joinType === 'coGuide' ? 'Co-Guide' : 'Project Guide'}
               </div>
               <p className="text-xs text-app-muted">
                 Your membership has been added to the invite roster. Sign in with your verified account to open your authorized workspace.
@@ -232,14 +227,14 @@ export function JoinInvitePage() {
                 {user && role ? (
                   <button
                     onClick={() => navigate(getDashboardBasePath(role))}
-                    className="text-xs font-medium px-4 py-2 rounded-xl gradient-primary text-white shadow-glow"
+                    className="text-xs font-semibold px-4 py-2 rounded-lg bg-brand-primary hover:bg-brand-600 text-white transition-colors"
                   >
                     Open Your Dashboard
                   </button>
                 ) : (
                   <button
                     onClick={() => navigate('/auth')}
-                    className="text-xs font-medium px-4 py-2 rounded-xl gradient-primary text-white shadow-glow"
+                    className="text-xs font-semibold px-4 py-2 rounded-lg bg-brand-primary hover:bg-brand-600 text-white transition-colors"
                   >
                     Sign In to Access Workspace
                   </button>
@@ -249,22 +244,22 @@ export function JoinInvitePage() {
           )}
 
           {roster.length > 0 && (
-            <div className="pt-3 border-t border-app-border space-y-2">
+            <div className="pt-4 border-t border-app-border space-y-2">
               <div className="text-xs font-semibold text-app-muted">Recently Joined via {code} Link</div>
               <div className="space-y-1.5">
                 {roster.slice(0, 4).map((r) => (
-                  <div key={r.id} className="flex items-center justify-between text-xs px-3 py-2 rounded-xl bg-app-surface-2 border border-app-border">
+                  <div key={r.id} className="flex items-center justify-between text-xs px-3 py-2 rounded-lg bg-app-surface-2 border border-app-border">
                     <span>
                       <strong className="text-app-text">{r.name}</strong>{' '}
                       <span className="text-app-subtle">({r.teamRole})</span>
                     </span>
-                    <span className="text-[11px] text-emerald-500">{r.joinedAt}</span>
+                    <span className="font-mono text-[11px] text-emerald-700 dark:text-emerald-400">{r.joinedAt}</span>
                   </div>
                 ))}
               </div>
             </div>
           )}
-        </motion.div>
+        </div>
       </main>
     </div>
   );

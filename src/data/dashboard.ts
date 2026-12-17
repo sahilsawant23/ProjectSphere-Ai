@@ -110,7 +110,7 @@ export const achievements = [
 
 export const upcomingMeetings = [
   { id: 'm1', title: 'Weekly guide sync with Dr. Priya', time: 'Today, 4:00 PM', type: 'video', with: 'Dr. Priya Sharma' },
-  { id: 'm2', title: 'Sprint planning — Team NeuralDoc', time: 'Tomorrow, 11:00 AM', type: 'video', with: 'Team (4)' },
+  { id: 'm2', title: 'Sprint planning — Group D-17', time: 'Tomorrow, 11:00 AM', type: 'video', with: 'Team (4)' },
   { id: 'm3', title: 'Industry mentor 1:1 — Vikram (TechCorp)', time: 'Fri, 2:30 PM', type: 'video', with: 'Vikram Reddy' },
 ];
 

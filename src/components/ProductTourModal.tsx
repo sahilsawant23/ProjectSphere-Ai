@@ -165,61 +165,61 @@ export function ProductTourModal({ open, onClose }: { open: boolean; onClose: ()
   };
 
   return (
-    <div className="fixed inset-0 z-[120] bg-[#080D1C]/80 backdrop-blur-md flex items-center justify-center p-4">
+    <div className="fixed inset-0 z-[120] bg-[#14181F]/75 backdrop-blur-sm flex items-center justify-center p-4">
       <motion.div
-        initial={{ opacity: 0, scale: 0.96, y: 12 }}
-        animate={{ opacity: 1, scale: 1, y: 0 }}
-        className="w-full max-w-2xl rounded-3xl border border-app-border bg-app-surface text-app-text shadow-float overflow-hidden"
+        initial={{ opacity: 0, y: 10 }}
+        animate={{ opacity: 1, y: 0 }}
+        className="w-full max-w-2xl rounded-xl border border-app-border bg-app-surface text-app-text shadow-float overflow-hidden"
       >
-        <div className="px-6 py-4 bg-[#080D1C] text-white flex items-center justify-between border-b border-white/10">
+        <div className="px-6 py-4 bg-[#14181F] text-[#F2F4F7] flex items-center justify-between border-b border-[#2A313D]">
           <div className="flex items-center gap-3">
-            <ProjectSphereLogo variant="compact" size={28} animated />
+            <ProjectSphereLogo variant="compact" size={28} />
             <div>
-              <div className="text-sm font-bold font-display">Guided Interactive Product Tour</div>
-              <div className="text-[11px] text-slate-300">Demonstration Overview • Step {idx + 1} of {TOUR_STEPS.length}</div>
+              <div className="text-sm font-semibold font-display">Guided Product Tour</div>
+              <div className="font-mono text-[11px] text-[#A4ACB9]">Step {String(idx + 1).padStart(2, '0')} of {TOUR_STEPS.length}</div>
             </div>
           </div>
-          <button onClick={onClose} className="text-slate-300 hover:text-white p-1 rounded-lg hover:bg-white/10 transition-colors" aria-label="Skip tour">
+          <button onClick={onClose} className="text-[#A4ACB9] hover:text-white p-1 rounded-md hover:bg-white/10 transition-colors" aria-label="Skip tour">
             <X size={18} />
           </button>
         </div>
 
-        <div className="h-1.5 bg-app-surface-2">
-          <div className="h-full gradient-primary transition-all duration-300" style={{ width: `${pct}%` }} />
+        <div className="h-1 bg-app-surface-2">
+          <div className="h-full bg-brand-primary transition-all duration-300" style={{ width: `${pct}%` }} />
         </div>
 
         <div className="p-6 sm:p-7 space-y-5">
           <AnimatePresence mode="wait">
             <motion.div
               key={step.num}
-              initial={{ opacity: 0, x: 14 }}
+              initial={{ opacity: 0, x: 10 }}
               animate={{ opacity: 1, x: 0 }}
-              exit={{ opacity: 0, x: -14 }}
-              transition={{ duration: 0.2 }}
+              exit={{ opacity: 0, x: -10 }}
+              transition={{ duration: 0.18 }}
               className="space-y-4"
             >
               <div className="flex items-center justify-between flex-wrap gap-2">
-                <span className="inline-flex items-center gap-1.5 text-xs font-semibold px-3 py-1 rounded-full bg-brand-primary/10 text-brand-primary border border-brand-primary/20">
+                <span className="inline-flex items-center gap-1.5 text-xs font-semibold px-2.5 py-1 rounded-md bg-brand-primary/10 text-brand-primary border border-brand-primary/20">
                   <Icon size={14} /> Perspective: {step.role}
                 </span>
-                <span className="text-[11px] font-medium px-2.5 py-0.5 rounded-full bg-amber-500/10 text-amber-500 border border-amber-500/20">
-                  Read-Only Tour Preview
+                <span className="font-mono text-[11px] font-medium px-2.5 py-0.5 rounded-md bg-app-surface-2 text-app-muted border border-app-border">
+                  Read-Only Preview
                 </span>
               </div>
 
               <div>
-                <h3 className="text-xl font-bold font-display text-app-text">
+                <h3 className="text-xl font-semibold font-display text-app-text">
                   {String(step.num).padStart(2, '0')}. {step.title}
                 </h3>
                 <p className="text-sm text-app-muted mt-2 leading-relaxed">{step.desc}</p>
               </div>
 
-              <div className="rounded-2xl border border-app-border bg-app-surface-2 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div className="rounded-lg border border-app-border bg-app-surface-2 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                 <div>
                   <div className="text-xs font-semibold text-app-text">{step.samplePreview.label}</div>
                   <div className="text-xs text-app-muted mt-0.5">{step.samplePreview.detail}</div>
                 </div>
-                <span className="inline-flex items-center gap-1 text-[11px] font-semibold px-2.5 py-1 rounded-full bg-emerald-500/10 text-emerald-500 border border-emerald-500/20 shrink-0">
+                <span className="inline-flex items-center gap-1 text-[11px] font-semibold px-2.5 py-1 rounded-md bg-emerald-600/10 text-emerald-700 dark:text-emerald-400 border border-emerald-600/20 shrink-0">
                   <CheckCircle2 size={12} /> {step.samplePreview.status}
                 </span>
               </div>
@@ -228,11 +228,11 @@ export function ProductTourModal({ open, onClose }: { open: boolean; onClose: ()
 
           <div className="pt-3 border-t border-app-border flex flex-wrap items-center justify-between gap-3">
             <div className="flex items-center gap-2">
-              <button onClick={() => setIdx(0)} className="flex items-center gap-1 text-xs px-3 py-2 rounded-xl border border-app-border text-app-muted hover:text-app-text">
+              <button onClick={() => setIdx(0)} className="flex items-center gap-1 text-xs px-3 py-2 rounded-lg border border-app-border text-app-muted hover:text-app-text">
                 <RotateCcw size={13} /> Restart
               </button>
               <button onClick={onClose} className="text-xs px-3 py-2 text-app-subtle hover:text-app-text">
-                Skip Tour
+                Close
               </button>
             </div>
 
@@ -240,22 +240,22 @@ export function ProductTourModal({ open, onClose }: { open: boolean; onClose: ()
               <button
                 onClick={() => setIdx((i) => Math.max(0, i - 1))}
                 disabled={idx === 0}
-                className="flex items-center gap-1 text-xs font-medium px-3.5 py-2 rounded-xl border border-app-border bg-app-surface-2 text-app-text disabled:opacity-40"
+                className="flex items-center gap-1 text-xs font-medium px-3.5 py-2 rounded-lg border border-app-border bg-app-surface-2 text-app-text disabled:opacity-40"
               >
                 <ArrowLeft size={13} /> Previous
               </button>
               <button
                 onClick={handleOpenLive}
-                className="flex items-center gap-1 text-xs font-medium px-3.5 py-2 rounded-xl border border-brand-primary/30 bg-brand-primary/10 text-brand-primary"
+                className="flex items-center gap-1 text-xs font-medium px-3.5 py-2 rounded-lg border border-brand-primary/30 bg-brand-primary/10 text-brand-primary"
               >
                 {step.requiresAuth && !user ? 'Sign In to Open' : 'Open Screen'} <ExternalLink size={12} />
               </button>
               {idx < TOUR_STEPS.length - 1 ? (
-                <button onClick={() => setIdx((i) => Math.min(TOUR_STEPS.length - 1, i + 1))} className="flex items-center gap-1 text-xs font-medium px-4 py-2 rounded-xl gradient-primary text-white shadow-glow">
+                <button onClick={() => setIdx((i) => Math.min(TOUR_STEPS.length - 1, i + 1))} className="flex items-center gap-1 text-xs font-semibold px-4 py-2 rounded-lg bg-brand-primary hover:bg-brand-600 text-white transition-colors">
                   Next <ArrowRight size={13} />
                 </button>
               ) : (
-                <button onClick={handleOpenLive} className="flex items-center gap-1 text-xs font-medium px-4 py-2 rounded-xl gradient-primary text-white shadow-glow">
+                <button onClick={handleOpenLive} className="flex items-center gap-1 text-xs font-semibold px-4 py-2 rounded-lg bg-brand-primary hover:bg-brand-600 text-white transition-colors">
                   Launch Examiner Mode <ArrowRight size={13} />
                 </button>
               )}

@@ -105,24 +105,24 @@ export default function IntelligenceLabPage() {
   return (
     <div className="space-y-6">
       {/* Header */}
-      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 bg-[#080D1C] text-white rounded-3xl p-6 border border-slate-800">
+      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 bg-[#14181F] text-[#F2F4F7] rounded-xl p-6 border border-[#2A313D]">
         <div>
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-indigo-500/20 border border-indigo-400/30 text-xs font-bold text-cyan-300">
-            <Brain size={14} /> ProjectSphere Intelligence Lab • Stage I Interactive Simulation
+          <div className="inline-flex items-center gap-2 font-mono text-[11px] font-semibold uppercase tracking-wider text-[#EA7347]">
+            <Brain size={14} /> ProjectSphere Intelligence Lab · Stage I Simulation
           </div>
-          <h1 className="text-2xl sm:text-3xl font-extrabold mt-2.5">
+          <h1 className="text-2xl sm:text-3xl font-semibold font-display mt-2">
             AI Decision Support with Mandatory Human Oversight
           </h1>
-          <p className="text-sm text-slate-300 mt-1 max-w-2xl">
+          <p className="text-sm text-[#A4ACB9] mt-1 max-w-2xl">
             Explore how Scikit-learn K-Means clustering, structured Research Gap guidance, project recommendations, and task-backed health insights operate across the platform.
           </p>
         </div>
         <div className="flex flex-wrap gap-2">
           <Link
             to="/app/research-gap"
-            className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#635BFF] hover:bg-indigo-500 text-white text-xs font-bold transition"
+            className="inline-flex items-center gap-2 px-4 py-2.5 rounded-lg bg-[#1D4ED8] hover:bg-[#1E40AF] text-white text-xs font-semibold transition-colors"
           >
-            <FileSearch size={15} /> Open Full Research Gap Tool
+            <FileSearch size={15} /> Open Research Gap Tool
           </Link>
         </div>
       </div>
@@ -132,7 +132,7 @@ export default function IntelligenceLabPage() {
         {[
           { id: 'kmeans', label: 'A. K-Means Team Formation', sub: '6-step interactive clustering', icon: Users },
           { id: 'gap', label: 'B. Research Gap Studio', sub: 'Problem & novelty structure', icon: Lightbulb },
-          { id: 'recommend', label: 'C. AI Recommendations', sub: 'Prototype skill matcher', icon: Sparkles },
+          { id: 'recommend', label: 'C. Topic Recommendations', sub: 'Prototype skill matcher', icon: Sparkles },
           { id: 'insights', label: 'D. Progress Insights', sub: 'Record-backed health view', icon: TrendingUp },
         ].map((item) => {
           const active = tab === item.id;
@@ -140,15 +140,15 @@ export default function IntelligenceLabPage() {
             <button
               key={item.id}
               onClick={() => setTab(item.id as LabTab)}
-              className={`p-3.5 rounded-2xl border text-left transition ${
-                active ? 'bg-white border-[#635BFF] ring-2 ring-[#635BFF]/15 shadow-sm' : 'bg-white border-slate-200 hover:border-slate-300'
+              className={`p-3.5 rounded-xl border text-left transition-colors ${
+                active ? 'bg-app-surface border-brand-primary' : 'bg-app-surface border-app-border hover:border-app-border-strong'
               }`}
             >
               <div className="flex items-center gap-2">
-                <item.icon size={16} className={active ? 'text-[#635BFF]' : 'text-slate-400'} />
-                <span className="text-xs font-extrabold text-[#172033]">{item.label}</span>
+                <item.icon size={15} className={active ? 'text-brand-primary' : 'text-app-subtle'} />
+                <span className="text-xs font-semibold text-app-text">{item.label}</span>
               </div>
-              <p className="text-[11px] text-slate-500 mt-1">{item.sub}</p>
+              <p className="text-[11px] text-app-muted mt-1">{item.sub}</p>
             </button>
           );
         })}
@@ -166,7 +166,7 @@ export default function IntelligenceLabPage() {
           </div>
 
           {/* 6-step interactive stepper */}
-          <div className="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5">
+          <div className="bg-app-surface rounded-xl border border-app-border p-4 sm:p-5">
             <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2 mb-5">
               {[
                 [1, '1. Select Students'],
@@ -179,10 +179,10 @@ export default function IntelligenceLabPage() {
                 <button
                   key={String(num)}
                   onClick={() => setStep(Number(num))}
-                  className={`px-3 py-2 rounded-xl text-xs font-bold border text-left transition ${
+                  className={`px-3 py-2 rounded-lg text-xs font-semibold border text-left transition-colors ${
                     step === Number(num)
-                      ? 'bg-[#635BFF] text-white border-[#635BFF]'
-                      : 'bg-slate-50 text-slate-600 border-slate-200 hover:bg-slate-100'
+                      ? 'bg-brand-primary text-white border-brand-primary'
+                      : 'bg-app-surface-2 text-app-muted border-app-border hover:text-app-text'
                   }`}
                 >
                   {label}
@@ -193,8 +193,8 @@ export default function IntelligenceLabPage() {
             {step === 1 && (
               <div className="space-y-4">
                 <div className="flex items-center justify-between">
-                  <h2 className="font-bold text-[#172033]">Step 1: Select Eligible Cohort Students ({activeStudents.length} selected)</h2>
-                  <button onClick={() => setStep(2)} className="text-xs font-bold text-[#635BFF] inline-flex items-center gap-1">
+                  <h2 className="font-semibold text-app-text">Step 1: Select Eligible Cohort Students ({activeStudents.length} selected)</h2>
+                  <button onClick={() => setStep(2)} className="text-xs font-semibold text-brand-primary inline-flex items-center gap-1">
                     Review Attributes <ArrowRight size={14} />
                   </button>
                 </div>
@@ -202,19 +202,19 @@ export default function IntelligenceLabPage() {
                   {students.map((s) => (
                     <label
                       key={s.id}
-                      className={`p-3 rounded-xl border cursor-pointer flex items-start gap-2.5 transition ${
-                        s.selected ? 'bg-indigo-50/50 border-[#635BFF]/40' : 'bg-white border-slate-200 opacity-65'
+                      className={`p-3 rounded-lg border cursor-pointer flex items-start gap-2.5 transition-colors ${
+                        s.selected ? 'bg-brand-primary/5 border-brand-primary/40' : 'bg-app-surface border-app-border opacity-60'
                       }`}
                     >
                       <input
                         type="checkbox"
                         checked={s.selected}
                         onChange={() => toggleStudent(s.id)}
-                        className="mt-1 accent-[#635BFF]"
+                        className="mt-1 accent-brand-primary"
                       />
                       <div className="min-w-0">
-                        <p className="text-xs font-bold text-[#172033]">{s.name}</p>
-                        <p className="text-[11px] text-slate-500">CGPA {s.cgpa} • {s.interest}</p>
+                        <p className="text-xs font-semibold text-app-text">{s.name}</p>
+                        <p className="text-[11px] text-app-muted">CGPA {s.cgpa} · {s.interest}</p>
                       </div>
                     </label>
                   ))}
@@ -225,14 +225,14 @@ export default function IntelligenceLabPage() {
             {step === 2 && (
               <div className="space-y-3">
                 <div className="flex items-center justify-between">
-                  <h2 className="font-bold text-[#172033]">Step 2: Student Attribute Feature Table</h2>
-                  <button onClick={() => setStep(3)} className="text-xs font-bold text-[#635BFF] inline-flex items-center gap-1">
+                  <h2 className="font-semibold text-app-text">Step 2: Student Attribute Feature Table</h2>
+                  <button onClick={() => setStep(3)} className="text-xs font-semibold text-brand-primary inline-flex items-center gap-1">
                     Configure K <ArrowRight size={14} />
                   </button>
                 </div>
-                <div className="overflow-x-auto rounded-xl border border-slate-200">
+                <div className="overflow-x-auto rounded-lg border border-app-border">
                   <table className="w-full text-left text-xs">
-                    <thead className="bg-slate-50 border-b border-slate-200 text-slate-600">
+                    <thead className="bg-app-surface-2 border-b border-app-border text-app-muted">
                       <tr>
                         <th className="p-3">Student</th>
                         <th className="p-3">CGPA</th>
@@ -240,19 +240,19 @@ export default function IntelligenceLabPage() {
                         <th className="p-3">Domain Preference</th>
                       </tr>
                     </thead>
-                    <tbody className="divide-y divide-slate-100">
+                    <tbody className="divide-y divide-app-border">
                       {activeStudents.map((s) => (
                         <tr key={s.id}>
-                          <td className="p-3 font-bold text-[#172033]">{s.name}</td>
+                          <td className="p-3 font-semibold text-app-text">{s.name}</td>
                           <td className="p-3 font-mono">{s.cgpa}</td>
                           <td className="p-3">
                             <div className="flex flex-wrap gap-1">
                               {s.skills.map((sk) => (
-                                <span key={sk} className="px-2 py-0.5 rounded bg-slate-100 text-slate-700 font-medium">{sk}</span>
+                                <span key={sk} className="px-2 py-0.5 rounded bg-app-surface-2 border border-app-border text-app-text font-medium">{sk}</span>
                               ))}
                             </div>
                           </td>
-                          <td className="p-3 font-semibold text-[#635BFF]">{s.interest}</td>
+                          <td className="p-3 font-semibold text-brand-primary">{s.interest}</td>
                         </tr>
                       ))}
                     </tbody>
@@ -263,9 +263,9 @@ export default function IntelligenceLabPage() {
 
             {step === 3 && (
               <div className="grid sm:grid-cols-2 gap-5">
-                <div className="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-2">
-                  <label className="text-xs font-bold text-[#172033] flex items-center gap-2">
-                    <Sliders size={14} className="text-[#635BFF]" /> Number of Candidate Groups (K): {numClusters}
+                <div className="p-4 rounded-lg bg-app-surface-2 border border-app-border space-y-2">
+                  <label className="text-xs font-semibold text-app-text flex items-center gap-2">
+                    <Sliders size={14} className="text-brand-primary" /> Number of Candidate Groups (K): {numClusters}
                   </label>
                   <input
                     type="range"
@@ -276,13 +276,13 @@ export default function IntelligenceLabPage() {
                       setNumClusters(Number(e.target.value));
                       setHasRun(false);
                     }}
-                    className="w-full accent-[#635BFF]"
+                    className="w-full accent-brand-primary"
                   />
-                  <p className="text-[11px] text-slate-500">Configures K centroids for clustering {activeStudents.length} eligible students.</p>
+                  <p className="text-[11px] text-app-muted">Configures K centroids for clustering {activeStudents.length} eligible students.</p>
                 </div>
-                <div className="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-2">
-                  <label className="text-xs font-bold text-[#172033] flex items-center gap-2">
-                    <Users size={14} className="text-[#635BFF]" /> Max Team Size Constraint: {maxTeamSize} members
+                <div className="p-4 rounded-lg bg-app-surface-2 border border-app-border space-y-2">
+                  <label className="text-xs font-semibold text-app-text flex items-center gap-2">
+                    <Users size={14} className="text-brand-primary" /> Max Team Size Constraint: {maxTeamSize} members
                   </label>
                   <input
                     type="range"
@@ -290,12 +290,12 @@ export default function IntelligenceLabPage() {
                     max={5}
                     value={maxTeamSize}
                     onChange={(e) => setMaxTeamSize(Number(e.target.value))}
-                    className="w-full accent-[#635BFF]"
+                    className="w-full accent-brand-primary"
                   />
-                  <p className="text-[11px] text-slate-500">Used to flag oversized candidate clusters during faculty review.</p>
+                  <p className="text-[11px] text-app-muted">Used to flag oversized candidate clusters during faculty review.</p>
                 </div>
                 <div className="sm:col-span-2 flex justify-end">
-                  <button onClick={() => setStep(4)} className="px-4 py-2 rounded-xl bg-[#635BFF] text-white text-xs font-bold">
+                  <button onClick={() => setStep(4)} className="px-4 py-2 rounded-lg bg-brand-primary hover:bg-brand-600 text-white text-xs font-semibold transition-colors">
                     Inspect Preprocessing Pipeline →
                   </button>
                 </div>
@@ -304,7 +304,7 @@ export default function IntelligenceLabPage() {
 
             {step === 4 && (
               <div className="space-y-4">
-                <h2 className="font-bold text-[#172033]">Step 4: Automated Data Preprocessing Checks</h2>
+                <h2 className="font-semibold text-app-text">Step 4: Automated Data Preprocessing Checks</h2>
                 <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-3">
                   {[
                     { title: '1. Data Validation', detail: `Verified ${activeStudents.length} student feature records contain non-empty skill sets.` },
@@ -312,18 +312,18 @@ export default function IntelligenceLabPage() {
                     { title: '3. Categorical Encoding', detail: 'One-hot encoded React, Python, Node.js, MySQL, Scikit-learn & domain vectors.' },
                     { title: '4. Numerical Scaling', detail: 'Normalized CGPA (0–10 scale) via StandardScaler to prevent magnitude bias.' },
                   ].map((p) => (
-                    <div key={p.title} className="p-4 rounded-xl bg-emerald-50/60 border border-emerald-200 space-y-1">
-                      <p className="text-xs font-bold text-emerald-900 flex items-center gap-1.5">
-                        <CheckCircle2 size={14} className="text-[#16A37B]" /> {p.title}
+                    <div key={p.title} className="p-4 rounded-lg bg-emerald-600/5 border border-emerald-600/20 space-y-1">
+                      <p className="text-xs font-semibold text-emerald-700 dark:text-emerald-400 flex items-center gap-1.5">
+                        <CheckCircle2 size={14} /> {p.title}
                       </p>
-                      <p className="text-xs text-slate-600 leading-relaxed">{p.detail}</p>
+                      <p className="text-xs text-app-muted leading-relaxed">{p.detail}</p>
                     </div>
                   ))}
                 </div>
                 <div className="flex justify-end">
                   <button
                     onClick={runSimulation}
-                    className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#635BFF] hover:bg-indigo-600 text-white text-xs font-bold transition"
+                    className="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg bg-brand-primary hover:bg-brand-600 text-white text-xs font-semibold transition-colors"
                   >
                     <Play size={14} /> Run K-Means Clustering Simulation
                   </button>
@@ -334,11 +334,11 @@ export default function IntelligenceLabPage() {
             {(step === 5 || step === 6) && (
               <div className="space-y-5">
                 {!hasRun ? (
-                  <div className="p-8 text-center rounded-2xl bg-slate-50 border border-dashed border-slate-300 space-y-3">
-                    <p className="text-sm font-bold text-[#172033]">Ready to partition {activeStudents.length} students into K = {numClusters} candidate groups</p>
+                  <div className="p-8 text-center rounded-xl bg-app-surface-2 border border-dashed border-app-border-strong space-y-3">
+                    <p className="text-sm font-semibold text-app-text">Ready to partition {activeStudents.length} students into K = {numClusters} candidate groups</p>
                     <button
                       onClick={runSimulation}
-                      className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#635BFF] text-white text-xs font-bold hover:bg-indigo-600"
+                      className="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg bg-brand-primary hover:bg-brand-600 text-white text-xs font-semibold transition-colors"
                     >
                       <Play size={14} /> Execute Simulated Clustering
                     </button>
@@ -349,35 +349,35 @@ export default function IntelligenceLabPage() {
                       {clusters.map((c) => {
                         const approved = !!approvedClusters[c.clusterId];
                         return (
-                          <div key={c.clusterId} className="p-4 rounded-2xl bg-slate-50 border border-slate-200 flex flex-col justify-between space-y-3">
+                          <div key={c.clusterId} className="p-4 rounded-xl bg-app-surface-2 border border-app-border flex flex-col justify-between space-y-3">
                             <div>
                               <div className="flex items-center justify-between gap-2">
-                                <span className="text-xs font-extrabold text-[#635BFF] uppercase">{c.label}</span>
-                                <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full border ${
-                                  c.sizeValid ? 'bg-emerald-50 text-emerald-700 border-emerald-200' : 'bg-rose-50 text-rose-700 border-rose-200'
+                                <span className="text-xs font-mono font-semibold text-brand-primary uppercase">{c.label}</span>
+                                <span className={`text-[10px] font-semibold px-2 py-0.5 rounded-md border ${
+                                  c.sizeValid ? 'bg-emerald-600/10 text-emerald-700 dark:text-emerald-400 border-emerald-600/20' : 'bg-red-600/10 text-red-700 dark:text-red-400 border-red-600/20'
                                 }`}>
-                                  {c.members.length} members {c.sizeValid ? '(Valid Size)' : '(Check Size)'}
+                                  {c.members.length} members {c.sizeValid ? '(Valid)' : '(Check Size)'}
                                 </span>
                               </div>
                               <div className="mt-2.5 space-y-1.5">
                                 {c.members.map((m) => (
-                                  <div key={m.id} className="p-2 rounded-lg bg-white border border-slate-200 flex items-center justify-between text-xs">
-                                    <span className="font-bold text-[#172033]">{m.name}</span>
-                                    <span className="text-slate-500 font-mono">CGPA {m.cgpa}</span>
+                                  <div key={m.id} className="p-2 rounded-md bg-app-surface border border-app-border flex items-center justify-between text-xs">
+                                    <span className="font-medium text-app-text">{m.name}</span>
+                                    <span className="text-app-subtle font-mono">CGPA {m.cgpa}</span>
                                   </div>
                                 ))}
                               </div>
-                              <div className="mt-3 text-[11px] text-slate-600 space-y-1">
+                              <div className="mt-3 text-[11px] text-app-muted space-y-1">
                                 <p><strong>Avg CGPA:</strong> {c.avgCgpa} · <strong>Skill Coverage:</strong> {c.coveragePct}%</p>
                                 <p><strong>Combined Skills:</strong> {c.skillSet.join(', ')}</p>
                               </div>
                             </div>
                             <button
                               onClick={() => setApprovedClusters((prev) => ({ ...prev, [c.clusterId]: !prev[c.clusterId] }))}
-                              className={`w-full py-2 rounded-xl text-xs font-bold transition ${
+                              className={`w-full py-2 rounded-lg text-xs font-semibold transition-colors ${
                                 approved
-                                  ? 'bg-[#16A37B] text-white'
-                                  : 'bg-white border border-slate-300 text-[#172033] hover:border-[#635BFF]'
+                                  ? 'bg-emerald-700 text-white'
+                                  : 'bg-app-surface border border-app-border-strong text-app-text hover:border-brand-primary'
                               }`}
                             >
                               {approved ? '✓ Faculty Approved (Simulation)' : 'Approve as Faculty Coordinator'}
@@ -389,31 +389,31 @@ export default function IntelligenceLabPage() {
 
                     {/* Visual Chart + Explanation Panel */}
                     <div className="grid lg:grid-cols-2 gap-4">
-                      <div className="p-4 rounded-2xl bg-white border border-slate-200">
-                        <h3 className="text-xs font-extrabold uppercase tracking-wider text-slate-500 mb-3">
+                      <div className="p-4 rounded-xl bg-app-surface border border-app-border">
+                        <h3 className="text-xs font-semibold uppercase tracking-wider text-app-subtle mb-3">
                           Cluster Balance Comparison (Simulation Metrics)
                         </h3>
                         <div className="h-52">
                           <ResponsiveContainer width="100%" height="100%">
                             <BarChart data={chartData}>
-                              <CartesianGrid strokeDasharray="3 3" stroke="#E2E8F0" />
-                              <XAxis dataKey="name" tick={{ fontSize: 11 }} />
-                              <YAxis tick={{ fontSize: 11 }} />
+                              <CartesianGrid strokeDasharray="3 3" stroke="rgb(var(--border))" />
+                              <XAxis dataKey="name" tick={{ fontSize: 11, fill: 'rgb(var(--text-muted))' }} />
+                              <YAxis tick={{ fontSize: 11, fill: 'rgb(var(--text-muted))' }} />
                               <Tooltip />
                               <Legend wrapperStyle={{ fontSize: 11 }} />
-                              <Bar dataKey="Avg CGPA (x10)" fill="#635BFF" radius={[4, 4, 0, 0]} />
-                              <Bar dataKey="Skill Coverage %" fill="#42DDF5" radius={[4, 4, 0, 0]} />
+                              <Bar dataKey="Avg CGPA (x10)" fill="#1D4ED8" radius={[4, 4, 0, 0]} />
+                              <Bar dataKey="Skill Coverage %" fill="#C2410C" radius={[4, 4, 0, 0]} />
                             </BarChart>
                           </ResponsiveContainer>
                         </div>
                       </div>
 
-                      <div className="p-5 rounded-2xl bg-[#080D1C] text-white space-y-3 border border-slate-800">
-                        <h3 className="text-sm font-extrabold text-[#42DDF5]">Why were these students grouped together?</h3>
-                        <ul className="space-y-2 text-xs text-slate-300">
-                          <li>• <strong>Academic Equilibrium:</strong> Stratified distribution keeps mean group CGPA within tight bounds so high/medium scorers collaborate effectively.</li>
-                          <li>• <strong>Cross-Stack Coverage:</strong> Each cluster balances Frontend (React/UI), Backend (Node/MySQL), and AI/Testing tags to reduce single-skill bottlenecks.</li>
-                          <li>• <strong>Human Gate:</strong> Clusters remain strictly <em>Proposed</em> until a Faculty Guide reviews team dynamics and clicks Approve.</li>
+                      <div className="p-5 rounded-xl bg-[#14181F] text-[#F2F4F7] space-y-3 border border-[#2A313D]">
+                        <h3 className="text-sm font-semibold text-[#EA7347]">Why were these students grouped together?</h3>
+                        <ul className="space-y-2 text-xs text-[#A4ACB9]">
+                          <li>• <strong className="text-[#F2F4F7]">Academic Equilibrium:</strong> Stratified distribution keeps mean group CGPA within tight bounds so high/medium scorers collaborate effectively.</li>
+                          <li>• <strong className="text-[#F2F4F7]">Cross-Stack Coverage:</strong> Each cluster balances Frontend (React/UI), Backend (Node/MySQL), and AI/Testing tags to reduce single-skill bottlenecks.</li>
+                          <li>• <strong className="text-[#F2F4F7]">Human Gate:</strong> Clusters remain strictly <em>Proposed</em> until a Faculty Guide reviews team dynamics and clicks Approve.</li>
                         </ul>
                       </div>
                     </div>
@@ -427,26 +427,26 @@ export default function IntelligenceLabPage() {
 
       {/* TAB B: RESEARCH GAP STUDIO */}
       {tab === 'gap' && (
-        <div className="bg-white rounded-2xl border border-slate-200 p-6 space-y-5">
+        <div className="bg-app-surface rounded-xl border border-app-border p-6 space-y-5">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div>
-              <h2 className="text-xl font-extrabold text-[#172033]">Discover the Research Gap Behind Your Next Innovation</h2>
-              <p className="text-xs text-slate-500 mt-1">
+              <h2 className="text-xl font-semibold font-display text-app-text">Structured Research Gap Analysis</h2>
+              <p className="text-xs text-app-muted mt-1">
                 Structured academic guidance workspace. Suggestions are heuristic guidance only — always verify novelty against real IEEE/ACM/Scopus literature.
               </p>
             </div>
-            <Link to="/app/research-gap" className="px-4 py-2 rounded-xl bg-[#635BFF] text-white text-xs font-bold shrink-0">
+            <Link to="/app/research-gap" className="px-4 py-2 rounded-lg bg-brand-primary hover:bg-brand-600 text-white text-xs font-semibold shrink-0 transition-colors">
               Launch Full Analyzer →
             </Link>
           </div>
 
-          <div className="flex flex-wrap gap-2 border-b border-slate-100 pb-3">
+          <div className="flex flex-wrap gap-2 border-b border-app-border pb-3">
             {(['Overview', 'Research Gap', 'Existing Approaches', 'Opportunities', 'Report'] as const).map((t) => (
               <button
                 key={t}
                 onClick={() => setGapTab(t)}
-                className={`px-3.5 py-1.5 rounded-lg text-xs font-bold transition ${
-                  gapTab === t ? 'bg-[#080D1C] text-white' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
+                className={`px-3.5 py-1.5 rounded-md text-xs font-semibold transition-colors ${
+                  gapTab === t ? 'bg-app-text text-app-bg' : 'bg-app-surface-2 text-app-muted hover:text-app-text'
                 }`}
               >
                 {t}
@@ -454,8 +454,8 @@ export default function IntelligenceLabPage() {
             ))}
           </div>
 
-          <div className="p-4 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-700 leading-relaxed space-y-2">
-            <p className="font-bold text-[#172033] text-sm">Sample View — {gapTab} (ProjectSphere Topic)</p>
+          <div className="p-4 rounded-lg bg-app-surface-2 border border-app-border text-xs text-app-muted leading-relaxed space-y-2">
+            <p className="font-semibold text-app-text text-sm">Sample View — {gapTab} (ProjectSphere Topic)</p>
             {gapTab === 'Overview' && <p>Problem Understanding: Final-year project administration lacks unified linkage between skill-balanced team creation, Kanban tracking, and structured faculty review workflows.</p>}
             {gapTab === 'Research Gap' && <p>Candidate Gap: Existing academic LMS platforms archive final PDFs but omit multi-attribute clustering with human sign-off and real-time engineering milestone visibility.</p>}
             {gapTab === 'Existing Approaches' && <p>Comparison Summary: Excel spreadsheets lack RBAC/history; Moodle lacks team sprints; Trello lacks university rubric approvals and GitHub synchronization.</p>}
@@ -467,13 +467,13 @@ export default function IntelligenceLabPage() {
 
       {/* TAB C: AI PROJECT RECOMMENDATIONS (PROTOTYPE) */}
       {tab === 'recommend' && (
-        <div className="bg-white rounded-2xl border border-slate-200 p-6 space-y-4">
+        <div className="bg-app-surface rounded-xl border border-app-border p-6 space-y-4">
           <div className="flex items-center justify-between flex-wrap gap-2">
             <div>
-              <span className="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-violet-50 text-violet-700 border border-violet-200">
-                Future / Stage I Prototype Capability
+              <span className="font-mono text-[11px] font-semibold px-2.5 py-0.5 rounded-md bg-app-surface-2 text-brand-accent border border-app-border">
+                Stage I Prototype Capability
               </span>
-              <h2 className="text-lg font-extrabold text-[#172033] mt-1">AI Project Topic & Industry Match Recommendations</h2>
+              <h2 className="text-lg font-semibold font-display text-app-text mt-1.5">Project Topic & Industry Match Recommendations</h2>
             </div>
           </div>
           <div className="grid md:grid-cols-3 gap-4">
@@ -497,16 +497,16 @@ export default function IntelligenceLabPage() {
                 why: 'Matches security-oriented member interests and leverages clean REST + relational schema patterns.',
               },
             ].map((rec) => (
-              <div key={rec.title} className="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-2.5">
-                <span className="text-[10px] font-bold uppercase text-[#635BFF]">{rec.domain}</span>
-                <h3 className="font-bold text-sm text-[#172033]">{rec.title}</h3>
+              <div key={rec.title} className="p-4 rounded-xl bg-app-surface-2 border border-app-border space-y-2.5">
+                <span className="text-[10px] font-mono font-semibold uppercase text-brand-primary">{rec.domain}</span>
+                <h3 className="font-semibold text-sm text-app-text">{rec.title}</h3>
                 <div className="flex flex-wrap gap-1">
                   {rec.skills.map((s) => (
-                    <span key={s} className="text-[10px] px-2 py-0.5 rounded bg-white border border-slate-200 font-semibold">{s}</span>
+                    <span key={s} className="text-[10px] px-2 py-0.5 rounded bg-app-surface border border-app-border font-medium text-app-text">{s}</span>
                   ))}
                 </div>
-                <p className="text-xs text-slate-600 leading-relaxed">
-                  <strong className="text-[#172033]">Why suggested:</strong> {rec.why}
+                <p className="text-xs text-app-muted leading-relaxed">
+                  <strong className="text-app-text">Why suggested:</strong> {rec.why}
                 </p>
               </div>
             ))}
@@ -516,15 +516,15 @@ export default function IntelligenceLabPage() {
 
       {/* TAB D: PROJECT PROGRESS INSIGHTS */}
       {tab === 'insights' && (
-        <div className="bg-white rounded-2xl border border-slate-200 p-6 space-y-4">
+        <div className="bg-app-surface rounded-xl border border-app-border p-6 space-y-4">
           <div className="flex items-start justify-between gap-3 flex-wrap">
             <div>
-              <h2 className="text-lg font-extrabold text-[#172033]">Project Health & Record-Backed Signals</h2>
-              <p className="text-xs text-slate-500 mt-0.5">
+              <h2 className="text-lg font-semibold font-display text-app-text">Project Health & Record-Backed Signals</h2>
+              <p className="text-xs text-app-muted mt-0.5">
                 Transparent breakdown of task and milestone records. Missing optional data is never treated as confirmed project inactivity.
               </p>
             </div>
-            <Link to="/app/kanban" className="text-xs font-bold text-[#635BFF] inline-flex items-center gap-1">
+            <Link to="/app/kanban" className="text-xs font-semibold text-brand-primary inline-flex items-center gap-1 hover:underline">
               Manage Tasks in Kanban <Layers size={14} />
             </Link>
           </div>
@@ -535,15 +535,15 @@ export default function IntelligenceLabPage() {
               { label: 'Overdue Items Flagged', value: '1', source: 'Influenced by: Stage I Poster PDF due-date check' },
               { label: 'Submission State', value: 'Under Review', source: 'Source: Documents Center v2 Synopsis record' },
             ].map((card) => (
-              <div key={card.label} className="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-1">
-                <p className="text-xs font-semibold text-slate-500">{card.label}</p>
-                <p className="text-2xl font-extrabold text-[#172033]">{card.value}</p>
-                <p className="text-[11px] text-[#635BFF] font-medium">{card.source}</p>
+              <div key={card.label} className="p-4 rounded-xl bg-app-surface-2 border border-app-border space-y-1">
+                <p className="text-xs font-semibold text-app-muted">{card.label}</p>
+                <p className="text-2xl font-bold font-display text-app-text tabular-nums">{card.value}</p>
+                <p className="text-[11px] text-brand-primary font-medium">{card.source}</p>
               </div>
             ))}
           </div>
-          <div className="p-4 rounded-xl bg-blue-50 border border-blue-200 flex items-start gap-2.5 text-xs text-blue-900">
-            <AlertCircle size={16} className="shrink-0 mt-0.5 text-blue-600" />
+          <div className="p-4 rounded-lg bg-brand-primary/5 border border-brand-primary/20 flex items-start gap-2.5 text-xs text-app-text">
+            <AlertCircle size={16} className="shrink-0 mt-0.5 text-brand-primary" />
             <span>
               <strong>Signal Attribution Notice:</strong> When a repository is disconnected or unconfigured, GitHub commit counts are shown as <em>Not Connected</em> rather than zero student effort.
             </span>
