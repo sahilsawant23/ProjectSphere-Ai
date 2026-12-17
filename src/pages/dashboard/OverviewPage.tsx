@@ -1,19 +1,24 @@
-import { useState } from 'react';
+import { motion } from 'framer-motion';
 import {
   TrendingUp, GitCommit, Zap, Trophy, Calendar, Clock, AlertTriangle, ArrowRight,
-  CheckCircle2, Sparkles, Target, BookOpen, GitPullRequest, MessageSquare,
-  FileText, Users, Building2, ShieldCheck, ClipboardList, Mic, GraduationCap,
+  CheckCircle2, Sparkles, Target, Flame, Award, BookOpen, GitPullRequest, MessageSquare,
+  Moon, Bug, FileText, Users, Building2, ShieldCheck, ClipboardList, Mic, GraduationCap,
   type LucideIcon,
 } from 'lucide-react';
-import { Badge } from '@/components/ui';
+
+const ACH_ICONS: Record<string, LucideIcon> = { GitCommit, Zap, BookOpen, Moon, Bug, Award };
+import { Card, StatCard, Badge } from '@/components/ui';
 import {
-  projectProgress, commitActivity, leaderboard, upcomingMeetings,
+  projectProgress, commitActivity, skillRadar, innovationTrend,
+  leaderboard, upcomingMeetings, achievements,
 } from '@/data/dashboard';
 import {
-  AreaChart, Area, BarChart, Bar, ResponsiveContainer, Tooltip, XAxis, YAxis,
+  AreaChart, Area, BarChart, Bar, RadarChart, PolarGrid, PolarAngleAxis, Radar,
+  ResponsiveContainer, Tooltip, XAxis, YAxis,
 } from 'recharts';
 import { useAuth } from '@/store/auth';
 import { useNavigate } from 'react-router-dom';
+
 import type { Role } from '@/types';
 
 const ROLE_OVERVIEW: Record<
@@ -22,68 +27,68 @@ const ROLE_OVERVIEW: Record<
     subtitle: string;
     primaryBtn: { label: string; path: string };
     secondaryBtn: { label: string; path: string };
-    stats: Array<{ label: string; value: string; sub: string; trend: number }>;
+    stats: Array<{ label: string; value: string; sub: string; trend: number; icon: LucideIcon; accent: string }>;
     suggestions: Array<{ t: string; c: string; icon: LucideIcon }>;
-    quick: Array<{ l: string; i: LucideIcon; p: string }>;
+    quick: Array<{ l: string; i: LucideIcon; c: string; p: string }>;
   }
 > = {
   student: {
-    subtitle: 'Group D-17 capstone workspace and milestone status.',
+    subtitle: 'Here is your ProjectSphere workspace & sprint snapshot.',
     primaryBtn: { label: 'Run AI Agent', path: '/app/agents' },
-    secondaryBtn: { label: 'Kanban Board', path: '/app/kanban' },
+    secondaryBtn: { label: 'Tasks', path: '/app/kanban' },
     stats: [
-      { label: 'Milestone Completion', value: '88%', sub: 'Group D-17 · Stage I', trend: 11 },
-      { label: 'Rubric Readiness', value: '91 / 100', sub: 'SRS, ERD & UI verified', trend: 8 },
-      { label: 'Weekly Commits', value: '47', sub: 'ProjectSphere-Ai repo', trend: 12 },
-      { label: 'Cohort Standing', value: '#1', sub: 'CSE Final Year', trend: 2 },
+      { label: 'Project Progress', value: '88%', sub: 'ProjectSphere AI (D-17)', trend: 11, icon: TrendingUp, accent: 'emerald' },
+      { label: 'Innovation Score', value: '91', sub: 'Top 3% in CSE dept', trend: 8, icon: Zap, accent: 'sky' },
+      { label: 'Commits this week', value: '190', sub: 'Vercel auto-deploy active', trend: 19, icon: GitCommit, accent: 'violet' },
+      { label: 'Leaderboard Rank', value: '#1', sub: 'CSE Final Year', trend: 2, icon: Trophy, accent: 'amber' },
     ],
     suggestions: [
       { t: 'Stage I synopsis & A3 poster verified — ready for viva demo.', c: 'emerald', icon: CheckCircle2 },
-      { t: 'Run Research Gap Analyzer to verify IEEE survey novelty.', c: 'sky', icon: FileText },
-      { t: 'Team sprint velocity rose 11% ahead of final Stage I review.', c: 'emerald', icon: TrendingUp },
+      { t: 'Run Research Gap Analyzer to verify IEEE paper novelty.', c: 'sky', icon: FileText },
+      { t: 'Your team velocity rose 11% ahead of final submission.', c: 'emerald', icon: TrendingUp },
     ],
     quick: [
-      { l: 'Task Board', i: CheckCircle2, p: '/app/kanban' },
-      { l: 'AI Agents', i: Sparkles, p: '/app/agents' },
-      { l: 'Analytics', i: TrendingUp, p: '/app/analytics' },
-      { l: 'GitHub Repo', i: GitPullRequest, p: '/app/github' },
-      { l: 'Gap Analyzer', i: BookOpen, p: '/app/research-gap' },
-      { l: 'Messages', i: MessageSquare, p: '/app/messages' },
+      { l: 'New Task', i: CheckCircle2, c: 'emerald', p: '/app/kanban' },
+      { l: 'Run AI Agent', i: Sparkles, c: 'sky', p: '/app/agents' },
+      { l: 'View Analytics', i: TrendingUp, c: 'violet', p: '/app/analytics' },
+      { l: 'GitHub Repo', i: GitPullRequest, c: 'rose', p: '/app/github' },
+      { l: 'Gap Analyzer', i: BookOpen, c: 'amber', p: '/app/research-gap' },
+      { l: 'Messages', i: MessageSquare, c: 'teal', p: '/app/messages' },
     ],
   },
   faculty: {
-    subtitle: 'Assigned student cohorts, early risk alerts, and proposal reviews.',
+    subtitle: 'Monitor mentored cohorts, early risk alerts, and proposal approvals.',
     primaryBtn: { label: 'Monitor Students', path: '/app/students' },
     secondaryBtn: { label: 'Approvals (5)', path: '/app/approvals' },
     stats: [
-      { label: 'Assigned Students', value: '9', sub: 'Across 4 project groups', trend: 6 },
-      { label: 'Pending Approvals', value: '5', sub: 'Synopses & SRS docs', trend: 4 },
-      { label: 'Active Risk Alerts', value: '4', sub: '2 High risk (Group D-08)', trend: -12 },
-      { label: 'Avg Team Progress', value: '74%', sub: 'D-17 leads at 90%', trend: 9 },
+      { label: 'Assigned Students', value: '9', sub: 'Across 4 project groups', trend: 6, icon: GraduationCap, accent: 'emerald' },
+      { label: 'Pending Approvals', value: '5', sub: 'Synopses & SRS docs', trend: 4, icon: ClipboardList, accent: 'sky' },
+      { label: 'Active Risk Alerts', value: '4', sub: '2 High risk (Group D-08)', trend: -12, icon: AlertTriangle, accent: 'rose' },
+      { label: 'Avg Team Progress', value: '74%', sub: 'D-17 leads at 90%', trend: 9, icon: TrendingUp, accent: 'amber' },
     ],
     suggestions: [
-      { t: 'Group D-08 (SmartGrid) has 0 commits in 9 days — send check-in.', c: 'amber', icon: AlertTriangle },
+      { t: 'Group D-08 (SmartGrid) has 0 commits in 9 days — send nudge.', c: 'amber', icon: AlertTriangle },
       { t: 'Group D-17 Stage I synopsis & diagrams ready for sign-off.', c: 'emerald', icon: CheckCircle2 },
       { t: 'Review MediScan AI dataset preprocessing milestone today.', c: 'sky', icon: FileText },
     ],
     quick: [
-      { l: 'Student Monitor', i: GraduationCap, p: '/app/students' },
-      { l: 'Approvals Queue', i: ClipboardList, p: '/app/approvals' },
-      { l: 'AI Agents', i: Sparkles, p: '/app/agents' },
-      { l: 'Cohort Analytics', i: TrendingUp, p: '/app/analytics' },
-      { l: 'Calendar', i: Calendar, p: '/app/calendar' },
-      { l: 'Messages', i: MessageSquare, p: '/app/messages' },
+      { l: 'Student Monitor', i: GraduationCap, c: 'emerald', p: '/app/students' },
+      { l: 'Approvals Queue', i: ClipboardList, c: 'sky', p: '/app/approvals' },
+      { l: 'AI Agents', i: Sparkles, c: 'violet', p: '/app/agents' },
+      { l: 'Cohort Analytics', i: TrendingUp, c: 'rose', p: '/app/analytics' },
+      { l: 'Schedule Sync', i: Calendar, c: 'amber', p: '/app/calendar' },
+      { l: 'Messages', i: MessageSquare, c: 'teal', p: '/app/messages' },
     ],
   },
   hod: {
-    subtitle: 'Department oversight across teams, K-Means grouping, and faculty workload.',
-    primaryBtn: { label: 'Dept & K-Means', path: '/app/departments' },
+    subtitle: 'Department-wide oversight across teams, K-Means grouping, and faculty workload.',
+    primaryBtn: { label: 'Dept & K-Means Teams', path: '/app/departments' },
     secondaryBtn: { label: 'Faculty Workload', path: '/app/faculty' },
     stats: [
-      { label: 'Department Teams', value: '36', sub: '142 CSE Final Year Students', trend: 12 },
-      { label: 'Faculty Guides', value: '14', sub: 'Avg 2.6 groups per mentor', trend: 5 },
-      { label: 'At-Risk Projects', value: '3', sub: 'Automated early risk flag', trend: -8 },
-      { label: 'Stage I Readiness', value: '86%', sub: '31 / 36 groups approved', trend: 14 },
+      { label: 'Department Teams', value: '36', sub: '142 CSE Final Year Students', trend: 12, icon: Building2, accent: 'emerald' },
+      { label: 'Faculty Guides', value: '14', sub: 'Avg 2.6 groups per mentor', trend: 5, icon: Users, accent: 'sky' },
+      { label: 'At-Risk Projects', value: '3', sub: 'Automated early risk flag', trend: -8, icon: AlertTriangle, accent: 'rose' },
+      { label: 'Stage I Readiness', value: '86%', sub: '31 / 36 groups approved', trend: 14, icon: CheckCircle2, accent: 'amber' },
     ],
     suggestions: [
       { t: 'Run K-Means clustering rebalance on unassigned elective cohort.', c: 'sky', icon: Sparkles },
@@ -91,23 +96,23 @@ const ROLE_OVERVIEW: Record<
       { t: 'Export NAAC/NBA Stage I compliance summary before tomorrow.', c: 'emerald', icon: FileText },
     ],
     quick: [
-      { l: 'Dept & K-Means', i: Building2, p: '/app/departments' },
-      { l: 'Faculty Workload', i: Users, p: '/app/faculty' },
-      { l: 'Risk Monitor', i: GraduationCap, p: '/app/students' },
-      { l: 'Dept Projects', i: Target, p: '/app/projects' },
-      { l: 'HOD Approvals', i: ClipboardList, p: '/app/approvals' },
-      { l: 'Analytics', i: TrendingUp, p: '/app/analytics' },
+      { l: 'Dept & K-Means', i: Building2, c: 'emerald', p: '/app/departments' },
+      { l: 'Faculty Workload', i: Users, c: 'sky', p: '/app/faculty' },
+      { l: 'Risk Monitor', i: GraduationCap, c: 'rose', p: '/app/students' },
+      { l: 'Dept Projects', i: Target, c: 'violet', p: '/app/projects' },
+      { l: 'HOD Approvals', i: ClipboardList, c: 'amber', p: '/app/approvals' },
+      { l: 'Analytics', i: TrendingUp, c: 'teal', p: '/app/analytics' },
     ],
   },
   admin: {
-    subtitle: 'Platform governance, RBAC user provisioning, and security audit logs.',
+    subtitle: 'Platform governance, RBAC user provisioning, security logs, and system health.',
     primaryBtn: { label: 'Security & JWT Logs', path: '/app/logs' },
     secondaryBtn: { label: 'Users & RBAC', path: '/app/users' },
     stats: [
-      { label: 'Registered Accounts', value: '10+', sub: '7 active RBAC roles', trend: 18 },
-      { label: 'Active Departments', value: '4', sub: 'CSE, IT, ECE, Mech', trend: 5 },
-      { label: 'Auth Integrity', value: '99.9%', sub: 'HS256 JWT + Scrypt', trend: 4 },
-      { label: 'Pending Approvals', value: '4', sub: 'Proposals & industry posts', trend: 2 },
+      { label: 'Registered Accounts', value: '10+', sub: '7 active RBAC roles', trend: 18, icon: Users, accent: 'emerald' },
+      { label: 'Active Departments', value: '4', sub: 'CSE, IT, ECE, Mech', trend: 5, icon: Building2, accent: 'sky' },
+      { label: 'Auth Security Status', value: '99.9%', sub: 'HS256 JWT + 2FA OTP', trend: 4, icon: ShieldCheck, accent: 'violet' },
+      { label: 'Pending Approvals', value: '4', sub: 'Proposals & industry posts', trend: 2, icon: ClipboardList, accent: 'amber' },
     ],
     suggestions: [
       { t: 'All 7 RBAC roles verified with route-level JWT guard enforcement.', c: 'emerald', icon: ShieldCheck },
@@ -115,71 +120,71 @@ const ROLE_OVERVIEW: Record<
       { t: '1 pending industry problem listing awaiting admin publication.', c: 'amber', icon: AlertTriangle },
     ],
     quick: [
-      { l: 'Security & JWT', i: ShieldCheck, p: '/app/logs' },
-      { l: 'Users & RBAC', i: Users, p: '/app/users' },
-      { l: 'Departments', i: Building2, p: '/app/departments' },
-      { l: 'All Projects', i: Target, p: '/app/projects' },
-      { l: 'Approvals', i: ClipboardList, p: '/app/approvals' },
-      { l: 'Settings', i: Sparkles, p: '/app/settings' },
+      { l: 'Security & JWT', i: ShieldCheck, c: 'emerald', p: '/app/logs' },
+      { l: 'Users & RBAC', i: Users, c: 'sky', p: '/app/users' },
+      { l: 'Departments', i: Building2, c: 'violet', p: '/app/departments' },
+      { l: 'All Projects', i: Target, c: 'rose', p: '/app/projects' },
+      { l: 'Approvals', i: ClipboardList, c: 'amber', p: '/app/approvals' },
+      { l: 'Settings', i: Sparkles, c: 'teal', p: '/app/settings' },
     ],
   },
   industry: {
-    subtitle: 'Publish problem statements, mentor campus teams, and review interns.',
+    subtitle: 'Publish real-world problem statements, mentor campus teams, and review interns.',
     primaryBtn: { label: 'Problems & Interns', path: '/app/interns' },
     secondaryBtn: { label: 'Candidate Pool', path: '/app/talent' },
     stats: [
-      { label: 'Published Problems', value: '4', sub: '2 matched with CSE cohorts', trend: 25 },
-      { label: 'Active Interns', value: '8', sub: 'Sandip University D-17 & D-12', trend: 14 },
-      { label: 'PRs Reviewed', value: '34', sub: 'GitHub mentor integration', trend: 16 },
-      { label: 'Internship Offers', value: '3', sub: 'Shortlisted from Stage I', trend: 20 },
+      { label: 'Published Problems', value: '4', sub: '2 matched with CSE cohorts', trend: 25, icon: Sparkles, accent: 'emerald' },
+      { label: 'Active Interns', value: '8', sub: 'Sandip University D-17 & D-12', trend: 14, icon: GraduationCap, accent: 'sky' },
+      { label: 'PRs Reviewed', value: '34', sub: 'GitHub mentor integration', trend: 16, icon: GitCommit, accent: 'violet' },
+      { label: 'Pre-Placement Offers', value: '3', sub: 'Shortlisted from Stage I', trend: 20, icon: Trophy, accent: 'amber' },
     ],
     suggestions: [
-      { t: 'Group D-17 completed Auth + RBAC architecture milestone ahead of schedule.', c: 'emerald', icon: CheckCircle2 },
+      { t: 'Group D-17 completed Auth + RBAC architecture milestone ahead of SLA.', c: 'emerald', icon: CheckCircle2 },
       { t: '2 open industry problem statements need mentor assignment.', c: 'amber', icon: AlertTriangle },
-      { t: 'Inspect recent commit activity on ProjectSphere-Ai repository.', c: 'sky', icon: GitPullRequest },
+      { t: 'Inspect live commit activity on ProjectSphere-Ai repository.', c: 'sky', icon: GitPullRequest },
     ],
     quick: [
-      { l: 'Post Problem', i: Sparkles, p: '/app/interns' },
-      { l: 'Sponsored Teams', i: Target, p: '/app/projects' },
-      { l: 'Candidate Pool', i: Users, p: '/app/talent' },
-      { l: 'Mentor Reviews', i: ClipboardList, p: '/app/reviews' },
-      { l: 'Repo Activity', i: GitPullRequest, p: '/app/github' },
-      { l: 'Sync Calendar', i: Calendar, p: '/app/calendar' },
+      { l: 'Post Problem', i: Sparkles, c: 'emerald', p: '/app/interns' },
+      { l: 'Sponsored Teams', i: Target, c: 'sky', p: '/app/projects' },
+      { l: 'Candidate Pool', i: Users, c: 'violet', p: '/app/talent' },
+      { l: 'Mentor Reviews', i: ClipboardList, c: 'rose', p: '/app/reviews' },
+      { l: 'Repo Activity', i: GitPullRequest, c: 'amber', p: '/app/github' },
+      { l: 'Sync Calendar', i: Calendar, c: 'teal', p: '/app/calendar' },
     ],
   },
   recruiter: {
-    subtitle: 'Discover consented final-year builders, portfolios, and interview slots.',
+    subtitle: 'Discover verified final-year builders, GitHub activity, and schedule campus interviews.',
     primaryBtn: { label: 'Talent Pool', path: '/app/talent' },
     secondaryBtn: { label: 'Interviews', path: '/app/calendar' },
     stats: [
-      { label: 'Verified Candidates', value: '142', sub: 'CSE & IT Final Year', trend: 15 },
-      { label: 'Shortlisted Talent', value: '6', sub: 'Top 5% Capstone Review', trend: 12 },
-      { label: 'Avg Portfolio Score', value: '89', sub: 'Approved public showcases', trend: 9 },
-      { label: 'Scheduled Interviews', value: '4', sub: 'Campus slots this week', trend: 18 },
+      { label: 'Verified Candidates', value: '142', sub: 'CSE & IT Final Year', trend: 15, icon: GraduationCap, accent: 'emerald' },
+      { label: 'Shortlisted Talent', value: '6', sub: 'Top 5% Innovation Score', trend: 12, icon: Trophy, accent: 'sky' },
+      { label: 'Avg GitHub Score', value: '89', sub: 'Live commit verification', trend: 9, icon: GitCommit, accent: 'violet' },
+      { label: 'Scheduled Interviews', value: '4', sub: 'Tomorrow & Friday slots', trend: 18, icon: Calendar, accent: 'amber' },
     ],
     suggestions: [
-      { t: 'Tanvi Deore & Sahil Sawant rank top in Full-Stack + AI rubric.', c: 'emerald', icon: Trophy },
-      { t: 'Inspect public repository architecture before tomorrow interview slot.', c: 'sky', icon: GitPullRequest },
-      { t: 'Compare cohort standings across 4 capstone domains.', c: 'amber', icon: TrendingUp },
+      { t: 'Tanvi Deore & Sahil Sawant rank top 2% in Full-Stack + AI rubric.', c: 'emerald', icon: Trophy },
+      { t: 'Inspect live GitHub commit history before tomorrow interview slot.', c: 'sky', icon: GitPullRequest },
+      { t: 'Compare leaderboard scores across 4 capstone domains.', c: 'amber', icon: TrendingUp },
     ],
     quick: [
-      { l: 'Talent Pool', i: GraduationCap, p: '/app/talent' },
-      { l: 'Showcase', i: Target, p: '/app/projects' },
-      { l: 'Cohort Directory', i: Trophy, p: '/app/leaderboard' },
-      { l: 'GitHub Stats', i: GitPullRequest, p: '/app/github' },
-      { l: 'Interviews', i: Calendar, p: '/app/calendar' },
-      { l: 'Messages', i: MessageSquare, p: '/app/messages' },
+      { l: 'Talent Pool', i: GraduationCap, c: 'emerald', p: '/app/talent' },
+      { l: 'Showcase', i: Target, c: 'sky', p: '/app/projects' },
+      { l: 'Leaderboard', i: Trophy, c: 'violet', p: '/app/leaderboard' },
+      { l: 'GitHub Stats', i: GitPullRequest, c: 'rose', p: '/app/github' },
+      { l: 'Interviews', i: Calendar, c: 'amber', p: '/app/calendar' },
+      { l: 'Messages', i: MessageSquare, c: 'teal', p: '/app/messages' },
     ],
   },
   examiner: {
-    subtitle: 'Conduct Stage I rubric scoring, viva checks, and submission audits.',
+    subtitle: 'Conduct fair Stage I rubric scoring, run AI Viva evaluations, and audit submissions.',
     primaryBtn: { label: 'Rubric Evaluation', path: '/app/reviews' },
     secondaryBtn: { label: 'AI Viva Examiner', path: '/app/viva' },
     stats: [
-      { label: 'Assigned Groups', value: '4', sub: 'D-17, D-12, D-19, D-08', trend: 5 },
-      { label: 'Pending Reviews', value: '4', sub: 'Stage I Synopsis & PPTs', trend: 10 },
-      { label: 'Viva Bank Ready', value: '92%', sub: 'Adaptive rubric questions', trend: 14 },
-      { label: 'Audit Trail', value: '100%', sub: 'Signed examiner timestamps', trend: 8 },
+      { label: 'Assigned Groups', value: '4', sub: 'D-17, D-12, D-19, D-08', trend: 5, icon: Users, accent: 'emerald' },
+      { label: 'Pending Reviews', value: '4', sub: 'Stage I Synopsis & PPTs', trend: 10, icon: ClipboardList, accent: 'sky' },
+      { label: 'AI Viva Readiness', value: '92%', sub: 'Adaptive question bank active', trend: 14, icon: Mic, accent: 'violet' },
+      { label: 'Audit Trail', value: '100%', sub: 'Signed examiner timestamps', trend: 8, icon: ShieldCheck, accent: 'amber' },
     ],
     suggestions: [
       { t: 'Group D-17 (ProjectSphere AI) live demo & survey paper ready for scoring.', c: 'emerald', icon: CheckCircle2 },
@@ -187,12 +192,12 @@ const ROLE_OVERVIEW: Record<
       { t: 'Group D-08 shows low commit velocity — inspect risk notes first.', c: 'amber', icon: AlertTriangle },
     ],
     quick: [
-      { l: 'Score Rubrics', i: ClipboardList, p: '/app/reviews' },
-      { l: 'AI Viva', i: Mic, p: '/app/viva' },
-      { l: 'Cohort Monitor', i: GraduationCap, p: '/app/students' },
-      { l: 'Submissions', i: Target, p: '/app/projects' },
-      { l: 'Gap Analyzer', i: BookOpen, p: '/app/research-gap' },
-      { l: 'Audit Logs', i: ShieldCheck, p: '/app/logs' },
+      { l: 'Score Rubrics', i: ClipboardList, c: 'emerald', p: '/app/reviews' },
+      { l: 'AI Viva', i: Mic, c: 'sky', p: '/app/viva' },
+      { l: 'Cohort Monitor', i: GraduationCap, c: 'violet', p: '/app/students' },
+      { l: 'Submissions', i: Target, c: 'rose', p: '/app/projects' },
+      { l: 'Gap Analyzer', i: BookOpen, c: 'amber', p: '/app/research-gap' },
+      { l: 'Audit Logs', i: ShieldCheck, c: 'teal', p: '/app/logs' },
     ],
   },
 };
@@ -201,234 +206,224 @@ export function OverviewPage() {
   const { user, role } = useAuth();
   const navigate = useNavigate();
   const cfg = ROLE_OVERVIEW[role ?? 'student'];
-  const [chartTab, setChartTab] = useState<'progress' | 'commits'>('progress');
 
   return (
     <div className="space-y-6">
-      {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 border-b border-app-border pb-4">
+      {/* Welcome */}
+      <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <div className="font-mono text-[11px] uppercase tracking-wider text-app-subtle">
-            {new Date().toLocaleDateString('en-US', { weekday: 'long', month: 'short', day: 'numeric', year: 'numeric' })}
-          </div>
-          <h2 className="text-2xl font-semibold font-display tracking-tight mt-1">
-            Welcome back, {user?.name.split(' ')[0]}
-          </h2>
-          <p className="text-app-muted text-sm mt-0.5">{cfg.subtitle}</p>
+          <h2 className="text-2xl font-bold font-display tracking-tight">Welcome back, {user?.name.split(' ')[0]}</h2>
+          <p className="text-app-muted text-sm mt-1">
+            {cfg.subtitle} ({new Date().toLocaleDateString('en-US', { weekday: 'long', month: 'short', day: 'numeric' })})
+          </p>
         </div>
         <div className="flex gap-2">
-          <button
-            onClick={() => navigate(cfg.secondaryBtn.path)}
-            className="flex items-center gap-1.5 text-xs font-medium border border-app-border-strong bg-app-surface text-app-text px-3.5 py-2 rounded-md hover:bg-app-surface-2 transition-colors"
-          >
-            <Target size={14} /> {cfg.secondaryBtn.label}
+          <button onClick={() => navigate(cfg.primaryBtn.path)} className="flex items-center gap-1.5 text-sm font-medium gradient-primary text-white px-3.5 py-2 rounded-xl shadow-glow hover:opacity-90 transition-opacity">
+            <Sparkles size={15} /> {cfg.primaryBtn.label}
           </button>
-          <button
-            onClick={() => navigate(cfg.primaryBtn.path)}
-            className="flex items-center gap-1.5 text-xs font-semibold bg-brand-primary hover:bg-brand-600 text-white dark:text-[#0F1114] px-3.5 py-2 rounded-md transition-colors"
-          >
-            <Sparkles size={14} /> {cfg.primaryBtn.label}
+          <button onClick={() => navigate(cfg.secondaryBtn.path)} className="flex items-center gap-1.5 text-sm font-medium border border-app-border bg-app-surface text-app-text px-3.5 py-2 rounded-xl hover:bg-app-surface-2 transition-colors">
+            <Target size={15} /> {cfg.secondaryBtn.label}
           </button>
         </div>
-      </div>
+      </motion.div>
 
-      {/* Flat Hairline KPI Strip */}
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-px bg-app-border border border-app-border rounded-md overflow-hidden">
-        {cfg.stats.map((st) => (
-          <div key={st.label} className="bg-app-surface p-4 sm:p-5">
-            <div className="flex items-center justify-between gap-2 text-xs text-app-muted">
-              <span>{st.label}</span>
-              <span
-                className={`font-mono text-[11px] tabular-nums ${
-                  st.trend >= 0 ? 'text-emerald-700 dark:text-emerald-400' : 'text-red-700 dark:text-red-400'
-                }`}
-              >
-                {st.trend >= 0 ? `+${st.trend}%` : `${st.trend}%`}
-              </span>
-            </div>
-            <div className="text-2xl font-semibold font-display text-app-text tracking-tight tabular-nums mt-1.5">
-              {st.value}
-            </div>
-            <div className="text-[11px] text-app-subtle mt-1">{st.sub}</div>
-          </div>
+      {/* Stats */}
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+        {cfg.stats.map((st, idx) => (
+          <StatCard
+            key={st.label}
+            label={st.label}
+            value={st.value}
+            sub={st.sub}
+            trend={st.trend}
+            icon={st.icon}
+            accent={st.accent}
+            delay={idx * 0.06}
+          />
         ))}
       </div>
 
-      {/* Asymmetric 12-Column Workbench */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-        {/* Main Left Pane (8 cols) */}
-        <div className="lg:col-span-8 space-y-6">
-          {/* Primary Telemetry Chart */}
-          <div className="bg-app-surface border border-app-border rounded-md p-5">
-            <div className="flex flex-wrap items-center justify-between gap-3 pb-4 mb-4 border-b border-app-border">
-              <div>
-                <h3 className="text-sm font-semibold text-app-text">
-                  {chartTab === 'progress' ? 'Planned vs. Actual Milestone Progress' : 'Weekly Repository Commits'}
-                </h3>
-                <p className="text-xs text-app-subtle mt-0.5">
-                  {chartTab === 'progress'
-                    ? 'Stage I progression across Jan–Jul checkpoints'
-                    : 'Commit frequency synced from linked project repository'}
-                </p>
-              </div>
-              <div className="flex items-center gap-3 text-xs">
-                <button
-                  onClick={() => setChartTab('progress')}
-                  className={`pb-0.5 transition-colors ${
-                    chartTab === 'progress'
-                      ? 'font-semibold text-brand-primary border-b-2 border-brand-primary'
-                      : 'text-app-muted hover:text-app-text'
-                  }`}
-                >
-                  Milestones
-                </button>
-                <button
-                  onClick={() => setChartTab('commits')}
-                  className={`pb-0.5 transition-colors ${
-                    chartTab === 'commits'
-                      ? 'font-semibold text-brand-primary border-b-2 border-brand-primary'
-                      : 'text-app-muted hover:text-app-text'
-                  }`}
-                >
-                  Commits
-                </button>
-              </div>
+      {/* Charts row */}
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
+        <Card className="lg:col-span-2 p-5" delay={0.1}>
+          <div className="flex items-center justify-between mb-4">
+            <div>
+              <h3 className="font-semibold font-display text-app-text">Project Progress</h3>
+              <p className="text-xs text-app-subtle">Planned vs actual completion</p>
             </div>
-
-            {chartTab === 'progress' ? (
-              <ResponsiveContainer width="100%" height={230}>
-                <AreaChart data={projectProgress}>
-                  <defs>
-                    <linearGradient id="pv" x1="0" y1="0" x2="0" y2="1">
-                      <stop offset="0%" stopColor="rgb(var(--primary))" stopOpacity={0.18} />
-                      <stop offset="100%" stopColor="rgb(var(--primary))" stopOpacity={0} />
-                    </linearGradient>
-                  </defs>
-                  <XAxis dataKey="label" stroke="rgb(var(--text-subtle))" fontSize={11} tickLine={false} axisLine={false} />
-                  <YAxis stroke="rgb(var(--text-subtle))" fontSize={11} tickLine={false} axisLine={false} />
-                  <Tooltip contentStyle={tooltipStyle} />
-                  <Area type="monotone" dataKey="value" stroke="rgb(var(--primary))" strokeWidth={2} fill="url(#pv)" name="Actual %" />
-                  <Area type="monotone" dataKey="value2" stroke="rgb(var(--accent))" strokeWidth={1.75} strokeDasharray="4 4" fill="none" name="Planned %" />
-                </AreaChart>
-              </ResponsiveContainer>
-            ) : (
-              <ResponsiveContainer width="100%" height={230}>
-                <BarChart data={commitActivity}>
-                  <XAxis dataKey="label" stroke="rgb(var(--text-subtle))" fontSize={11} tickLine={false} axisLine={false} />
-                  <YAxis stroke="rgb(var(--text-subtle))" fontSize={11} tickLine={false} axisLine={false} />
-                  <Tooltip contentStyle={tooltipStyle} cursor={{ fill: 'rgb(var(--border) / 0.3)' }} />
-                  <Bar dataKey="value" radius={[3, 3, 0, 0]} fill="rgb(var(--primary))" name="Commits" />
-                </BarChart>
-              </ResponsiveContainer>
-            )}
+            <Badge color="emerald">On track</Badge>
           </div>
+          <ResponsiveContainer width="100%" height={240}>
+            <AreaChart data={projectProgress}>
+              <defs>
+                <linearGradient id="pv" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stopColor="#10b981" stopOpacity={0.4} />
+                  <stop offset="100%" stopColor="#10b981" stopOpacity={0} />
+                </linearGradient>
+                <linearGradient id="pv2" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stopColor="#0ea5e9" stopOpacity={0.3} />
+                  <stop offset="100%" stopColor="#0ea5e9" stopOpacity={0} />
+                </linearGradient>
+              </defs>
+              <XAxis dataKey="label" stroke="rgb(var(--text-subtle))" fontSize={12} tickLine={false} axisLine={false} />
+              <YAxis stroke="rgb(var(--text-subtle))" fontSize={12} tickLine={false} axisLine={false} />
+              <Tooltip contentStyle={tooltipStyle} />
+              <Area type="monotone" dataKey="value" stroke="#10b981" strokeWidth={2.5} fill="url(#pv)" name="Actual" />
+              <Area type="monotone" dataKey="value2" stroke="#0ea5e9" strokeWidth={2} fill="url(#pv2)" name="Planned" />
+            </AreaChart>
+          </ResponsiveContainer>
+        </Card>
 
-          {/* Cohort Standings Table */}
-          <div className="bg-app-surface border border-app-border rounded-md overflow-hidden">
-            <div className="px-5 py-3.5 border-b border-app-border flex items-center justify-between">
-              <div>
-                <h3 className="text-sm font-semibold text-app-text">Cohort Milestone Standings</h3>
-                <p className="text-xs text-app-subtle">Top evaluated Stage I records</p>
-              </div>
-              <button
-                onClick={() => navigate('/app/leaderboard')}
-                className="text-xs font-medium text-brand-primary hover:underline inline-flex items-center gap-1"
-              >
-                Full directory <ArrowRight size={12} />
-              </button>
-            </div>
-            <div className="divide-y divide-app-border">
-              {leaderboard.slice(0, 5).map((p) => (
-                <div
-                  key={p.rank}
-                  className={`px-5 py-3 flex items-center gap-3 text-xs ${
-                    p.name === user?.name ? 'bg-app-surface-2' : ''
-                  }`}
-                >
-                  <span className="font-mono text-app-subtle w-5 tabular-nums">#{p.rank}</span>
-                  <img src={p.avatar} alt={p.name} className="h-7 w-7 rounded-full object-cover shrink-0" />
-                  <div className="flex-1 min-w-0">
-                    <div className="font-medium text-app-text truncate">{p.name}</div>
-                    <div className="text-[11px] text-app-subtle truncate">{p.project}</div>
-                  </div>
-                  {p.name === user?.name && <Badge color="sky">Current User</Badge>}
-                  <span className="font-mono font-semibold text-app-text tabular-nums">{p.score} / 100</span>
-                </div>
-              ))}
-            </div>
-          </div>
-        </div>
-
-        {/* Right Rail (4 cols) */}
-        <div className="lg:col-span-4 space-y-6">
-          {/* Advisories */}
-          <div className="bg-app-surface border border-app-border rounded-md p-5 space-y-3">
-            <div className="flex items-center justify-between">
-              <h3 className="text-sm font-semibold text-app-text">Role Advisories</h3>
-              <Zap size={14} className="text-brand-accent" />
-            </div>
-            <div className="divide-y divide-app-border border-t border-app-border">
-              {cfg.suggestions.map((s, i) => (
-                <div key={i} className="py-3 flex gap-2.5 items-start text-xs">
-                  <s.icon
-                    size={14}
-                    className={`mt-0.5 shrink-0 ${
-                      s.c === 'amber'
-                        ? 'text-amber-700 dark:text-amber-400'
-                        : s.c === 'sky'
-                        ? 'text-brand-primary'
-                        : 'text-emerald-700 dark:text-emerald-400'
-                    }`}
-                  />
-                  <span className="text-app-muted leading-relaxed">{s.t}</span>
-                </div>
-              ))}
-            </div>
-          </div>
-
-          {/* Upcoming Schedule */}
-          <div className="bg-app-surface border border-app-border rounded-md p-5 space-y-3">
-            <div className="flex items-center justify-between">
-              <h3 className="text-sm font-semibold text-app-text">Upcoming Schedule</h3>
-              <Clock size={14} className="text-app-subtle" />
-            </div>
-            <div className="divide-y divide-app-border border-t border-app-border">
-              {upcomingMeetings.map((m) => (
-                <div key={m.id} className="py-3 space-y-0.5">
-                  <div className="text-xs font-medium text-app-text leading-snug">{m.title}</div>
-                  <div className="text-[11px] text-app-subtle">{m.time} · {m.with}</div>
-                </div>
-              ))}
-            </div>
-          </div>
-
-          {/* Direct Module Links */}
-          <div className="bg-app-surface border border-app-border rounded-md p-5 space-y-3">
-            <h3 className="text-sm font-semibold text-app-text">Workspace Modules</h3>
-            <div className="grid grid-cols-2 gap-1.5">
-              {cfg.quick.map((a) => (
-                <button
-                  key={a.l}
-                  onClick={() => navigate(a.p)}
-                  className="flex items-center gap-2 px-2.5 py-2 rounded-md border border-app-border bg-app-surface-2 hover:border-app-border-strong text-left text-xs font-medium text-app-text transition-colors"
-                >
-                  <a.i size={13} className="text-brand-primary shrink-0" />
-                  <span className="truncate">{a.l}</span>
-                </button>
-              ))}
-            </div>
-          </div>
-        </div>
+        <Card className="p-5" delay={0.16}>
+          <h3 className="font-semibold font-display text-app-text mb-1">Skill Radar</h3>
+          <p className="text-xs text-app-subtle mb-2">AI-evaluated competency</p>
+          <ResponsiveContainer width="100%" height={240}>
+            <RadarChart data={skillRadar}>
+              <PolarGrid stroke="rgb(var(--border))" />
+              <PolarAngleAxis dataKey="skill" tick={{ fill: 'rgb(var(--text-muted))', fontSize: 11 }} />
+              <Radar dataKey="value" stroke="#10b981" fill="#10b981" fillOpacity={0.3} strokeWidth={2} />
+              <Tooltip contentStyle={tooltipStyle} />
+            </RadarChart>
+          </ResponsiveContainer>
+        </Card>
       </div>
+
+      {/* Second row */}
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
+        {/* Commit activity */}
+        <Card className="p-5" delay={0.2}>
+          <h3 className="font-semibold font-display text-app-text mb-1">GitHub Activity</h3>
+          <p className="text-xs text-app-subtle mb-3">Commits this week</p>
+          <ResponsiveContainer width="100%" height={180}>
+            <BarChart data={commitActivity}>
+              <XAxis dataKey="label" stroke="rgb(var(--text-subtle))" fontSize={11} tickLine={false} axisLine={false} />
+              <Tooltip contentStyle={tooltipStyle} cursor={{ fill: 'rgb(var(--border) / 0.3)' }} />
+              <Bar dataKey="value" radius={[6, 6, 0, 0]} fill="#10b981" />
+            </BarChart>
+          </ResponsiveContainer>
+        </Card>
+
+        {/* Upcoming meetings */}
+        <Card className="p-5" delay={0.26}>
+          <h3 className="font-semibold font-display text-app-text mb-3 flex items-center gap-2"><Calendar size={16} className="text-brand-primary" /> Upcoming</h3>
+          <div className="space-y-3">
+            {upcomingMeetings.map((m) => (
+              <div key={m.id} className="flex gap-3 p-2.5 rounded-xl bg-app-surface-2 border border-app-border">
+                <div className="h-9 w-9 rounded-lg bg-brand-primary/10 text-brand-primary flex items-center justify-center shrink-0"><Clock size={16} /></div>
+                <div className="min-w-0">
+                  <div className="text-[13px] font-medium text-app-text leading-snug">{m.title}</div>
+                  <div className="text-[11px] text-app-subtle mt-0.5">{m.time} · {m.with}</div>
+                </div>
+              </div>
+            ))}
+          </div>
+        </Card>
+
+        {/* AI suggestions */}
+        <Card className="p-5" delay={0.32} >
+          <h3 className="font-semibold font-display text-app-text mb-1 flex items-center gap-2"><Sparkles size={16} className="text-brand-accent" /> AI Suggestions</h3>
+          <p className="text-xs text-app-subtle mb-3">From your project brain</p>
+          <div className="space-y-2.5">
+            {cfg.suggestions.map((s, i) => (
+              <motion.div key={i} initial={{ opacity: 0, x: -8 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: 0.4 + i * 0.1 }}
+                className="flex gap-2.5 p-2.5 rounded-xl bg-app-surface-2 border border-app-border">
+                <s.icon size={15} className={`mt-0.5 shrink-0 ${s.c === 'amber' ? 'text-amber-500' : s.c === 'sky' ? 'text-sky-500' : 'text-emerald-500'}`} />
+                <span className="text-[12px] text-app-muted leading-snug">{s.t}</span>
+              </motion.div>
+            ))}
+          </div>
+        </Card>
+      </div>
+
+      {/* Third row: leaderboard + achievements + innovation trend */}
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
+        <Card className="p-5" delay={0.36}>
+          <div className="flex items-center justify-between mb-3">
+            <h3 className="font-semibold font-display text-app-text flex items-center gap-2"><Trophy size={16} className="text-amber-500" /> Leaderboard</h3>
+            <button onClick={() => navigate('/app/leaderboard')} className="text-[11px] text-brand-primary hover:underline flex items-center gap-0.5">View all <ArrowRight size={11} /></button>
+          </div>
+          <div className="space-y-2">
+            {leaderboard.slice(0, 5).map((p) => (
+              <div key={p.rank} className={`flex items-center gap-3 p-2 rounded-xl ${p.name === user?.name ? 'bg-brand-primary/5 border border-brand-primary/20' : ''}`}>
+                <span className={`w-5 text-center text-sm font-bold ${p.rank === 1 ? 'text-amber-500' : p.rank === 2 ? 'text-slate-400' : p.rank === 3 ? 'text-orange-400' : 'text-app-subtle'}`}>{p.rank}</span>
+                <img src={p.avatar} alt={p.name} className="h-7 w-7 rounded-full object-cover" />
+                <div className="flex-1 min-w-0">
+                  <div className="text-[13px] font-medium text-app-text truncate">{p.name}</div>
+                  <div className="text-[11px] text-app-subtle truncate">{p.project}</div>
+                </div>
+                <span className="text-sm font-bold text-brand-primary">{p.score}</span>
+              </div>
+            ))}
+          </div>
+        </Card>
+
+        <Card className="p-5" delay={0.42}>
+          <h3 className="font-semibold font-display text-app-text mb-1 flex items-center gap-2"><Award size={16} className="text-violet-500" /> Achievements</h3>
+          <p className="text-xs text-app-subtle mb-3">4 of 6 unlocked</p>
+          <div className="grid grid-cols-3 gap-2">
+            {achievements.map((a) => (
+              <div key={a.id} className={`flex flex-col items-center gap-1 p-2.5 rounded-xl border text-center ${a.unlocked ? 'bg-violet-500/5 border-violet-500/20' : 'bg-app-surface-2 border-app-border opacity-50'}`}>
+                {(() => { const Ic = ACH_ICONS[a.icon] ?? Award; return <Ic size={20} className={a.unlocked ? 'text-violet-500' : 'text-app-subtle'} />; })()}
+                <span className="text-[10px] text-app-muted leading-tight">{a.name}</span>
+              </div>
+            ))}
+          </div>
+          <div className="mt-3 flex items-center gap-2 p-2.5 rounded-xl bg-amber-500/5 border border-amber-500/20">
+            <Flame size={18} className="text-amber-500" />
+            <div className="flex-1">
+              <div className="text-[12px] font-medium text-app-text">12-day streak</div>
+              <div className="text-[10px] text-app-subtle">Keep it up!</div>
+            </div>
+            <span className="text-lg font-bold text-amber-500">+150 XP</span>
+          </div>
+        </Card>
+
+        <Card className="p-5" delay={0.48}>
+          <h3 className="font-semibold font-display text-app-text mb-1 flex items-center gap-2"><TrendingUp size={16} className="text-emerald-500" /> Innovation Trend</h3>
+          <p className="text-xs text-app-subtle mb-3">Last 8 weeks</p>
+          <ResponsiveContainer width="100%" height={160}>
+            <AreaChart data={innovationTrend}>
+              <defs><linearGradient id="iv" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stopColor="#10b981" stopOpacity={0.3} /><stop offset="100%" stopColor="#10b981" stopOpacity={0} /></linearGradient></defs>
+              <XAxis dataKey="label" stroke="rgb(var(--text-subtle))" fontSize={11} tickLine={false} axisLine={false} />
+              <Tooltip contentStyle={tooltipStyle} />
+              <Area type="monotone" dataKey="value" stroke="#10b981" strokeWidth={2.5} fill="url(#iv)" />
+            </AreaChart>
+          </ResponsiveContainer>
+          <div className="flex items-center gap-2 mt-2 text-[12px]">
+            <span className="text-emerald-500 font-medium flex items-center gap-0.5"><TrendingUp size={12} /> +29 pts</span>
+            <span className="text-app-subtle">since W1</span>
+          </div>
+        </Card>
+      </div>
+
+      {/* Quick actions */}
+      <Card className="p-5" delay={0.52}>
+        <h3 className="font-semibold font-display text-app-text mb-3">Quick Actions</h3>
+        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
+          {cfg.quick.map((a) => (
+            <button key={a.l} onClick={() => navigate(a.p)} className="flex flex-col items-center gap-2 p-3.5 rounded-xl bg-app-surface-2 border border-app-border hover:border-app-border-strong hover:-translate-y-0.5 transition-all">
+              <div className={`h-10 w-10 rounded-xl flex items-center justify-center ${qaBg(a.c)}`}><a.i size={18} className={qaText(a.c)} /></div>
+              <span className="text-[12px] font-medium text-app-text">{a.l}</span>
+            </button>
+          ))}
+        </div>
+      </Card>
     </div>
   );
 }
 
+const FileTextMini = FileText;
 const tooltipStyle = {
-  background: 'rgb(var(--surface))',
-  border: '1px solid rgb(var(--border))',
-  borderRadius: 6,
-  fontSize: 12,
-  color: 'rgb(var(--text))',
-  padding: '6px 10px',
+  background: 'rgb(var(--surface))', border: '1px solid rgb(var(--border))',
+  borderRadius: 12, fontSize: 12, color: 'rgb(var(--text))', padding: '8px 12px',
+  boxShadow: '0 8px 24px rgb(0 0 0 / 0.12)',
 };
+
+function qaBg(c: string) {
+  const m: Record<string, string> = { emerald: 'bg-emerald-500/10', sky: 'bg-sky-500/10', violet: 'bg-violet-500/10', rose: 'bg-rose-500/10', amber: 'bg-amber-500/10', teal: 'bg-teal-500/10' };
+  return m[c] ?? m.emerald;
+}
+function qaText(c: string) {
+  const m: Record<string, string> = { emerald: 'text-emerald-500', sky: 'text-sky-500', violet: 'text-violet-500', rose: 'text-rose-500', amber: 'text-amber-500', teal: 'text-teal-500' };
+  return m[c] ?? m.emerald;
+}

@@ -56,8 +56,8 @@ const ARCH_LAYERS: ArchLayer[] = [
     id: 'l1',
     layer: 'Layer 1',
     name: 'Presentation Layer',
-    color: '#1D4ED8',
-    badgeBg: 'bg-blue-50 text-blue-700 border-blue-200',
+    color: '#635BFF',
+    badgeBg: 'bg-indigo-50 text-indigo-700 border-indigo-200',
     techs: ['React.js 18', 'TypeScript', 'Vite 5', 'Tailwind CSS', 'Zustand', 'Recharts', 'Framer Motion'],
     responsibilities: [
       'Renders role-adaptive SaaS workspaces for Student, Faculty, HOD, Admin, Industry, Recruiter & Examiner',
@@ -70,8 +70,8 @@ const ARCH_LAYERS: ArchLayer[] = [
     id: 'l2',
     layer: 'Layer 2',
     name: 'Application Layer',
-    color: '#3B4454',
-    badgeBg: 'bg-slate-100 text-slate-700 border-slate-200',
+    color: '#3478F6',
+    badgeBg: 'bg-blue-50 text-blue-700 border-blue-200',
     techs: ['Node.js', 'Express.js', 'REST APIs', 'RBAC Middleware', 'JWT / Session Auth'],
     responsibilities: [
       'Authenticates users and enforces server-side Role-Based Access Control on protected endpoints',
@@ -84,8 +84,8 @@ const ARCH_LAYERS: ArchLayer[] = [
     id: 'l3',
     layer: 'Layer 3',
     name: 'AI Processing Layer',
-    color: '#C2410C',
-    badgeBg: 'bg-orange-50 text-orange-800 border-orange-200',
+    color: '#42DDF5',
+    badgeBg: 'bg-cyan-50 text-cyan-800 border-cyan-200',
     techs: ['Python', 'Scikit-learn', 'Pandas / NumPy', 'K-Means Clustering', 'Research Gap Module'],
     responsibilities: [
       'Validates student attribute vectors (CGPA, encoded skill tags, domain preferences)',
@@ -112,8 +112,8 @@ const ARCH_LAYERS: ArchLayer[] = [
     id: 'ext',
     layer: 'External',
     name: 'GitHub REST API & Document Storage',
-    color: '#4F83FF',
-    badgeBg: 'bg-slate-100 text-slate-700 border-slate-200',
+    color: '#A78BFA',
+    badgeBg: 'bg-violet-50 text-violet-700 border-violet-200',
     techs: ['GitHub REST API v3', 'OAuth / Authorized Tokens', 'Protected File Storage'],
     responsibilities: [
       'Fetches authorized repository metadata, branches, recent commits & issue counts',
@@ -236,13 +236,13 @@ export default function ExaminerPresentationPage() {
                 ))}
               </div>
             </div>
-            <div className="lg:col-span-2 rounded-xl bg-[#14181F] text-[#F2F4F7] p-6 border border-[#2A313D] space-y-4">
-              <ProjectSphereLogo variant="primary" theme="dark" showTagline />
-              <div className="border-t border-white/10 pt-4 space-y-2 text-xs text-[#A4ACB9]">
+            <div className="lg:col-span-2 rounded-2xl bg-[#080D1C] text-white p-6 border border-slate-800 space-y-4">
+              <ProjectSphereLogo variant="primary" theme="dark" showTagline animated />
+              <div className="border-t border-white/10 pt-4 space-y-2 text-xs text-slate-300">
                 <p className="flex items-center gap-2"><CheckCircle2 size={14} className="text-[#16A37B]" /> 7 Stage-I Role Perspectives Mapped</p>
-                <p className="flex items-center gap-2"><CheckCircle2 size={14} className="text-[#4F83FF]" /> Scikit-learn K-Means Team Clustering Model</p>
-                <p className="flex items-center gap-2"><CheckCircle2 size={14} className="text-[#EA7347]" /> 12-Table MySQL Normalized Schema</p>
-                <p className="flex items-center gap-2"><CheckCircle2 size={14} className="text-[#A4ACB9]" /> GitHub REST Sync & Structured Feedback</p>
+                <p className="flex items-center gap-2"><CheckCircle2 size={14} className="text-[#42DDF5]" /> Scikit-learn K-Means Team Clustering Model</p>
+                <p className="flex items-center gap-2"><CheckCircle2 size={14} className="text-[#635BFF]" /> 12-Table MySQL Normalized Schema</p>
+                <p className="flex items-center gap-2"><CheckCircle2 size={14} className="text-[#A78BFA]" /> GitHub REST Sync & Structured Feedback</p>
               </div>
             </div>
           </div>
@@ -290,7 +290,7 @@ export default function ExaminerPresentationPage() {
                 'Offer industry partner problem posting and read-only Examiner Presentation evaluation.',
               ].map((obj, i) => (
                 <div key={i} className="flex items-start gap-3 p-4 rounded-xl bg-white border border-slate-200 shadow-xs">
-                  <Target size={16} className="text-[#1D4ED8] shrink-0 mt-0.5" />
+                  <Target size={16} className="text-[#635BFF] shrink-0 mt-0.5" />
                   <p className="text-xs sm:text-sm text-slate-700 leading-relaxed">{obj}</p>
                 </div>
               ))}
@@ -366,8 +366,8 @@ export default function ExaminerPresentationPage() {
               { role: 'External Examiner', desc: 'Read-only viva workspace + 18-section Presentation Mode & evaluation rubric.' },
               { role: 'AI Engine', desc: 'Scikit-learn K-Means clustering + guided Research Gap prompt structuring.' },
             ].map((item) => (
-              <div key={item.role} className="p-4 rounded-xl bg-slate-50 border border-slate-200 hover:border-[#1D4ED8] transition">
-                <p className="text-xs font-bold text-[#1D4ED8] uppercase tracking-wider">{item.role}</p>
+              <div key={item.role} className="p-4 rounded-xl bg-slate-50 border border-slate-200 hover:border-[#635BFF] transition">
+                <p className="text-xs font-bold text-[#635BFF] uppercase tracking-wider">{item.role}</p>
                 <p className="text-xs text-slate-600 mt-1.5 leading-relaxed">{item.desc}</p>
               </div>
             ))}
@@ -386,7 +386,7 @@ export default function ExaminerPresentationPage() {
                     key={l.id}
                     onClick={() => setSelectedLayerId(l.id)}
                     className={`w-full text-left p-3.5 rounded-xl border transition flex items-center justify-between ${
-                      active ? 'bg-[#14181F] text-white border-[#1D4ED8] shadow-sm' : 'bg-white border-slate-200 hover:border-slate-300 text-[#14181F]'
+                      active ? 'bg-[#080D1C] text-white border-[#635BFF] shadow-md' : 'bg-white border-slate-200 hover:border-slate-300 text-[#172033]'
                     }`}
                   >
                     <div>
@@ -440,19 +440,19 @@ export default function ExaminerPresentationPage() {
             {/* Interactive DFD Level 0 / Level 1 Explorer */}
             <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-3">
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <span className="text-xs font-extrabold uppercase tracking-wider text-[#1D4ED8]">
+                <span className="text-xs font-extrabold uppercase tracking-wider text-[#635BFF]">
                   Data Flow Diagram (DFD) &amp; System Workflow
                 </span>
                 <div className="flex gap-1.5">
                   <button
                     onClick={() => setDfdLevel('level0')}
-                    className={`px-3 py-1 rounded-lg text-xs font-bold ${dfdLevel === 'level0' ? 'bg-[#14181F] text-white' : 'bg-white border border-slate-200 text-slate-600'}`}
+                    className={`px-3 py-1 rounded-lg text-xs font-bold ${dfdLevel === 'level0' ? 'bg-[#080D1C] text-white' : 'bg-white border border-slate-200 text-slate-600'}`}
                   >
                     DFD Level 0 (Context)
                   </button>
                   <button
                     onClick={() => setDfdLevel('level1')}
-                    className={`px-3 py-1 rounded-lg text-xs font-bold ${dfdLevel === 'level1' ? 'bg-[#14181F] text-white' : 'bg-white border border-slate-200 text-slate-600'}`}
+                    className={`px-3 py-1 rounded-lg text-xs font-bold ${dfdLevel === 'level1' ? 'bg-[#080D1C] text-white' : 'bg-white border border-slate-200 text-slate-600'}`}
                   >
                     DFD Level 1 (Processes)
                   </button>
@@ -461,12 +461,12 @@ export default function ExaminerPresentationPage() {
               {dfdLevel === 'level0' ? (
                 <div className="grid sm:grid-cols-3 gap-3 text-xs">
                   <div className="p-3 rounded-xl bg-white border border-slate-200">
-                    <strong className="text-[#14181F]">External Entities</strong>
+                    <strong className="text-[#172033]">External Entities</strong>
                     <p className="text-slate-600 mt-1">Student, Faculty Guide, HOD, Admin, Industry Partner, Recruiter, External Examiner, GitHub API.</p>
                   </div>
-                  <div className="p-3 rounded-xl bg-[#1D4ED8] text-white">
+                  <div className="p-3 rounded-xl bg-[#635BFF] text-white">
                     <strong>Process 0.0: ProjectSphere Core</strong>
-                    <p className="text-blue-100 mt-1">Authenticates JWT roles, coordinates K-Means proposals, tracks Kanban/Docs &amp; generates audit logs.</p>
+                    <p className="text-indigo-100 mt-1">Authenticates JWT roles, coordinates K-Means proposals, tracks Kanban/Docs &amp; generates audit logs.</p>
                   </div>
                   <div className="p-3 rounded-xl bg-white border border-slate-200">
                     <strong className="text-[#172033]">Data Stores</strong>
@@ -482,7 +482,7 @@ export default function ExaminerPresentationPage() {
                     ['4.0 AI Agents & Audit', 'Role-gated execution across 8 agents + server audit log persistence.'],
                   ].map(([p, d]) => (
                     <div key={p} className="p-3 rounded-xl bg-white border border-slate-200">
-                      <strong className="text-[#1D4ED8]">{p}</strong>
+                      <strong className="text-[#635BFF]">{p}</strong>
                       <p className="text-slate-600 mt-1">{d}</p>
                     </div>
                   ))}
@@ -504,7 +504,7 @@ export default function ExaminerPresentationPage() {
                 ['10', 'Viva Evaluation', 'Examiner Mode & final assessment'],
               ].map(([n, title, desc]) => (
                 <div key={n} className="p-3 rounded-xl bg-white border border-slate-200">
-                  <span className="text-[11px] font-extrabold text-[#1D4ED8]">STAGE {n}</span>
+                  <span className="text-[11px] font-extrabold text-[#635BFF]">STAGE {n}</span>
                   <p className="font-bold text-xs text-[#172033] mt-0.5">{title}</p>
                   <p className="text-[11px] text-slate-500 mt-0.5">{desc}</p>
                 </div>
@@ -526,7 +526,7 @@ export default function ExaminerPresentationPage() {
                 { icon: Presentation, title: 'Examiner Mode', desc: '18-section viva deck with clickable architecture, DFD, ERD & K-Means equation.' },
               ].map((m) => (
                 <div key={m.title} className="p-3.5 rounded-2xl bg-slate-50 border border-slate-200 space-y-1.5">
-                  <div className="w-8 h-8 rounded-lg bg-blue-50 text-[#1D4ED8] flex items-center justify-center">
+                  <div className="w-8 h-8 rounded-xl bg-indigo-100 text-[#635BFF] flex items-center justify-center">
                     <m.icon size={16} />
                   </div>
                   <h3 className="font-bold text-xs text-[#172033]">{m.title}</h3>
@@ -534,14 +534,14 @@ export default function ExaminerPresentationPage() {
                 </div>
               ))}
             </div>
-            <div className="p-4 rounded-xl bg-[#14181F] text-[#F2F4F7] border border-[#2A313D]">
-              <p className="text-[11px] font-bold uppercase tracking-wider text-[#EA7347] mb-2">
+            <div className="p-4 rounded-2xl bg-[#080D1C] text-white border border-slate-800">
+              <p className="text-[11px] font-bold uppercase tracking-wider text-[#42DDF5] mb-2">
                 8 Specialized AI Agent Ecosystem (Server Permission Matrix Enforced)
               </p>
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs">
                 {AGENTS.map((a) => (
                   <div key={a.id} className="p-2 rounded-lg bg-white/5 border border-white/10">
-                    <span className="font-mono text-[10px] text-[#4F83FF] mr-1">{a.number}</span>
+                    <span className="font-mono text-[10px] text-[#A78BFA] mr-1">{a.number}</span>
                     <span className="font-semibold text-[11px]">{a.name}</span>
                   </div>
                 ))}
@@ -565,14 +565,14 @@ export default function ExaminerPresentationPage() {
                       key={t.name}
                       onClick={() => setSelectedTableName(t.name)}
                       className={`p-3 rounded-xl border text-left transition ${
-                        active ? 'bg-[#1D4ED8] text-white border-[#1D4ED8] shadow-sm' : 'bg-white border-slate-200 hover:border-blue-300 text-[#14181F]'
+                        active ? 'bg-[#635BFF] text-white border-[#635BFF] shadow-sm' : 'bg-white border-slate-200 hover:border-indigo-300 text-[#172033]'
                       }`}
                     >
                       <div className="flex items-center gap-1.5">
-                        <Database size={13} className={active ? 'text-blue-200' : 'text-[#1D4ED8]'} />
+                        <Database size={13} className={active ? 'text-cyan-200' : 'text-[#635BFF]'} />
                         <span className="text-xs font-extrabold truncate">{t.name}</span>
                       </div>
-                      <p className={`text-[10px] mt-1 font-mono ${active ? 'text-blue-100' : 'text-slate-400'}`}>
+                      <p className={`text-[10px] mt-1 font-mono ${active ? 'text-indigo-100' : 'text-slate-400'}`}>
                         PK: {t.pk}
                       </p>
                     </button>
@@ -580,9 +580,9 @@ export default function ExaminerPresentationPage() {
                 })}
               </div>
             </div>
-            <div className="lg:col-span-2 p-5 rounded-xl bg-[#14181F] text-[#F2F4F7] space-y-3.5 border border-[#2A313D]">
+            <div className="lg:col-span-2 p-5 rounded-2xl bg-[#080D1C] text-white space-y-3.5 border border-slate-800">
               <div className="flex items-center justify-between">
-                <h3 className="text-base font-extrabold text-[#4F83FF] font-mono">{selectedTable.name}</h3>
+                <h3 className="text-base font-extrabold text-[#42DDF5] font-mono">{selectedTable.name}</h3>
                 <span className="text-[11px] px-2 py-0.5 rounded bg-white/10 text-slate-200 font-mono">MySQL Table</span>
               </div>
               <p className="text-xs text-slate-300 leading-relaxed">{selectedTable.purpose}</p>
@@ -629,22 +629,22 @@ export default function ExaminerPresentationPage() {
                     key={s.step}
                     onClick={() => setKmeansStep(s.step)}
                     className={`p-2.5 rounded-xl border text-left transition ${
-                      s.step === kmeansStep ? 'bg-[#1D4ED8] text-white border-[#1D4ED8]' : 'bg-white border-slate-200 hover:border-blue-300'
+                      s.step === kmeansStep ? 'bg-[#635BFF] text-white border-[#635BFF]' : 'bg-white border-slate-200 hover:border-indigo-300'
                     }`}
                   >
-                    <p className={`text-[10px] font-bold ${s.step === kmeansStep ? 'text-blue-200' : 'text-[#1D4ED8]'}`}>STEP {s.step}</p>
+                    <p className={`text-[10px] font-bold ${s.step === kmeansStep ? 'text-cyan-200' : 'text-[#635BFF]'}`}>STEP {s.step}</p>
                     <p className="text-xs font-semibold leading-snug mt-0.5">{s.title}</p>
                   </button>
                 ))}
               </div>
-              <div className="p-4 rounded-xl bg-blue-50 border border-blue-200">
-                <p className="text-xs font-bold text-blue-900">Step {activeStep.step}: {activeStep.title}</p>
-                <p className="text-xs text-blue-950 mt-1 leading-relaxed">{activeStep.detail}</p>
+              <div className="p-4 rounded-xl bg-indigo-50 border border-indigo-200">
+                <p className="text-xs font-bold text-indigo-800">Step {activeStep.step}: {activeStep.title}</p>
+                <p className="text-xs text-indigo-950 mt-1 leading-relaxed">{activeStep.detail}</p>
               </div>
             </div>
-            <div className="lg:col-span-2 p-5 rounded-xl bg-[#14181F] text-[#F2F4F7] border border-[#2A313D] space-y-4">
+            <div className="lg:col-span-2 p-5 rounded-2xl bg-[#080D1C] text-white border border-slate-800 space-y-4">
               <div>
-                <p className="text-[11px] font-bold uppercase tracking-wider text-[#EA7347]">K-Means Objective Function (WCSS)</p>
+                <p className="text-[11px] font-bold uppercase tracking-wider text-[#42DDF5]">K-Means Objective Function (WCSS)</p>
                 <div className="mt-2 p-3 rounded-xl bg-white/5 border border-white/10 font-mono text-sm text-center text-cyan-200">
                   J = Σ<sub>j=1..K</sub> Σ<sub>xᵢ ∈ Cⱼ</sub> || xᵢ - μⱼ ||²
                 </div>
@@ -675,7 +675,7 @@ export default function ExaminerPresentationPage() {
               <div key={s.cat} className="p-4 rounded-2xl bg-white border border-slate-200 space-y-2.5">
                 <div className="flex items-center justify-between gap-2">
                   <h3 className="font-bold text-sm text-[#172033] flex items-center gap-2">
-                    <Cpu size={16} className="text-[#1D4ED8]" /> {s.cat}
+                    <Cpu size={16} className="text-[#635BFF]" /> {s.cat}
                   </h3>
                   <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-slate-100 text-slate-600">{s.badge}</span>
                 </div>
@@ -785,9 +785,9 @@ export default function ExaminerPresentationPage() {
                 { label: 'Vite Production Bundle', cmd: 'npm run build', desc: 'Verifies zero bundling/import errors and Vercel static asset + /api output.' },
               ].map((t) => (
                 <div key={t.label} className="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-2">
-                  <Terminal size={18} className="text-[#1D4ED8]" />
-                  <h3 className="font-bold text-sm text-[#14181F]">{t.label}</h3>
-                  <code className="inline-block text-[11px] px-2 py-0.5 rounded bg-[#14181F] text-[#F2F4F7]">{t.cmd}</code>
+                  <Terminal size={18} className="text-[#635BFF]" />
+                  <h3 className="font-bold text-sm text-[#172033]">{t.label}</h3>
+                  <code className="inline-block text-[11px] px-2 py-0.5 rounded bg-[#080D1C] text-cyan-300">{t.cmd}</code>
                   <p className="text-xs text-slate-600">{t.desc}</p>
                 </div>
               ))}
@@ -827,9 +827,9 @@ export default function ExaminerPresentationPage() {
               { icon: GitBranch, title: 'Real-Time GitHub App Webhooks', desc: 'Automatic commit, PR, and branch health summaries synced per verified project repository.' },
               { icon: Rocket, title: 'Institution-Wide Multi-Department Rollout', desc: 'Extend from B.Tech CSE cohorts to cross-disciplinary engineering departments and verified recruiter showcases.' },
             ].map((f) => (
-              <div key={f.title} className="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-2">
-                <f.icon size={18} className="text-[#1D4ED8]" />
-                <h3 className="font-bold text-sm text-[#14181F]">{f.title}</h3>
+              <div key={f.title} className="p-4 rounded-2xl bg-indigo-50/50 border border-indigo-200 space-y-2">
+                <f.icon size={18} className="text-[#635BFF]" />
+                <h3 className="font-bold text-sm text-[#172033]">{f.title}</h3>
                 <p className="text-xs text-slate-600 leading-relaxed">{f.desc}</p>
               </div>
             ))}
@@ -839,18 +839,18 @@ export default function ExaminerPresentationPage() {
       case 'conclusion':
         return (
           <div className="space-y-5">
-            <div className="p-6 rounded-xl bg-[#14181F] text-[#F2F4F7] border border-[#2A313D] space-y-3">
+            <div className="p-6 rounded-2xl bg-[#080D1C] text-white border border-slate-800 space-y-3">
               <ProjectSphereLogo variant="navbar" theme="dark" />
-              <h3 className="text-2xl font-semibold leading-snug">
-                Role-Governed Capstone Collaboration & Traceable Academic Evaluation.
+              <h3 className="text-2xl font-extrabold leading-snug">
+                Where Ideas Connect. Projects Evolve. Innovation Happens.
               </h3>
-              <p className="text-sm text-[#A4ACB9] leading-relaxed">
-                ProjectSphere establishes a clean architectural blueprint and interactive workbench for academic final-year project management —
+              <p className="text-sm text-slate-300 leading-relaxed">
+                ProjectSphere establishes a clean architectural blueprint and polished interactive SaaS foundation for academic final-year project management —
                 unifying 7 stakeholder perspectives, transparent K-Means decision support, structured document review, and examiner-ready traceability for Stage II delivery.
               </p>
             </div>
             <div className="flex flex-wrap gap-3">
-              <Link to={user ? `${dashboardBase}/intelligence` : '/auth'} className="inline-flex items-center gap-2 px-4 py-2.5 rounded-lg bg-[#1D4ED8] text-white text-xs font-semibold hover:bg-[#1E40AF] transition">
+              <Link to={user ? `${dashboardBase}/intelligence` : '/auth'} className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#635BFF] text-white text-xs font-bold hover:bg-indigo-600 transition">
                 <Sparkles size={14} /> Open Intelligence Lab
               </Link>
               <Link to={user ? `${dashboardBase}/documents` : '/auth'} className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white border border-slate-200 text-[#172033] text-xs font-bold hover:bg-slate-50 transition">
@@ -869,9 +869,9 @@ export default function ExaminerPresentationPage() {
   };
 
   return (
-    <div className="min-h-screen bg-[#F8F7F4] text-[#14181F] flex flex-col">
+    <div className="min-h-screen bg-[#F5F7FC] text-[#172033] flex flex-col">
       {/* Top presentation control bar */}
-      <header className="no-print sticky top-0 z-30 bg-[#14181F] text-[#F2F4F7] border-b border-[#2A313D] px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+      <header className="no-print sticky top-0 z-30 bg-[#080D1C] text-white border-b border-slate-800 px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
         <div className="flex items-center gap-3 min-w-0">
           <Link
             to={dashboardBase}
@@ -882,7 +882,7 @@ export default function ExaminerPresentationPage() {
           <Link to="/" className="shrink-0 hover:opacity-90 transition-opacity" title="Go to Home Page">
             <ProjectSphereLogo variant="navbar" theme="dark" />
           </Link>
-          <span className="px-2.5 py-0.5 rounded-md bg-white/10 border border-white/15 text-[11px] font-mono font-semibold text-[#EA7347] truncate">
+          <span className="px-2.5 py-0.5 rounded-full bg-indigo-500/20 border border-indigo-400/30 text-[11px] font-bold text-cyan-300 truncate">
             Examiner Presentation Mode
           </span>
         </div>
@@ -902,7 +902,7 @@ export default function ExaminerPresentationPage() {
           <button
             onClick={goNext}
             disabled={idx === SECTIONS.length - 1}
-            className="p-2 rounded-lg bg-[#1D4ED8] hover:bg-[#1E40AF] disabled:opacity-35 transition"
+            className="p-2 rounded-lg bg-[#635BFF] hover:bg-indigo-500 disabled:opacity-35 transition"
             title="Next Section (Right Arrow)"
           >
             <ChevronRight size={16} />
@@ -925,15 +925,15 @@ export default function ExaminerPresentationPage() {
       </header>
 
       {/* Progress bar */}
-      <div className="no-print h-1 bg-[#E3E0D8]">
-        <div className="h-full bg-[#1D4ED8] transition-all duration-300" style={{ width: `${progress}%` }} />
+      <div className="no-print h-1 bg-slate-200">
+        <div className="h-full bg-gradient-to-r from-[#635BFF] via-[#3478F6] to-[#42DDF5] transition-all duration-300" style={{ width: `${progress}%` }} />
       </div>
 
       {/* Main layout */}
       <div className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-6 grid lg:grid-cols-12 gap-6">
         {/* Section Rail */}
-        <aside className="no-print lg:col-span-3 bg-white rounded-xl border border-[#E3E0D8] p-3 h-fit max-h-[calc(100vh-7rem)] overflow-y-auto">
-          <p className="text-[11px] font-bold uppercase tracking-wider text-slate-500 px-2.5 py-1.5">
+        <aside className="no-print lg:col-span-3 bg-white rounded-2xl border border-slate-200 p-3 h-fit max-h-[calc(100vh-7rem)] overflow-y-auto">
+          <p className="text-[11px] font-bold uppercase tracking-wider text-slate-400 px-2.5 py-1.5">
             18 Viva Sections
           </p>
           <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-1 gap-1 mt-1">
@@ -943,16 +943,16 @@ export default function ExaminerPresentationPage() {
                 <button
                   key={s.id}
                   onClick={() => setIdx(sIdx)}
-                  className={`flex items-center justify-between gap-2 px-2.5 py-2 rounded-lg text-left text-xs transition ${
-                    active ? 'bg-[#1D4ED8] text-white font-semibold' : 'text-slate-600 hover:bg-[#F4F2ED] font-medium'
+                  className={`flex items-center justify-between gap-2 px-2.5 py-2 rounded-xl text-left text-xs transition ${
+                    active ? 'bg-[#635BFF] text-white font-bold shadow-xs' : 'text-slate-600 hover:bg-slate-50 font-medium'
                   }`}
                 >
                   <span className="truncate">
-                    <span className={`font-mono mr-1.5 ${active ? 'text-blue-200' : 'text-slate-400'}`}>{s.num}</span>
+                    <span className={`font-mono mr-1.5 ${active ? 'text-cyan-200' : 'text-slate-400'}`}>{s.num}</span>
                     {s.title}
                   </span>
                   {s.tag === 'Interactive' && (
-                    <span className={`text-[9px] px-1.5 py-0.5 rounded font-bold shrink-0 ${active ? 'bg-white/20 text-white' : 'bg-blue-50 text-[#1D4ED8]'}`}>
+                    <span className={`text-[9px] px-1.5 py-0.5 rounded font-bold shrink-0 ${active ? 'bg-white/20 text-white' : 'bg-indigo-50 text-[#635BFF]'}`}>
                       LIVE
                     </span>
                   )}
@@ -963,20 +963,20 @@ export default function ExaminerPresentationPage() {
         </aside>
 
         {/* Active Slide Canvas */}
-        <main className="lg:col-span-9 flex flex-col justify-between bg-white rounded-xl border border-[#E3E0D8] shadow-soft p-6 sm:p-8 min-h-[540px]">
+        <main className="lg:col-span-9 flex flex-col justify-between bg-white rounded-3xl border border-slate-200 shadow-sm p-6 sm:p-8 min-h-[540px]">
           <div>
-            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#E3E0D8] pb-4 mb-6">
+            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-4 mb-6">
               <div>
                 <div className="flex items-center gap-2">
-                  <span className="px-2.5 py-0.5 rounded bg-blue-50 text-[#1D4ED8] text-xs font-bold font-mono">
+                  <span className="px-2.5 py-0.5 rounded-md bg-indigo-50 text-[#635BFF] text-xs font-extrabold font-mono">
                     SECTION {current.num}
                   </span>
-                  <span className="text-xs font-semibold text-slate-500">{current.tag}</span>
+                  <span className="text-xs font-semibold text-slate-400">{current.tag}</span>
                 </div>
-                <h1 className="text-2xl sm:text-3xl font-semibold text-[#14181F] mt-1.5">{current.title}</h1>
-                <p className="text-sm text-slate-600 mt-0.5">{current.subtitle}</p>
+                <h1 className="text-2xl sm:text-3xl font-extrabold text-[#172033] mt-1.5">{current.title}</h1>
+                <p className="text-sm text-slate-500 mt-0.5">{current.subtitle}</p>
               </div>
-              <div className="hidden sm:flex items-center gap-1.5 text-[11px] font-semibold text-slate-500">
+              <div className="hidden sm:flex items-center gap-1.5 text-[11px] font-semibold text-slate-400">
                 <BookOpen size={14} /> Use ← / → arrow keys
               </div>
             </div>
@@ -984,11 +984,11 @@ export default function ExaminerPresentationPage() {
             {renderSlideBody()}
           </div>
 
-          <div className="no-print mt-8 pt-4 border-t border-[#E3E0D8] flex items-center justify-between gap-3">
+          <div className="no-print mt-8 pt-4 border-t border-slate-100 flex items-center justify-between gap-3">
             <button
               onClick={goPrev}
               disabled={idx === 0}
-              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg border border-[#E3E0D8] text-xs font-semibold text-[#14181F] hover:bg-[#F4F2ED] disabled:opacity-40 transition"
+              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl border border-slate-200 text-xs font-bold text-slate-700 hover:bg-slate-50 disabled:opacity-40 transition"
             >
               <ChevronLeft size={14} /> Previous
             </button>
@@ -998,14 +998,14 @@ export default function ExaminerPresentationPage() {
                   key={s.id}
                   onClick={() => setIdx(sIdx)}
                   aria-label={`Jump to ${s.title}`}
-                  className={`h-1.5 rounded-full transition-all ${sIdx === idx ? 'w-6 bg-[#1D4ED8]' : 'w-1.5 bg-[#E3E0D8] hover:bg-[#CBC6BA]'}`}
+                  className={`h-1.5 rounded-full transition-all ${sIdx === idx ? 'w-6 bg-[#635BFF]' : 'w-1.5 bg-slate-200 hover:bg-slate-300'}`}
                 />
               ))}
             </div>
             <button
               onClick={goNext}
               disabled={idx === SECTIONS.length - 1}
-              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-[#1D4ED8] text-white text-xs font-semibold hover:bg-[#1E40AF] disabled:opacity-40 transition"
+              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#635BFF] text-white text-xs font-bold hover:bg-indigo-600 disabled:opacity-40 transition"
             >
               Next <ChevronRight size={14} />
             </button>

@@ -323,7 +323,7 @@ export function ApprovalsPage() {
     { id: 'ap2', group: 'D-12', title: 'MediScan AI — SRS & Dataset Approval', type: 'SRS Document', submittedBy: 'Aarav Kulkarni', date: 'Dec 13, 2026', status: 'Pending' as 'Pending' | 'Approved' | 'Revision Requested' },
     { id: 'ap3', group: 'D-19', title: 'FinGuard — MySQL ERD & API Specification', type: 'Design Review', submittedBy: 'Karan Shinde', date: 'Dec 12, 2026', status: 'Pending' as 'Pending' | 'Approved' | 'Revision Requested' },
     { id: 'ap4', group: 'D-08', title: 'SmartGrid — Problem Statement Revision', type: 'Proposal', submittedBy: 'Rohan Deshmukh', date: 'Dec 11, 2026', status: 'Revision Requested' as 'Pending' | 'Approved' | 'Revision Requested' },
-    { id: 'ap5', group: 'Sahyadri Systems', title: 'Industry Problem: Automated GitHub PR Risk Scorer', type: 'Industry Listing', submittedBy: 'Vikram Reddy', date: 'Dec 10, 2026', status: 'Approved' as 'Pending' | 'Approved' | 'Revision Requested' },
+    { id: 'ap5', group: 'TechCorp', title: 'Industry Problem: Automated GitHub PR Risk Scorer', type: 'Industry Listing', submittedBy: 'Vikram Reddy', date: 'Dec 10, 2026', status: 'Approved' as 'Pending' | 'Approved' | 'Revision Requested' },
   ]);
   const [toast, setToast] = useState<string | null>(null);
 
@@ -1279,7 +1279,7 @@ export function TalentPoolPage() {
 export function InternsPage() {
   const [tab, setTab] = useState<'problems' | 'interns'>('problems');
   const [problems, setProblems] = useState([
-    { id: 'ind1', title: 'Automated GitHub PR Risk Scorer', company: 'Sahyadri Systems Engineering', stipend: '₹18,000 / mo', skills: ['TypeScript', 'Node.js', 'GitHub API'], matchedTeam: 'Group D-17', status: 'Matched' },
+    { id: 'ind1', title: 'Automated GitHub PR Risk Scorer', company: 'TechCorp Engineering', stipend: '₹18,000 / mo', skills: ['TypeScript', 'Node.js', 'GitHub API'], matchedTeam: 'Group D-17', status: 'Matched' },
     { id: 'ind2', title: 'Real-Time Edge Vision Defect Detector', company: 'VisionLabs India', stipend: '₹15,000 / mo', skills: ['Python', 'PyTorch', 'OpenCV'], matchedTeam: 'Group D-12', status: 'Matched' },
     { id: 'ind3', title: 'Explainable Student Dropout Early Warning API', company: 'EduMetric Labs', stipend: '₹14,000 / mo', skills: ['Scikit-learn', 'FastAPI', 'MySQL'], matchedTeam: 'Seeking Team', status: 'Open' },
   ]);
@@ -1301,7 +1301,7 @@ export function InternsPage() {
     e.preventDefault();
     if (!title.trim()) return;
     setProblems((prev) => [
-      { id: `ind_${Date.now()}`, title: title.trim(), company: 'Sahyadri Systems Engineering', stipend: '₹16,000 / mo', skills: ['React', 'Node.js', 'AI'], matchedTeam: 'Open for Applications', status: 'Open' },
+      { id: `ind_${Date.now()}`, title: title.trim(), company: 'TechCorp Engineering', stipend: '₹16,000 / mo', skills: ['React', 'Node.js', 'AI'], matchedTeam: 'Open for Applications', status: 'Open' },
       ...prev,
     ]);
     setTitle('');

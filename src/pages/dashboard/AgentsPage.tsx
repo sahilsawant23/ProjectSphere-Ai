@@ -67,24 +67,25 @@ export function AgentsPage() {
           return (
             <motion.button
               key={agent.id}
-              initial={{ opacity: 0, y: 10 }}
+              initial={{ opacity: 0, y: 16 }}
               animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: i * 0.03 }}
+              transition={{ delay: i * 0.04 }}
+              whileHover={{ y: -4 }}
               onClick={() => setActive(agent)}
-              className={`text-left bg-app-surface border rounded-xl p-5 shadow-soft group relative overflow-hidden transition-colors ${
-                permitted ? 'border-app-border hover:border-brand-primary/60' : 'border-app-border opacity-70'
+              className={`text-left bg-app-surface border rounded-2xl p-5 shadow-soft group relative overflow-hidden ${
+                permitted ? 'border-app-border hover:border-brand-primary/50' : 'border-app-border opacity-70'
               }`}
             >
               <div className="flex items-center justify-between mb-3">
-                <div className={`h-10 w-10 rounded-lg flex items-center justify-center ${agentBg(agent.color)}`}>
-                  <Icon size={19} className={agentText(agent.color)} />
+                <div className={`h-11 w-11 rounded-2xl flex items-center justify-center ${agentBg(agent.color)}`}>
+                  <Icon size={21} className={agentText(agent.color)} />
                 </div>
                 {permitted ? (
-                  <span className="text-[10px] font-semibold px-2 py-0.5 rounded-md bg-emerald-600/10 text-emerald-700 dark:text-emerald-400 border border-emerald-600/20 inline-flex items-center gap-1">
+                  <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-500 border border-emerald-500/20 inline-flex items-center gap-1">
                     <ShieldCheck size={11} /> Allowed
                   </span>
                 ) : (
-                  <span className="text-[10px] font-semibold px-2 py-0.5 rounded-md bg-red-600/10 text-red-700 dark:text-red-400 border border-red-600/20 inline-flex items-center gap-1">
+                  <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-rose-500/10 text-rose-500 border border-rose-500/20 inline-flex items-center gap-1">
                     <Lock size={11} /> 403 Restricted
                   </span>
                 )}

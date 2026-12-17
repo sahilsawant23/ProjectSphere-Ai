@@ -96,7 +96,7 @@ export function KanbanPage() {
         </div>
         <button
           onClick={() => setShowModal(true)}
-          className="flex items-center gap-1.5 text-sm font-medium bg-brand-primary hover:bg-brand-600 text-white px-3.5 py-2 rounded-lg transition-colors"
+          className="flex items-center gap-1.5 text-sm font-medium gradient-primary text-white px-3.5 py-2 rounded-xl shadow-glow hover:opacity-90 transition-opacity"
         >
           <Plus size={15} /> New task
         </button>

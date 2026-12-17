@@ -130,18 +130,18 @@ export function DashboardLayout({ routeSegment }: { routeSegment?: string }) {
 
         {/* Verified Authenticated Identity Card (Zero Role Switcher) */}
         <div className="p-3 border-b border-app-border">
-          <div className="flex items-center gap-2.5 p-2.5 rounded-lg bg-app-surface-2 border border-app-border">
-            <img src={user.avatar} alt={user.name} className="h-8 w-8 rounded-md object-cover shrink-0" />
+          <div className="flex items-center gap-2.5 p-2.5 rounded-xl bg-app-surface-2 border border-app-border">
+            <img src={user.avatar} alt={user.name} className="h-8 w-8 rounded-lg object-cover shrink-0" />
             <div className="flex-1 text-left min-w-0">
               <div className="text-sm font-medium text-app-text truncate">{user.name}</div>
               <div className="text-[11px] text-brand-primary font-semibold truncate">
-                {ROLES.find((r) => r.id === role)?.label} · Verified
+                {ROLES.find((r) => r.id === role)?.label} • Verified
               </div>
             </div>
           </div>
         </div>
 
-        <nav className="flex-1 overflow-y-auto px-3 py-2.5 scrollbar-none space-y-0.5">
+        <nav className="flex-1 overflow-y-auto px-3 py-2 scrollbar-none">
           {nav.map((item) => {
             const Icon = iconFor(item.icon);
             const active = currentPath === item.id;
@@ -156,15 +156,11 @@ export function DashboardLayout({ routeSegment }: { routeSegment?: string }) {
                   }
                   setSidebarOpen(false);
                 }}
-                className={`w-full flex items-center gap-2.5 px-3 py-2 rounded-lg text-[13px] font-medium transition-colors ${
-                  active
-                    ? 'bg-app-surface-2 text-app-text border border-app-border font-semibold'
-                    : 'text-app-muted hover:bg-app-surface-2/60 hover:text-app-text border border-transparent'
-                }`}
+                className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition-all mb-0.5 ${active ? 'bg-brand-primary/10 text-brand-primary' : 'text-app-muted hover:bg-app-surface-2 hover:text-app-text'}`}
               >
-                <Icon size={16} className={active ? 'text-brand-primary' : ''} />
+                <Icon size={18} className={active ? 'text-brand-primary' : ''} />
                 <span className="flex-1 text-left">{item.label}</span>
-                {item.badge && <Badge color={active ? 'sky' : 'slate'}>{item.badge}</Badge>}
+                {item.badge && <Badge color={active ? 'emerald' : 'slate'}>{item.badge}</Badge>}
               </button>
             );
           })}
@@ -173,9 +169,9 @@ export function DashboardLayout({ routeSegment }: { routeSegment?: string }) {
         <div className="p-3 border-t border-app-border space-y-2">
           <button
             onClick={handleLogout}
-            className="w-full flex items-center justify-center gap-2 px-3 py-2 rounded-lg border border-app-border bg-app-surface-2 text-app-muted text-xs font-semibold hover:text-red-600 hover:border-red-600/30 transition-colors"
+            className="w-full flex items-center justify-center gap-2 px-3 py-2 rounded-xl border border-rose-500/25 bg-rose-500/5 text-rose-500 text-xs font-semibold hover:bg-rose-500/10 transition-colors"
           >
-            <LogOut size={14} /> Sign Out
+            <LogOut size={14} /> Sign Out Securely
           </button>
         </div>
       </aside>
@@ -202,39 +198,39 @@ export function DashboardLayout({ routeSegment }: { routeSegment?: string }) {
           <button
             onClick={() => setTourOpen(true)}
             title="Take Guided Product Tour"
-            className="hidden lg:flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border border-app-border bg-app-surface text-app-text text-xs font-medium hover:bg-app-surface-2 transition-colors"
+            className="hidden lg:flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl border border-app-border bg-app-surface text-app-text text-xs font-medium hover:bg-app-surface-2 transition-colors"
           >
             <Compass size={14} className="text-brand-primary" /> Tour
           </button>
           <button
             onClick={() => navigate('/presentation')}
             title="Open Examiner Presentation Mode"
-            className="hidden md:flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border border-app-border bg-app-surface text-app-text text-xs font-medium hover:border-brand-primary/50 transition-colors"
+            className="hidden md:flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl border border-indigo-500/30 bg-indigo-500/10 text-indigo-500 text-xs font-medium hover:bg-indigo-500/15 transition-colors"
           >
-            <Presentation size={14} className="text-brand-primary" /> Examiner Mode
+            <Presentation size={14} /> Examiner Mode
           </button>
           {allowedNavIds.has('logs') && (
             <button
               onClick={() => navigate(`${userBasePath}/logs`)}
               title="Inspect Server RBAC & Audit Logs"
-              className="hidden xl:flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border border-emerald-600/30 bg-emerald-600/10 text-emerald-700 dark:text-emerald-400 text-xs font-medium hover:bg-emerald-600/15 transition-colors"
+              className="hidden xl:flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl border border-emerald-500/30 bg-emerald-500/10 text-emerald-500 text-xs font-medium hover:bg-emerald-500/15 transition-colors"
             >
               <ShieldCheck size={14} /> RBAC Audit
             </button>
           )}
           <ThemeToggle />
           <div className="relative">
-            <button onClick={() => setNotifOpen(!notifOpen)} className="h-9 w-9 rounded-lg border border-app-border bg-app-surface flex items-center justify-center text-app-muted hover:text-app-text relative">
+            <button onClick={() => setNotifOpen(!notifOpen)} className="h-9 w-9 rounded-xl border border-app-border bg-app-surface flex items-center justify-center text-app-muted hover:text-app-text relative">
               <Bell size={16} />
-              <span className="absolute top-1.5 right-1.5 h-2 w-2 rounded-full bg-brand-accent ring-2 ring-app-surface" />
+              <span className="absolute top-1.5 right-1.5 h-2 w-2 rounded-full bg-rose-500 ring-2 ring-app-surface" />
             </button>
             <AnimatePresence>
               {notifOpen && (
-                <motion.div initial={{ opacity: 0, y: -6 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -6 }}
-                  className="absolute right-0 top-full mt-2 w-80 bg-app-surface border border-app-border rounded-xl shadow-float p-2 z-30">
+                <motion.div initial={{ opacity: 0, y: -8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -8 }}
+                  className="absolute right-0 top-full mt-2 w-80 bg-app-surface border border-app-border rounded-2xl shadow-float p-2 z-30">
                   <div className="flex items-center justify-between px-3 py-2">
                     <span className="text-sm font-semibold text-app-text">Notifications</span>
-                    <Badge color="sky">{notifications.length} new</Badge>
+                    <Badge color="emerald">{notifications.length} new</Badge>
                   </div>
                   <div className="max-h-80 overflow-y-auto">
                     {notifications.map((n) => (
@@ -257,7 +253,7 @@ export function DashboardLayout({ routeSegment }: { routeSegment?: string }) {
             <button
               onClick={() => navigate(`${userBasePath}/onboarding`)}
               title="Register New Project"
-              className="h-9 w-9 rounded-lg bg-brand-primary hover:bg-brand-600 text-white flex items-center justify-center transition-colors"
+              className="h-9 w-9 rounded-xl gradient-primary text-white flex items-center justify-center shadow-glow hover:opacity-90 transition-opacity"
             >
               <Plus size={16} />
             </button>

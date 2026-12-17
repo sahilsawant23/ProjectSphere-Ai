@@ -280,11 +280,11 @@ export const ROLE_USERS: Record<Role, User> = {
     role: 'industry',
     backendRole: 'INDUSTRY_PARTNER',
     avatar: 'https://images.pexels.com/photos/697509/pexels-photo-697509.jpeg?auto=compress&cs=tinysrgb&w=200',
-    department: 'Sahyadri Systems Engineering',
+    department: 'TechCorp Engineering',
   },
   recruiter: {
     id: 'u_recruiter_demo',
-    name: 'Meera Deshpande',
+    name: 'Sara Chen',
     email: 'recruiter@projectsphere.demo',
     role: 'recruiter',
     backendRole: 'RECRUITER',

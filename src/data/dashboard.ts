@@ -110,8 +110,8 @@ export const achievements = [
 
 export const upcomingMeetings = [
   { id: 'm1', title: 'Weekly guide sync with Dr. Priya', time: 'Today, 4:00 PM', type: 'video', with: 'Dr. Priya Sharma' },
-  { id: 'm2', title: 'Sprint planning — Group D-17', time: 'Tomorrow, 11:00 AM', type: 'video', with: 'Team (4)' },
-  { id: 'm3', title: 'Industry mentor sync — Sahyadri Systems', time: 'Fri, 2:30 PM', type: 'video', with: 'Vikram Reddy' },
+  { id: 'm2', title: 'Sprint planning — Team NeuralDoc', time: 'Tomorrow, 11:00 AM', type: 'video', with: 'Team (4)' },
+  { id: 'm3', title: 'Industry mentor 1:1 — Vikram (TechCorp)', time: 'Fri, 2:30 PM', type: 'video', with: 'Vikram Reddy' },
 ];
 
 export const notifications = [
@@ -122,5 +122,5 @@ export const notifications = [
   { id: 'n5', icon: 'MessageSquare', text: 'Dr. Priya commented on your SRS draft', time: '1d ago', color: 'violet' },
 ];
 
-export const companies = ['Sahyadri Systems', 'Persistent Labs', 'KPIT Engineering', 'Infosys Springboard', 'Tata Elxsi'];
-export const universities = ['Sandip University', 'COEP Pune', 'VJTI Mumbai', 'SPPU Pune'];
+export const companies = ['Google', 'Microsoft', 'Amazon', 'Atlassian', 'OpenAI', 'Stripe', 'Vercel', 'GitHub', 'Notion', 'Linear', 'Figma', 'Netflix'];
+export const universities = ['MIT', 'Stanford', 'IIT Bombay', 'NUS Singapore', 'ETH Zürich', 'Tsinghua', 'Oxford', 'CMU'];

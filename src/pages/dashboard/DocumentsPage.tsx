@@ -116,11 +116,11 @@ const INITIAL_DOCS: ProjectDocument[] = [
 ];
 
 const STATUS_BADGE: Record<DocStatus, string> = {
-  Draft: 'bg-app-surface-2 text-app-muted border-app-border',
-  Submitted: 'bg-blue-600/10 text-blue-700 dark:text-blue-400 border-blue-600/20',
-  'Under Review': 'bg-amber-600/10 text-amber-700 dark:text-amber-400 border-amber-600/20',
-  'Revision Requested': 'bg-red-600/10 text-red-700 dark:text-red-400 border-red-600/20',
-  Approved: 'bg-emerald-600/10 text-emerald-700 dark:text-emerald-400 border-emerald-600/20',
+  Draft: 'bg-slate-100 text-slate-700 border-slate-200',
+  Submitted: 'bg-blue-50 text-blue-700 border-blue-200',
+  'Under Review': 'bg-indigo-50 text-indigo-700 border-indigo-200',
+  'Revision Requested': 'bg-amber-50 text-amber-800 border-amber-200',
+  Approved: 'bg-emerald-50 text-emerald-700 border-emerald-200',
 };
 
 const WORKFLOW_STEPS: DocStatus[] = ['Draft', 'Submitted', 'Under Review', 'Revision Requested', 'Approved'];
@@ -238,41 +238,41 @@ export default function DocumentsPage() {
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-app-surface rounded-xl border border-app-border p-5">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-white rounded-2xl border border-slate-200 p-5">
         <div>
-          <span className="text-[11px] font-semibold uppercase tracking-[0.14em] text-brand-accent">
-            Stage I Prototype · Versioned Submission Workflow
+          <span className="text-[11px] font-bold uppercase tracking-wider text-[#635BFF]">
+            Stage I Prototype • Versioned Submission Workflow
           </span>
-          <h1 className="text-xl sm:text-2xl font-semibold font-display text-app-text mt-0.5">
+          <h1 className="text-xl sm:text-2xl font-extrabold text-[#172033] mt-0.5">
             Project Documents & Supervisor Feedback Center
           </h1>
-          <p className="text-xs text-app-muted mt-1">
+          <p className="text-xs text-slate-500 mt-1">
             Structured review path: Draft → Submitted → Under Review → Revision Requested → Approved (with full version history).
           </p>
         </div>
-        <div className="flex items-center gap-2 text-xs font-semibold px-3 py-1.5 rounded-lg bg-app-surface-2 border border-app-border text-app-text shrink-0">
-          <Lock size={14} className="text-emerald-600 dark:text-emerald-400" /> Role: <span className="uppercase font-mono text-brand-primary">{role}</span>
+        <div className="flex items-center gap-2 text-xs font-semibold px-3 py-1.5 rounded-xl bg-slate-100 text-slate-700">
+          <Lock size={14} className="text-[#16A37B]" /> Role: <span className="uppercase font-bold text-[#635BFF]">{role}</span>
         </div>
       </div>
 
       <div className="grid lg:grid-cols-12 gap-6">
         {/* Left List + Upload */}
         <div className="lg:col-span-5 space-y-4">
-          <form onSubmit={handleUploadNew} className="bg-app-surface rounded-xl border border-app-border p-4 space-y-3">
-            <h2 className="text-xs font-semibold uppercase tracking-wider text-app-subtle flex items-center gap-1.5">
-              <Upload size={14} className="text-brand-primary" /> Submit New Project Document
+          <form onSubmit={handleUploadNew} className="bg-white rounded-2xl border border-slate-200 p-4 space-y-3">
+            <h2 className="text-xs font-extrabold uppercase tracking-wider text-slate-500 flex items-center gap-1.5">
+              <Upload size={14} className="text-[#635BFF]" /> Submit New Project Document (Demo State)
             </h2>
             <input
               value={newTitle}
               onChange={(e) => setNewTitle(e.target.value)}
               placeholder="Filename (e.g. D17_SRS_Final.pdf)"
-              className="w-full rounded-lg border border-app-border bg-app-surface-2 px-3 py-2 text-xs text-app-text focus:outline-none focus:border-brand-primary"
+              className="w-full rounded-xl border border-slate-200 px-3 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-[#635BFF]/30"
             />
             <div className="grid grid-cols-2 gap-2">
               <select
                 value={newCategory}
                 onChange={(e) => setNewCategory(e.target.value as DocCategory)}
-                className="rounded-lg border border-app-border px-2.5 py-2 text-xs bg-app-surface-2 text-app-text"
+                className="rounded-xl border border-slate-200 px-2.5 py-2 text-xs bg-white"
               >
                 <option value="Synopsis">Synopsis</option>
                 <option value="SRS">SRS</option>
@@ -282,7 +282,7 @@ export default function DocumentsPage() {
               </select>
               <button
                 type="submit"
-                className="inline-flex items-center justify-center gap-1.5 rounded-lg bg-brand-primary hover:bg-brand-600 text-white text-xs font-semibold py-2 transition-colors"
+                className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-[#635BFF] hover:bg-indigo-600 text-white text-xs font-bold py-2 transition"
               >
                 <Plus size={14} /> Upload & Submit
               </button>
@@ -291,18 +291,18 @@ export default function DocumentsPage() {
               value={newNote}
               onChange={(e) => setNewNote(e.target.value)}
               placeholder="Version note (optional)..."
-              className="w-full rounded-lg border border-app-border bg-app-surface-2 px-3 py-2 text-xs text-app-text focus:outline-none focus:border-brand-primary"
+              className="w-full rounded-xl border border-slate-200 px-3 py-2 text-xs"
             />
           </form>
 
-          <div className="bg-app-surface rounded-xl border border-app-border p-4 space-y-3">
+          <div className="bg-white rounded-2xl border border-slate-200 p-4 space-y-3">
             <div className="flex flex-wrap gap-1.5">
               {['All', 'Synopsis', 'SRS', 'Stage I Poster', 'IEEE Survey'].map((cat) => (
                 <button
                   key={cat}
                   onClick={() => setFilterCat(cat)}
-                  className={`px-2.5 py-1 rounded-md text-[11px] font-semibold transition-colors ${
-                    filterCat === cat ? 'bg-app-text text-app-bg' : 'bg-app-surface-2 text-app-muted hover:text-app-text'
+                  className={`px-2.5 py-1 rounded-lg text-[11px] font-bold transition ${
+                    filterCat === cat ? 'bg-[#080D1C] text-white' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
                   }`}
                 >
                   {cat}
@@ -317,22 +317,22 @@ export default function DocumentsPage() {
                   <button
                     key={doc.id}
                     onClick={() => setSelectedId(doc.id)}
-                    className={`w-full text-left p-3.5 rounded-lg border transition-colors ${
-                      active ? 'bg-brand-primary/5 border-brand-primary' : 'bg-app-surface border-app-border hover:border-app-border-strong'
+                    className={`w-full text-left p-3.5 rounded-xl border transition ${
+                      active ? 'bg-indigo-50/70 border-[#635BFF]' : 'bg-white border-slate-200 hover:border-slate-300'
                     }`}
                   >
                     <div className="flex items-start justify-between gap-2">
                       <div className="flex items-center gap-2 min-w-0">
-                        <FileText size={16} className="text-brand-primary shrink-0" />
-                        <span className="text-xs font-semibold text-app-text truncate">{doc.title}</span>
+                        <FileText size={16} className="text-[#635BFF] shrink-0" />
+                        <span className="text-xs font-bold text-[#172033] truncate">{doc.title}</span>
                       </div>
-                      <span className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-app-surface-2 text-app-muted shrink-0">
+                      <span className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-slate-100 text-slate-600 shrink-0">
                         {doc.version}
                       </span>
                     </div>
                     <div className="mt-2 flex items-center justify-between text-[11px]">
-                      <span className="text-app-muted">{doc.category} · {doc.uploadedBy}</span>
-                      <span className={`px-2 py-0.5 rounded-md border font-semibold ${STATUS_BADGE[doc.status]}`}>
+                      <span className="text-slate-500">{doc.category} • {doc.uploadedBy}</span>
+                      <span className={`px-2 py-0.5 rounded-full border font-bold ${STATUS_BADGE[doc.status]}`}>
                         {doc.status}
                       </span>
                     </div>
@@ -344,28 +344,28 @@ export default function DocumentsPage() {
         </div>
 
         {/* Right Detail + Workflow + Feedback */}
-        <div className="lg:col-span-7 bg-app-surface rounded-xl border border-app-border p-5 space-y-5">
-          <div className="flex flex-wrap items-start justify-between gap-3 border-b border-app-border pb-4">
+        <div className="lg:col-span-7 bg-white rounded-2xl border border-slate-200 p-5 space-y-5">
+          <div className="flex flex-wrap items-start justify-between gap-3 border-b border-slate-100 pb-4">
             <div>
               <div className="flex items-center gap-2 flex-wrap">
-                <span className="text-xs font-mono text-app-subtle">{selected.id}</span>
-                <span className={`text-[11px] px-2.5 py-0.5 rounded-md border font-semibold ${STATUS_BADGE[selected.status]}`}>
+                <span className="text-xs font-mono text-slate-400">{selected.id}</span>
+                <span className={`text-[11px] px-2.5 py-0.5 rounded-full border font-bold ${STATUS_BADGE[selected.status]}`}>
                   {selected.status}
                 </span>
                 {selected.isPrivate && (
-                  <span className="text-[11px] px-2 py-0.5 rounded-md bg-app-surface-2 border border-app-border text-app-muted inline-flex items-center gap-1">
+                  <span className="text-[11px] px-2 py-0.5 rounded-full bg-slate-100 text-slate-600 inline-flex items-center gap-1">
                     <ShieldCheck size={12} /> Authorized Team & Reviewers Only
                   </span>
                 )}
               </div>
-              <h2 className="text-lg font-semibold font-display text-app-text mt-1">{selected.title}</h2>
-              <p className="text-xs text-app-muted">
-                Category: {selected.category} · Current Version: {selected.version} · Updated {selected.updatedAt}
+              <h2 className="text-lg font-extrabold text-[#172033] mt-1">{selected.title}</h2>
+              <p className="text-xs text-slate-500">
+                Category: {selected.category} • Current Version: {selected.version} • Updated {selected.updatedAt}
               </p>
             </div>
             <button
               onClick={() => handleUploadRevision(selected.id)}
-              className="px-3 py-1.5 rounded-lg bg-app-surface-2 border border-app-border hover:border-app-border-strong text-xs font-semibold text-app-text transition-colors"
+              className="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-xs font-bold text-[#172033] transition"
             >
               + Upload Revision
             </button>
@@ -373,7 +373,7 @@ export default function DocumentsPage() {
 
           {/* Workflow State Strip */}
           <div>
-            <p className="text-[11px] font-semibold uppercase tracking-wider text-app-subtle mb-2">
+            <p className="text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-2">
               Document Lifecycle State {canReview ? '(Click permitted stage to transition)' : '(Student can submit Drafts)'}
             </p>
             <div className="flex flex-wrap gap-2">
@@ -388,12 +388,12 @@ export default function DocumentsPage() {
                     key={st}
                     disabled={!permitted}
                     onClick={() => transitionStatus(selected.id, st)}
-                    className={`px-3 py-1.5 rounded-lg text-xs font-semibold border transition-colors ${
+                    className={`px-3 py-1.5 rounded-xl text-xs font-bold border transition ${
                       isCurrent
-                        ? 'bg-brand-primary text-white border-brand-primary'
+                        ? 'bg-[#635BFF] text-white border-[#635BFF]'
                         : permitted
-                        ? 'bg-app-surface border-app-border text-app-text hover:border-brand-primary'
-                        : 'bg-app-surface-2 border-app-border text-app-subtle opacity-50 cursor-not-allowed'
+                        ? 'bg-white border-slate-200 text-slate-700 hover:border-[#635BFF]'
+                        : 'bg-slate-50 border-slate-100 text-slate-300 cursor-not-allowed'
                     }`}
                   >
                     {st === 'Approved' && <CheckCircle2 size={12} className="inline mr-1" />}
@@ -408,45 +408,45 @@ export default function DocumentsPage() {
 
           {/* Version History */}
           <div className="space-y-2">
-            <h3 className="text-xs font-semibold uppercase tracking-wider text-app-subtle flex items-center gap-1.5">
+            <h3 className="text-xs font-extrabold uppercase tracking-wider text-slate-500 flex items-center gap-1.5">
               <History size={14} /> Preserved Version History ({selected.versions.length})
             </h3>
             <div className="space-y-2">
               {selected.versions.map((v) => (
-                <div key={v.version} className="p-3 rounded-lg bg-app-surface-2 border border-app-border flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs">
+                <div key={v.version} className="p-3 rounded-xl bg-slate-50 border border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs">
                   <div>
-                    <span className="font-mono font-semibold text-brand-primary mr-2">{v.version}</span>
-                    <span className="text-app-text font-medium">{v.note}</span>
+                    <span className="font-mono font-bold text-[#635BFF] mr-2">{v.version}</span>
+                    <span className="text-slate-700 font-medium">{v.note}</span>
                   </div>
-                  <span className="text-[11px] font-mono text-app-subtle shrink-0">{v.size} · {v.uploadedAt}</span>
+                  <span className="text-[11px] text-slate-400 shrink-0">{v.size} • {v.uploadedAt}</span>
                 </div>
               ))}
             </div>
           </div>
 
           {/* Structured Feedback */}
-          <div className="space-y-3 border-t border-app-border pt-4">
-            <h3 className="text-xs font-semibold uppercase tracking-wider text-app-subtle flex items-center gap-1.5">
+          <div className="space-y-3 border-t border-slate-100 pt-4">
+            <h3 className="text-xs font-extrabold uppercase tracking-wider text-slate-500 flex items-center gap-1.5">
               <MessageSquare size={14} /> Structured Supervisor & Examiner Feedback ({selected.feedback.length})
             </h3>
 
             {canReview && (
-              <form onSubmit={handleAddFeedback} className="p-3.5 rounded-lg bg-app-surface-2 border border-app-border space-y-2">
+              <form onSubmit={handleAddFeedback} className="p-3.5 rounded-xl bg-indigo-50/50 border border-indigo-200 space-y-2">
                 <textarea
                   value={reviewComment}
                   onChange={(e) => setReviewComment(e.target.value)}
                   rows={2}
                   placeholder="Write review feedback or requested revisions..."
-                  className="w-full rounded-lg border border-app-border bg-app-surface px-3 py-2 text-xs text-app-text"
+                  className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs"
                 />
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <input
                     value={reviewScore}
                     onChange={(e) => setReviewScore(e.target.value)}
                     placeholder="Optional score (e.g. 18 / 20)"
-                    className="rounded-lg border border-app-border bg-app-surface px-3 py-1.5 text-xs text-app-text w-44"
+                    className="rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-xs w-44"
                   />
-                  <button type="submit" className="px-4 py-1.5 rounded-lg bg-brand-primary hover:bg-brand-600 text-white text-xs font-semibold transition-colors">
+                  <button type="submit" className="px-4 py-1.5 rounded-xl bg-[#635BFF] text-white text-xs font-bold">
                     Post Review Feedback
                   </button>
                 </div>
@@ -455,21 +455,21 @@ export default function DocumentsPage() {
 
             <div className="space-y-2.5">
               {selected.feedback.length === 0 ? (
-                <p className="text-xs text-app-subtle italic">No supervisor comments recorded yet for this submission.</p>
+                <p className="text-xs text-slate-400 italic">No supervisor comments recorded yet for this submission.</p>
               ) : (
                 selected.feedback.map((fb, i) => (
-                  <div key={i} className="p-3.5 rounded-lg bg-app-surface-2 border border-app-border space-y-2 text-xs">
+                  <div key={i} className="p-3.5 rounded-xl bg-slate-50 border border-slate-200 space-y-2 text-xs">
                     <div className="flex items-center justify-between gap-2">
-                      <span className="font-semibold text-app-text">{fb.reviewer}</span>
+                      <span className="font-bold text-[#172033]">{fb.reviewer}</span>
                       <div className="flex items-center gap-2">
-                        {fb.score && <span className="px-2 py-0.5 rounded bg-emerald-600/10 text-emerald-700 dark:text-emerald-400 font-semibold">{fb.score}</span>}
-                        <span className="text-[11px] font-mono text-app-subtle">{fb.timestamp}</span>
+                        {fb.score && <span className="px-2 py-0.5 rounded bg-emerald-100 text-emerald-800 font-bold">{fb.score}</span>}
+                        <span className="text-[11px] text-slate-400">{fb.timestamp}</span>
                       </div>
                     </div>
-                    <p className="text-app-muted leading-relaxed">{fb.comment}</p>
+                    <p className="text-slate-700 leading-relaxed">{fb.comment}</p>
                     {fb.studentResponse ? (
-                      <div className="p-2.5 rounded-md bg-app-surface border border-app-border text-app-muted">
-                        <strong className="text-brand-primary">Student Response:</strong> {fb.studentResponse}
+                      <div className="p-2.5 rounded-lg bg-white border border-slate-200 text-slate-600">
+                        <strong className="text-[#635BFF]">Student Response:</strong> {fb.studentResponse}
                       </div>
                     ) : (
                       role === 'student' && (
@@ -478,11 +478,11 @@ export default function DocumentsPage() {
                             value={studentReply}
                             onChange={(e) => setStudentReply(e.target.value)}
                             placeholder="Reply to supervisor note..."
-                            className="flex-1 rounded-md border border-app-border bg-app-surface px-2.5 py-1 text-xs text-app-text"
+                            className="flex-1 rounded-lg border border-slate-200 bg-white px-2.5 py-1 text-xs"
                           />
                           <button
                             onClick={() => handleStudentReply(selected.id, i)}
-                            className="px-3 py-1 rounded-md bg-app-text text-app-bg text-[11px] font-semibold"
+                            className="px-3 py-1 rounded-lg bg-[#080D1C] text-white text-[11px] font-bold"
                           >
                             Reply
                           </button>

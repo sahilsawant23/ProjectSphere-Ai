@@ -71,7 +71,7 @@ export function AnalyticsPage() {
           ))}
           <button
             onClick={downloadCsv}
-            className="flex items-center gap-1.5 text-xs font-semibold px-3.5 py-1.5 rounded-lg bg-brand-primary hover:bg-brand-600 text-white transition-colors"
+            className="flex items-center gap-1.5 text-xs font-medium px-3.5 py-1.5 rounded-lg gradient-primary text-white shadow-glow"
           >
             <Download size={13} /> Export CSV
           </button>

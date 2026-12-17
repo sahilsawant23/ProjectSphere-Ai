@@ -84,10 +84,10 @@ export function ResearchGapPage() {
       <div>
         <div className="flex items-center gap-2.5 mb-1">
           <ScanSearch size={22} className="text-brand-primary" />
-          <h2 className="text-2xl font-semibold font-display tracking-tight">Research Gap Analyzer</h2>
-          <Badge color="sky">Heuristic Studio</Badge>
+          <h2 className="text-2xl font-bold font-display tracking-tight">AI Research Gap Analyzer</h2>
+          <Badge color="emerald">Beta</Badge>
         </div>
-        <p className="text-app-muted text-sm">Decompose your problem statement to identify literature gaps, limitations, and scope refinements.</p>
+        <p className="text-app-muted text-sm">Discover innovation opportunities using AI.</p>
       </div>
 
       {/* Input */}
